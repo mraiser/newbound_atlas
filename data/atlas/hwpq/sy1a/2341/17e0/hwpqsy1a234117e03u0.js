@@ -667,8 +667,22 @@ function acts(body, n, d) {
   var row = el('div', 'c-acts'), pane = el('div', 'c-form'), say = el('div', 'c-say');
   var c = {
     n: n, d: d,
-    tell: function (t, bad) { say.textContent = t || ''; say.className = 'c-say' + (bad ? ' bad' : ''); },
-    open: function () { pane.textContent = ''; c.tell(''); return pane; }
+    tell: function (t, bad) {
+      say.textContent = t || ''; say.className = 'c-say' + (bad ? ' bad' : '');
+      // a long card scrolls: bring the answer to a gesture into view (deferred - the card may still be building)
+      if (t) setTimeout(function () { if (say.isConnected && say.scrollIntoView) say.scrollIntoView({ block: 'nearest' }); }, 0);
+    },
+    open: function () {
+      pane.textContent = ''; c.tell('');
+      // the form is filled by the caller after this returns, sometimes after a read: show it when content arrives
+      if (!pane._watch && typeof MutationObserver === 'function') {
+        pane._watch = new MutationObserver(function () {
+          if (pane.isConnected && pane.firstChild && pane.scrollIntoView) pane.scrollIntoView({ block: 'nearest' });
+        });
+        pane._watch.observe(pane, { childList: true });
+      }
+      return pane;
+    }
   };
   if (n.k === 'library' || n.k === 'control' || n.k === 'command') {
     row.appendChild(btn('edit description', 'Change what this says it is (journaled)', function () { editDesc(c); }));
