@@ -1613,7 +1613,7 @@ me.fit = function () {
       t.y += (m[1] * cx - m[5] * cy) * wpp;
       t.z += (m[2] * cx - m[6] * cy) * wpp;
     }
-    var f = Math.max((x1 - x0) / (0.9 * W), (y1 - y0) / (0.84 * H));
+    var f = Math.max((x1 - x0) / (0.8 * W), (y1 - y0) / (0.84 * H));   // side margin leaves room for labels beside the outer hubs
     if (!(f > 0) || !isFinite(f)) break;
     if (Math.abs(f - 1) < 0.01 && Math.abs(cx) <= 2 && Math.abs(cy) <= 2) break;
     s.orbit.dist = Math.max(2, Math.min(80, s.orbit.dist * f));
@@ -1639,8 +1639,9 @@ function tidyLabels() {
     return { e: e, i: i, x: parseFloat(e.style.left) || 0, y: parseFloat(e.style.top) || 0, w: e.offsetWidth, h: e.offsetHeight, fs: parseFloat(e.style.fontSize) || 9 };
   });
   items.sort(function (a, b) { return b.fs - a.fs || a.i - b.i; });
-  var placed = [];
+  var placed = [], vw = q('.atlas-viewer')[0], midX = ((vw && vw.clientWidth) || 0) / 2;
   function free(x0, y0, x1, y1) {
+    if (midX && (x0 < 6 || x1 > 2 * midX - 6)) return false;   // keep a label off the canvas edge
     for (var j = 0; j < placed.length; j++) {
       var p = placed[j];
       if (x0 < p[2] && x1 > p[0] && y0 < p[3] && y1 > p[1]) return false;
@@ -1651,8 +1652,10 @@ function tidyLabels() {
     // slots, nearest first: above the node (the stage's own place), beside it on
     // the right or left, one line higher, then below. Never further than that:
     // a label two lines away reads as belonging to another node.
-    var side = it.w / 2 + 9, mid = it.h / 2;
-    var tries = [[0, 0], [side, mid], [-side, mid], [0, -it.h], [0, it.h + 12]], ok = false;
+    // Every slot clears the node's own disc (about 7px radius): the stage puts
+    // the label's bottom edge on the node centre, which covered its top half.
+    var out = it.x >= midX ? 1 : -1, side = (it.w / 2 + 11) * out, mid = it.h / 2;
+    var tries = [[0, -8], [side, mid], [-side, mid], [0, -8 - it.h], [0, it.h + 10], [side, mid + it.h], [side, mid - it.h], [side + 24 * out, mid], [-side, mid + it.h], [-side, mid - it.h]], ok = false;
     for (var t = 0; t < tries.length && !ok; t++) {
       var dx = tries[t][0], dy = tries[t][1];
       var x0 = it.x - it.w / 2 + dx, x1 = it.x + it.w / 2 + dx, y1 = it.y + dy, y0 = y1 - it.h;

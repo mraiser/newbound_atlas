@@ -29,8 +29,9 @@
 .atlas-optrow { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; margin-bottom: 3px; font-size: 12px; }
 .atlas-optrow { position: relative; padding-left: 44px; }
 .atlas-optrow b { position: absolute; left: 0; top: 0; width: 40px; font-weight: 500; color: var(--dim); }
-.atlas-optrow .atlas-view-pick { flex: 1.6 1 0; min-width: 104px; }
-.atlas .lg-claim { border-color: #a89f84; }
+.atlas-optrow .atlas-view-pick { flex: 0 0 112px; }
+.atlas-optrow .atlas-view-name { min-width: 70px; }
+.atlas .lg-claim { background: #d9cfae; border-color: #8f8566; }
 .atlas-optrow label { cursor: pointer; white-space: nowrap; }
 .atlas-lens { flex: 1 1 0; min-width: 0; font: inherit; font-size: 12px; padding: 2px 4px; border: 1px solid var(--line); border-radius: 4px; background: transparent; color: inherit; }
 .lg-runtime { background: #3f9d6d; border-radius: 1px !important; }
