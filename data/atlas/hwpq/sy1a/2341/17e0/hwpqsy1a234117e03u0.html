@@ -1,0 +1,81 @@
+<div class='atlas'>
+  <div class='atlas-view'>
+    <div class='atlas-viewer'></div>
+    <div class='atlas-outline' hidden></div>
+    <div class='atlas-note' hidden></div>
+    <div class='atlas-legend'>
+      <span><i class='lg lg-library'></i>library</span>
+      <span><i class='lg lg-control'></i>control</span>
+      <span><i class='lg lg-command'></i>command</span>
+      <span><i class='lg lg-facet'></i>facet</span>
+      <span><i class='lg lg-timer'></i>timer / event</span>
+      <span><i class='lg lg-claim'></i>claim</span>
+      <span><i class='lg lg-plan'></i>plan item</span>
+      <span><i class='lg lg-runtime'></i>live (runtime lens)</span>
+      <span><i class='lg lg-peer'></i>peer</span>
+    </div>
+  </div>
+  <div class='atlas-side'>
+    <div class='atlas-head'>
+      <span class='atlas-title'>Atlas</span>
+      <span class='atlas-counts'></span>
+      <button class='atlas-reindex' title='Rebuild the map from the store'>reindex</button>
+    </div>
+    <input class='atlas-search' type='search' placeholder='find a library, control, command, claim, plan item…'>
+    <div class='atlas-opts'>
+      <div class='atlas-optrow'><b>show</b>
+        <label><input type='checkbox' data-kind='command' checked> commands</label>
+        <label><input type='checkbox' data-kind='facet' checked> facets</label>
+        <label><input type='checkbox' data-kind='timer' checked> timers</label>
+        <label><input type='checkbox' data-kind='asset'> assets</label>
+        <label title='What the instance believes: memory claims, on the control that holds them'><input type='checkbox' data-kind='claim'> claims</label>
+        <label title='What the instance intends: plan board items'><input type='checkbox' data-kind='plan' checked> plan</label>
+        <label title='The other instances this one knows, on the outer ring. Pick one to open its atlas.'><input type='checkbox' data-kind='peer' checked> peers</label>
+      </div>
+      <div class='atlas-optrow'><b>links</b>
+        <label><input type='checkbox' data-edge='calls'> calls</label>
+        <label><input type='checkbox' data-edge='mounts'> mounts</label>
+        <label><input type='checkbox' data-edge='uses'> uses</label>
+        <label title='A claim to its source facet, its subject, and the claims it contradicts or corroborates'><input type='checkbox' data-edge='knowledge'> knowledge</label>
+        <label title='A plan item to its parent and to the controls it names'><input type='checkbox' data-edge='intent'> intent</label>
+        <label title='Highlight everything that has no description'><input type='checkbox' data-lens='gaps'> gaps</label>
+      </div>
+      <div class='atlas-optrow'><b>lens</b>
+        <select class='atlas-lens' title='Another way to look at the same map. A lens changes what is lit; it does not reload anything.'>
+          <option value='structure'>structure - libraries, controls and their parts</option>
+          <option value='knowledge'>knowledge - claims and the code they are about</option>
+          <option value='intent'>intent - plan items and what they name</option>
+          <option value='runtime'>runtime - what is live on this instance</option>
+          <option value='blast'>blast radius - what depends on the picked node</option>
+          <option value='gaps'>gaps - what has no description</option>
+        </select>
+      </div>
+      <div class='atlas-optrow atlas-scrub'><b>time</b>
+        <label title='Replay the edit history: light what was edited up to the time under the handle. Changes only what is lit; the map is not reloaded.'><input type='checkbox' class='atlas-scrub-on'> replay edits</label>
+        <input type='range' class='atlas-scrub-range' min='0' max='1' step='1000' value='1' disabled title='Drag through the recorded edits'>
+        <select class='atlas-scrub-win' title='How far back from the handle an edit stays lit'>
+          <option value='3600000'>last hour</option>
+          <option value='86400000' selected>last day</option>
+          <option value='604800000'>last week</option>
+          <option value='0'>everything before</option>
+        </select>
+        <button class='atlas-scrub-play' disabled title='Step through the edits one by one'>play</button>
+      </div>
+      <div class='atlas-scrub-label' hidden></div>
+      <div class='atlas-optrow atlas-views'><b>view</b>
+        <select class='atlas-view-pick' title='Open a view saved on this instance'><option value=''>saved views…</option></select>
+        <input class='atlas-view-name' type='text' maxlength='64' placeholder='name' title='A name for what is on screen: lens, filters, selection, search, pins'>
+        <button class='atlas-view-save' title='Keep what is on screen under this name, on this instance only. The next page load opens it.'>save</button>
+        <button class='atlas-view-del' title='Delete the saved view with this name'>delete</button>
+      </div>
+      <div class='atlas-optrow atlas-pub'><b>share</b>
+        <input class='atlas-pub-lib' type='text' placeholder='library' title='The library that will own the new control'>
+        <input class='atlas-pub-ctl' type='text' placeholder='new control' title='Name of the control to create'>
+        <button class='atlas-pub-go' title='Write what is on screen as a new control with a static scene facet (journaled; admin-only until you open it)'>publish view</button>
+      </div>
+      <div class='atlas-view-say' hidden></div>
+    </div>
+    <div class='atlas-results' hidden></div>
+    <div class='atlas-card'><div class='atlas-hint'>Pick a node on the map, or search, to see what it is and what it touches.</div></div>
+  </div>
+</div>
