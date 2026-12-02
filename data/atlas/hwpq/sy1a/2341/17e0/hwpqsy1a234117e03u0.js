@@ -84,6 +84,7 @@ var IN_WORD = { contains: 'part of', calls: 'called by', mounts: 'mounted by', u
   source: 'source of', about: 'described by', contradicts: 'contradicted by', corroborates: 'corroborated by', parent: 'has parts', mentions: 'mentioned by', relates: 'related from', holds: 'held by', runs: 'run by', tracks: 'tracked by', peers: 'a peer of', atlas: 'the atlas of' };
 var GA = 2.39996;   // the golden angle: children fill a disc, never a line
 var PEER_SCALE = 0.3;   // a peer's own atlas is drawn small, beyond its node on the outer ring
+var WS = 0.4;   // world scale of what is drawn: layout and pins keep their own units; the whole map then fits inside the stage's wheel range (dist <= 80)
 var PEER_KINDS = 'instance,library,control';   // what 'open this peer's atlas' asks for: small on purpose
 var lastR = null;       // the last answer of send_graph: this instance's graph
 var PEERG = {};         // {uuid: {nodes: {addr: node}, edges: {id: edge}, root, count}}: peers' atlases opened beside it
@@ -391,7 +392,7 @@ function frame() {
     if (n.k === 'claim' && n.stale) tone = 'danger';   // its source facet changed
     if (n.k === 'peer' && n.connected) tone = 'good';
     if (lens === 'blast' && n.a === blastAddr) tone = 'danger';   // where the change starts
-    arrs[ARR[TPL[n.k]]].push({ a: n.a, x: p.x, y: p.y, z: p.z, r: radius(n), tone: tone, o: o });
+    arrs[ARR[TPL[n.k]]].push({ a: n.a, x: p.x * WS, y: p.y * WS, z: p.z * WS, r: radius(n) * WS, tone: tone, o: o });
   });
   var lines = [], seen = {};
   function addLine(e, tone) {
@@ -416,34 +417,36 @@ function frame() {
     var n = G.by[a], p = POS[a];
     if (!n || !p || !vis(n) || tagged[a]) return;
     tagged[a] = 1;
-    tags.push({ a: a, x: p.x, y: p.y + radius(n) + 0.3 * sz + 0.1, z: p.z, l: n.l, sz: sz });
+    // sz is the label's font size in units of 13px (the stage never draws under 9px)
+    tags.push({ a: a, x: p.x * WS, y: (p.y + radius(n)) * WS + 0.1, z: p.z * WS, l: n.l, sz: sz });
   }
+  // the selection is tagged first: on screen the earlier tag wins when two labels collide
+  if (near) tag(sel, 1);
   G.nodes.forEach(function (n) {
-    if (n.k === 'library' || n.k === 'instance') tag(n.a, n.via ? 0.6 * PEER_SCALE : 0.6);
-    else if (n.k === 'peer' && !n.via) tag(n.a, 0.45);
+    if (n.k === 'library' || n.k === 'instance') tag(n.a, n.via ? 0.7 : 1);
+    else if (n.k === 'peer' && !n.via) tag(n.a, 0.85);
   });
   if (near) {
-    tag(sel, 0.4);
     var count = 0;
-    (G.adj[sel] || []).forEach(function (x) { if (count++ < 60) tag(x.o, 0.3); });
+    (G.adj[sel] || []).forEach(function (x) { if (count++ < 60) tag(x.o, 0.85); });
   } else if (sc) {
     // name the edit under the handle, then the other controls edited in the window
     var curAddr = sc.cur ? (entryNode(sc.cur) || (sc.cur.lib + '.' + sc.cur.ctl)) : null;
     if (curAddr && !(G.by[curAddr] && vis(G.by[curAddr]) && POS[curAddr])) curAddr = sc.cur.lib + '.' + sc.cur.ctl;
-    if (curAddr) tag(curAddr, 0.4);
+    if (curAddr) tag(curAddr, 1);
     var shown = 0;
-    G.nodes.forEach(function (n) { if (lit[n.a] && n.k === 'control' && shown++ < 40) tag(n.a, 0.3); });
+    G.nodes.forEach(function (n) { if (lit[n.a] && n.k === 'control' && shown++ < 40) tag(n.a, 0.85); });
   } else if (lens === 'blast' && lit) {
-    tag(blastAddr, 0.4);
+    tag(blastAddr, 1);
     var named = 0;
-    G.nodes.forEach(function (n) { if (lit[n.a] && n.k !== 'claim' && named++ < 40) tag(n.a, 0.3); });
+    G.nodes.forEach(function (n) { if (lit[n.a] && n.k !== 'claim' && named++ < 40) tag(n.a, 0.85); });
   } else if (lens === 'runtime') {
-    (G.held['~'] || []).forEach(function (a) { tag(a, 0.4); });
+    (G.held['~'] || []).forEach(function (a) { tag(a, 0.85); });
   }
   var halos = [];
-  if (near && POS[sel]) halos.push({ a: sel, x: POS[sel].x, y: POS[sel].y, z: POS[sel].z, r: radius(G.by[sel]) * 1.9 + 0.1 });
-  else if (curAddr && G.by[curAddr] && vis(G.by[curAddr]) && POS[curAddr])   // the edit under the scrubber's handle
-    halos.push({ a: curAddr, x: POS[curAddr].x, y: POS[curAddr].y, z: POS[curAddr].z, r: radius(G.by[curAddr]) * 1.9 + 0.1 });
+  function halo(a) { halos.push({ a: a, x: POS[a].x * WS, y: POS[a].y * WS, z: POS[a].z * WS, r: (radius(G.by[a]) * 1.9 + 0.1) * WS }); }
+  if (near && POS[sel]) halo(sel);
+  else if (curAddr && G.by[curAddr] && vis(G.by[curAddr]) && POS[curAddr]) halo(curAddr);   // the edit under the scrubber's handle
 
   return { arrs: arrs, lines: lines, tags: tags, halos: halos };
 }
@@ -992,12 +995,19 @@ function search(text) {
   if (!t) { box.hidden = true; return; }
   box.hidden = false;
   var hits = [];
+  // every word must be found (in the address, the label or the description), in any order
+  var words = t.split(/\s+/);
   for (var i = 0; i < G.nodes.length; i++) {
     var n = G.nodes[i];
     if (n.k === 'instance') continue;
-    var inName = n.a.toLowerCase().indexOf(t) >= 0;
-    if (!inName && !(n.d && n.d.toLowerCase().indexOf(t) >= 0)) continue;
-    hits.push({ n: n, rank: (n.l.toLowerCase() === t ? 0 : inName ? 1 : 2) });
+    var name = (n.a + ' ' + (n.l || '')).toLowerCase(), all = name + ' ' + (n.d || '').toLowerCase();
+    var inName = true, inAll = true;
+    for (var w = 0; w < words.length; w++) {
+      if (name.indexOf(words[w]) < 0) inName = false;
+      if (all.indexOf(words[w]) < 0) { inAll = false; break; }
+    }
+    if (!inAll) continue;
+    hits.push({ n: n, rank: (String(n.l || '').toLowerCase() === t ? 0 : inName ? 1 : 2) });
   }
   hits.sort(function (x, y) { return x.rank - y.rank || x.n.a.length - y.n.a.length; });
   if (!hits.length) { box.appendChild(el('div', 'res-none', 'Nothing matches.')); return; }
@@ -1571,6 +1581,93 @@ function probeWebGL() {
   } catch (e) { return false; }
 }
 
+// me.fit(): frame the whole map. The stage's frameAll sets the camera from the
+// bounding box's diagonal, which left the map at about half the canvas; this
+// then moves the camera in or out until the outermost node sits near the edge.
+me.fit = function () {
+  if (!host) return false;
+  host.frameAll();
+  var s = host.stage;
+  if (!s || !s.orbit || typeof s._applyOrbit !== 'function' || typeof s.anchor !== 'function' || !s.canvas) return true;
+  var W = s.canvas.clientWidth, H = s.canvas.clientHeight, pts = [], k;
+  if (!W || !H) return true;
+  for (k in ARR) pts = pts.concat(host.state[ARR[k]] || []);
+  if (!pts.length) return true;
+  for (var i = 0; i < 5; i++) {
+    s._applyOrbit();
+    if (s.camera && s.camera.updateMatrixWorld) s.camera.updateMatrixWorld();
+    var x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    pts.forEach(function (p) {
+      var a = s.anchor(p);
+      if (!isFinite(a.x) || !isFinite(a.y)) return;
+      x0 = Math.min(x0, a.x); x1 = Math.max(x1, a.x); y0 = Math.min(y0, a.y); y1 = Math.max(y1, a.y);
+    });
+    if (!(x1 >= x0)) break;
+    // centre the drawn box on the canvas: the tilted camera otherwise leaves the
+    // map low, with the top third empty. Pan the orbit target in the view plane.
+    var cx = (x0 + x1) / 2 - W / 2, cy = (y0 + y1) / 2 - H / 2;
+    var cam = s.camera, m = cam && cam.matrixWorld && cam.matrixWorld.elements, t = s.orbit.target;
+    if (m && t && cam.fov && (Math.abs(cx) > 2 || Math.abs(cy) > 2)) {
+      var wpp = 2 * s.orbit.dist * Math.tan(cam.fov * Math.PI / 360) / H;
+      t.x += (m[0] * cx - m[4] * cy) * wpp;
+      t.y += (m[1] * cx - m[5] * cy) * wpp;
+      t.z += (m[2] * cx - m[6] * cy) * wpp;
+    }
+    var f = Math.max((x1 - x0) / (0.9 * W), (y1 - y0) / (0.84 * H));
+    if (!(f > 0) || !isFinite(f)) break;
+    if (Math.abs(f - 1) < 0.01 && Math.abs(cx) <= 2 && Math.abs(cy) <= 2) break;
+    s.orbit.dist = Math.max(2, Math.min(80, s.orbit.dist * f));
+  }
+  s._applyOrbit();
+  if (s.requestRender) s.requestRender();
+  return true;
+};
+
+// Labels are DOM boxes of a fixed size laid over the canvas, so neighbours can
+// land on top of each other. After the stage has placed them: the earlier (more
+// important) label keeps its place, a later one that would cover it is moved a
+// line up or down, and hidden when neither is free. Runs only when a label moved.
+var tidySig = '';
+function tidyLabels() {
+  if (!host || !document.body.contains(ME)) return;
+  requestAnimationFrame(tidyLabels);
+  var els = q('.atlas-viewer .ss-label').toArray().filter(function (e) { return e.style.display !== 'none'; });
+  var sig = els.map(function (e) { return e.style.left + e.style.top + e.style.fontSize + e.textContent; }).join('|');
+  if (sig === tidySig) return;
+  tidySig = sig;
+  var items = els.map(function (e, i) {
+    return { e: e, i: i, x: parseFloat(e.style.left) || 0, y: parseFloat(e.style.top) || 0, w: e.offsetWidth, h: e.offsetHeight, fs: parseFloat(e.style.fontSize) || 9 };
+  });
+  items.sort(function (a, b) { return b.fs - a.fs || a.i - b.i; });
+  var placed = [];
+  function free(x0, y0, x1, y1) {
+    for (var j = 0; j < placed.length; j++) {
+      var p = placed[j];
+      if (x0 < p[2] && x1 > p[0] && y0 < p[3] && y1 > p[1]) return false;
+    }
+    return true;
+  }
+  items.forEach(function (it) {
+    // slots, nearest first: above the node (the stage's own place), beside it on
+    // the right or left, one line higher, then below. Never further than that:
+    // a label two lines away reads as belonging to another node.
+    var side = it.w / 2 + 9, mid = it.h / 2;
+    var tries = [[0, 0], [side, mid], [-side, mid], [0, -it.h], [0, it.h + 12]], ok = false;
+    for (var t = 0; t < tries.length && !ok; t++) {
+      var dx = tries[t][0], dy = tries[t][1];
+      var x0 = it.x - it.w / 2 + dx, x1 = it.x + it.w / 2 + dx, y1 = it.y + dy, y0 = y1 - it.h;
+      if (free(x0, y0, x1, y1)) {
+        placed.push([x0, y0, x1, y1]);
+        it.e.style.marginTop = dy ? dy + 'px' : '';
+        it.e.style.marginLeft = dx ? dx + 'px' : '';
+        it.e.style.visibility = '';
+        ok = true;
+      }
+    }
+    if (!ok) { it.e.style.marginTop = ''; it.e.style.marginLeft = ''; it.e.style.visibility = 'hidden'; }
+  });
+}
+
 function boot() {
   var forced = new URLSearchParams(location.search).get('view') === 'list';
   if (forced || !probeWebGL()) {
@@ -1589,7 +1686,8 @@ function boot() {
       api.addControl('atlas', 'field', {}, 'field').then(function () {
         host = api;
         push();
-        api.frameAll();
+        me.fit();
+        tidyLabels();
       });
     });
   }, {});
