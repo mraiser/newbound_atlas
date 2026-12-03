@@ -40,6 +40,12 @@ var ME = $('#' + me.UUID)[0];
 // makes) and draws it small beyond the peer's node; its nodes are read-only
 // here and carry via (the peer) and ra (their address there).
 // me.closePeer(uuid) drops it again. Nothing about a peer is saved in a view.
+// The redesign adds: one colour and one shape per kind with a legend whose
+// rows switch kinds and links; pick(addr, true) flies the camera to a node and
+// what is around it; possible paths (pulses along calls / mounts / uses /
+// fires - read from the code, never live); the lenses access | changes |
+// rules | unused beside the others; tours; compare apps with a peer (only
+// what it already offers to install); #focus=<address> opens Atlas on a node.
 
 var G = { nodes: [], edges: [], by: {}, adj: {}, kids: {} };
 var POS = {};
@@ -58,10 +64,14 @@ var lens = 'structure';
 var blastAddr = null;
 var BLAST = { mounts: 1, calls: 1, uses: 1, source: 1 };   // the links a change travels back along
 var LENS = {
-  knowledge: { kinds: { claim: 1 }, edges: { source: 1, about: 1, contradicts: 1, corroborates: 1, relates: 1 } },
-  intent: { kinds: { plan: 1 }, edges: { parent: 1, mentions: 1 } },
-  runtime: { kinds: { runtime: 1, timer: 1, event: 1 }, edges: { holds: 1, runs: 1, tracks: 1 } },
-  blast: { kinds: { command: 1, facet: 1, claim: 1, runtime: 1 }, edges: {} }
+  knowledge: { kinds: { claim: 1 }, edges: { source: 1, about: 1, contradicts: 1, corroborates: 1, relates: 1 }, legend: 'knowledge' },
+  intent: { kinds: { plan: 1 }, edges: { parent: 1, mentions: 1 }, legend: 'intent' },
+  runtime: { kinds: { runtime: 1, timer: 1, event: 1 }, edges: { holds: 1, runs: 1, tracks: 1 }, legend: 'runtime' },
+  blast: { kinds: { command: 1, facet: 1, claim: 1, runtime: 1 }, edges: {} },
+  access: { kinds: { command: 1 }, edges: {} },
+  changes: { kinds: { command: 1, facet: 1 }, edges: {} },
+  rules: { kinds: { command: 1 }, edges: {} },
+  unused: { kinds: { command: 1 }, edges: {} }
 };
 var linking = null;   // {from, to, kind} while a link is being drawn from the card
 var flash = null;     // {a, t, bad}: one message for the next card of node a
@@ -72,12 +82,8 @@ var gaps = false;
 var pins = {};        // {addr: {x, y, z}}: nodes that keep a position the layout did not choose
 var viewName = '';    // the saved view on screen, when there is one
 
-var TPL = { instance: 'root', library: 'lib', control: 'ctl', command: 'cmd', facet: 'fac', timer: 'tim', event: 'tim', asset: 'ast', claim: 'clm', plan: 'pln', runtime: 'tim', peer: 'peer' };
-var ARR = { root: 'roots', lib: 'libs', ctl: 'ctls', cmd: 'cmds', fac: 'facs', tim: 'tims', ast: 'asts', clm: 'clms', pln: 'plns', peer: 'peers' };
-var TONE = { instance: 'good', library: 'accent', control: 'human', command: 'surface', facet: 'ink', timer: 'agent', event: 'agent', asset: 'paper', claim: 'paper', plan: 'agent', runtime: 'good', peer: 'accent' };
-var ETONE = { contains: 'wire', calls: 'human', mounts: 'good', uses: 'accent', plugs: 'agent', fires: 'danger',
-  source: 'accent', about: 'accent', contradicts: 'danger', corroborates: 'good', parent: 'agent', mentions: 'human', relates: 'accent',
-  holds: 'wire', runs: 'good', tracks: 'accent', peers: 'wire', atlas: 'accent' };
+var TPL = { instance: 'root', library: 'lib', control: 'ctl', command: 'cmd', facet: 'fac', timer: 'tim', event: 'tim', asset: 'ast', claim: 'clm', plan: 'pln', runtime: 'run', peer: 'peer' };
+var ARR = { root: 'roots', lib: 'libs', ctl: 'ctls', cmd: 'cmds', fac: 'facs', tim: 'tims', ast: 'asts', clm: 'clms', pln: 'plns', run: 'runs', peer: 'peers' };
 var OUT_WORD = { contains: 'contains', calls: 'calls', mounts: 'mounts', uses: 'uses', plugs: 'plugs into', fires: 'fires',
   source: 'rests on', about: 'is about', contradicts: 'contradicts', corroborates: 'corroborates', parent: 'is part of', mentions: 'mentions', relates: 'relates to', holds: 'holds', runs: 'runs', tracks: 'tracks', peers: 'knows the peer', atlas: 'shows the atlas' };
 var IN_WORD = { contains: 'part of', calls: 'called by', mounts: 'mounted by', uses: 'used by', plugs: 'plugged into by', fires: 'fired by',
@@ -89,8 +95,207 @@ var PEER_KINDS = 'instance,library,control';   // what 'open this peer's atlas' 
 var lastR = null;       // the last answer of send_graph: this instance's graph
 var PEERG = {};         // {uuid: {nodes: {addr: node}, edges: {id: edge}, root, count}}: peers' atlases opened beside it
 
+// ── the look: ONE table gives every kind its colour, its shape and its legend
+// row, so the map and the legend never drift apart. Kinds never use grey,
+// white, black or red: grey means inactive, white empty, red broken. Those
+// stay for states - red = needs attention, greyed out = not lit or not
+// connected, amber = selected. You and your peers are the peer green.
+var KINDS = {
+  library:  { name: 'Library', color: '#5b9cf0', shape: 'ball', group: 'CODE', toggle: false, help: 'A package of controls. Faceted ball.' },
+  control:  { name: 'Control', color: '#e6d35c', shape: 'diamond', group: 'CODE', toggle: false, help: 'A page or part of one. Diamond.' },
+  command:  { name: 'Command', color: '#9ea4f6', shape: 'cube', group: 'CODE', toggle: true, help: 'Code that runs. Cube.' },
+  facet:    { name: 'Facet', color: '#c27ff0', shape: 'cone', group: 'CODE', toggle: true, help: 'A control’s HTML, CSS, JS or 3D part. Cone.' },
+  timer:    { name: 'Timer / event', color: '#f27bb7', shape: 'coin', group: 'CODE', toggle: true, help: 'Starts a command on a clock or an event. Coin.' },
+  asset:    { name: 'Asset (file)', color: '#7fd2f5', shape: 'tile', group: 'CODE', toggle: true, help: 'An image, font or other file. Flat tile.' },
+  claim:    { name: 'Claim', color: '#b5d65a', shape: 'card', group: 'AGENT', toggle: true, help: 'Something the Agent remembers about the code. Card.' },
+  plan:     { name: 'Plan item', color: '#e46ee0', shape: 'column', group: 'AGENT', toggle: true, help: 'A task on the plan board. Column.' },
+  instance: { name: 'You (this device)', color: '#62bd8c', shape: 'you', group: 'DEVICES', toggle: false, help: 'The centre of the map. Big green faceted ball.' },
+  peer:     { name: 'Peer device', color: '#62bd8c', shape: 'planet', group: 'DEVICES', toggle: true, help: 'Another device you know: green like you, with a ring. Greyed out when not connected.' },
+  runtime:  { name: 'Live now', color: '#34c6c9', shape: 'bar', group: 'DEVICES', toggle: true, help: 'Running apps, repositories and timers. Bar.' }
+};
+KINDS.event = KINDS.timer;
+var KIND_ORDER = ['library', 'control', 'command', 'facet', 'timer', 'asset', 'claim', 'plan', 'instance', 'peer', 'runtime'];
+var RED = '#e06c6c', OFF = '#5d6670', PULSE = '#fff1c9';
+// the lines: what each link kind is drawn in, and which legend row switches it
+var LINKS = {
+  contains:  { name: 'Contains', color: '#4a5562', help: 'Parent holds child. Always drawn.' },
+  calls:     { name: 'Calls', color: '#8fa6c2', help: 'Code that runs other code.' },
+  mounts:    { name: 'Mounts', color: '#3cc6c0', help: 'A page that embeds a control.' },
+  uses:      { name: 'Uses', color: '#a7b0bb', help: 'Reads a file or looks up a control.' },
+  knowledge: { name: 'Knowledge', color: '#d9c79a', help: 'A claim to the code it is about.' },
+  intent:    { name: 'Plans', color: '#f28a6a', help: 'A plan item to its parent and the code it names.' },
+  runtime:   { name: 'Live', color: '#34c6c9', help: 'What is running, and what it runs.' }
+};
+var ECOL = { contains: '#4a5562', calls: '#8fa6c2', mounts: '#3cc6c0', uses: '#a7b0bb', plugs: '#e874b8', fires: '#e874b8',
+  source: '#d9c79a', about: '#d9c79a', contradicts: RED, corroborates: '#d9c79a', relates: '#d9c79a', parent: '#f28a6a', mentions: '#f28a6a',
+  holds: '#34c6c9', runs: '#34c6c9', tracks: '#34c6c9', peers: '#4a5562', atlas: '#62bd8c' };
+var MARKS = [
+  { id: 'sel', name: 'Selected', help: 'Amber glow and label.' },
+  { id: 'problem', name: 'Needs attention', help: 'Red: stale claim, missing description, open to anyone, or where a change starts.' },
+  { id: 'off', name: 'Not connected / not lit', help: 'Greyed out: not connected, or not part of what the lens shows.' },
+  { id: 'pulse', name: 'Possible path', help: 'A bright bead: what could run next. Read from the code, not live.' }
+];
+// the lens bar, and the lenses under More
+var MORE = [
+  { id: 'access', name: 'Access', help: 'Who can run each command' },
+  { id: 'changes', name: 'Changes', help: 'What was edited lately' },
+  { id: 'rules', name: 'House rules', help: 'Code that breaks a rule' },
+  { id: 'unused', name: 'Possibly unused', help: 'Commands nothing on this device calls' },
+  { id: 'gaps', name: 'Gaps', help: 'What has no description yet' }
+];
+var LENS_ALIAS = { plans: 'intent', live: 'runtime' };
+
+function hex2rgb(h) { var n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+function shade(h, f) {
+  var c = hex2rgb(h), t = f < 1 ? 0 : 255, k = f < 1 ? 1 - f : f - 1;
+  return '#' + c.map(function (v) { var x = Math.round(v + (t - v) * k); return ('0' + x.toString(16)).slice(-2); }).join('');
+}
+// faceted icons of the map's own shapes (THREE stays inside vendor/nb_three)
+function svgIcon(kind, size) {
+  size = size || 20;
+  var K = KINDS[kind] || KINDS.command, c = K.color, d = shade(c, 0.62), m = shade(c, 0.8), l = shade(c, 1.25), s = '';
+  switch (K.shape) {
+    case 'you': s = '<polygon points="8,0.8 14.6,4.6 14.6,11.4 8,15.2 1.4,11.4 1.4,4.6" fill="' + m + '"/><polygon points="8,0.8 14.6,4.6 8,6.4 1.4,4.6" fill="' + l + '"/><polygon points="1.4,4.6 8,6.4 8,15.2 1.4,11.4" fill="' + c + '"/><polygon points="8,6.4 14.6,4.6 14.6,11.4 8,15.2" fill="' + d + '"/>'; break;
+    case 'ball': s = '<polygon points="8,1.2 14.2,4.6 14.2,11.4 8,14.8 1.8,11.4 1.8,4.6" fill="' + c + '"/><polygon points="8,1.2 14.2,4.6 8,7.6 1.8,4.6" fill="' + l + '"/><polygon points="8,7.6 14.2,4.6 14.2,11.4 8,14.8" fill="' + d + '"/>'; break;
+    case 'planet': s = '<polygon points="8,2.6 12.6,5.2 12.6,10.8 8,13.4 3.4,10.8 3.4,5.2" fill="' + c + '"/><polygon points="8,2.6 12.6,5.2 8,7.8 3.4,5.2" fill="' + l + '"/><polygon points="8,7.8 12.6,5.2 12.6,10.8 8,13.4" fill="' + d + '"/><ellipse cx="8" cy="8.6" rx="7.2" ry="2.3" fill="none" stroke="' + m + '" stroke-width="1.3" transform="rotate(-14 8 8.6)"/>'; break;
+    case 'diamond': s = '<polygon points="8,0.8 14,8 8,15.2 2,8" fill="' + c + '"/><polygon points="8,0.8 14,8 8,8" fill="' + l + '"/><polygon points="8,8 14,8 8,15.2" fill="' + d + '"/><polygon points="2,8 8,8 8,15.2" fill="' + m + '"/>'; break;
+    case 'cube': s = '<polygon points="8,1.8 14,4.9 8,8 2,4.9" fill="' + l + '"/><polygon points="2,4.9 8,8 8,14.6 2,11.5" fill="' + d + '"/><polygon points="14,4.9 8,8 8,14.6 14,11.5" fill="' + m + '"/>'; break;
+    case 'cone': s = '<ellipse cx="8" cy="12.6" rx="5.6" ry="1.9" fill="' + d + '"/><polygon points="8,1.4 13.6,12.6 2.4,12.6" fill="' + c + '"/><polygon points="8,1.4 13.6,12.6 8,12.6" fill="' + m + '"/>'; break;
+    case 'coin': s = '<path d="M1.8 7.2v2.6a6.2 2.7 0 0 0 12.4 0V7.2" fill="' + d + '"/><ellipse cx="8" cy="7.2" rx="6.2" ry="2.7" fill="' + c + '"/>'; break;
+    case 'tile': s = '<polygon points="8,5.6 15,8.9 8,12.2 1,8.9" fill="' + c + '"/><polygon points="1,8.9 8,12.2 8,13.4 1,10.1" fill="' + d + '"/><polygon points="15,8.9 8,12.2 8,13.4 15,10.1" fill="' + m + '"/>'; break;
+    case 'card': s = '<rect x="3.4" y="1.8" width="9.2" height="12.4" rx="1" fill="' + c + '"/><path d="M5.4 5.4h5.2M5.4 8h5.2M5.4 10.6h3.4" stroke="' + d + '" stroke-width="1.2" stroke-linecap="round"/>'; break;
+    case 'column': s = '<rect x="4.8" y="2.8" width="6.4" height="10.6" fill="' + m + '"/><rect x="4.8" y="2.8" width="3.2" height="10.6" fill="' + c + '"/><ellipse cx="8" cy="13.4" rx="3.2" ry="1.2" fill="' + d + '"/><ellipse cx="8" cy="2.8" rx="3.2" ry="1.2" fill="' + l + '"/>'; break;
+    case 'bar': s = '<polygon points="5.2,2.4 10.8,2.4 12,3.6 6.4,3.6" fill="' + l + '"/><rect x="4" y="3.6" width="2.4" height="11" fill="' + d + '"/><polygon points="6.4,3.6 12,3.6 12,14.6 6.4,14.6" fill="' + c + '"/>'; break;
+  }
+  return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 16 16" aria-hidden="true">' + s + '</svg>';
+}
+function lineIcon(L) { return '<svg width="18" height="10" viewBox="0 0 18 10" aria-hidden="true"><path d="M1 5h16" stroke="' + L.color + '" stroke-width="2" stroke-linecap="round"/></svg>'; }
+function markIcon(id) {
+  switch (id) {
+    case 'sel': return '<svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="7" fill="#f0a63c" fill-opacity=".28"/><circle cx="9" cy="9" r="3.4" fill="#f0a63c"/></svg>';
+    case 'problem': return '<svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="6.5" fill="none" stroke="' + RED + '" stroke-width="2"/><path d="M9 5.6v4.2" stroke="' + RED + '" stroke-width="2" stroke-linecap="round"/><circle cx="9" cy="12.4" r="1.1" fill="' + RED + '"/></svg>';
+    case 'off': return '<svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="5.6" fill="' + OFF + '" fill-opacity=".6"/></svg>';
+    case 'pulse': return '<svg width="18" height="18" viewBox="0 0 18 18"><path d="M1 9h16" stroke="#8fa6c2" stroke-width="1.5"/><circle cx="10" cy="9" r="4.5" fill="' + PULSE + '" fill-opacity=".3"/><circle cx="10" cy="9" r="2.4" fill="' + PULSE + '"/></svg>';
+  }
+  return '';
+}
+var ICON = {
+  eye: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg>',
+  eyeOff: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 3l18 18M10.6 5.6c.5-.1.9-.1 1.4-.1 6.4 0 10 6.5 10 6.5a17 17 0 0 1-3.2 3.9M6.3 6.9A16.6 16.6 0 0 0 2 12s3.6 6.5 10 6.5c1.6 0 3-.4 4.2-1"/></svg>',
+  target: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4"/></svg>',
+  paths: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="12" r="2.4"/><circle cx="19" cy="6" r="2.4"/><circle cx="19" cy="18" r="2.4"/><path d="M7.2 11 16.8 6.9M7.2 13l9.6 4.1"/></svg>',
+  blast: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="2.5"/><circle cx="12" cy="12" r="6.5" stroke-opacity=".6"/><circle cx="12" cy="12" r="10" stroke-opacity=".3"/></svg>',
+  warn: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5"/><circle cx="12" cy="16.5" r=".5" fill="currentColor"/></svg>',
+  pause: '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',
+  play: '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12-7.5z"/></svg>',
+  compare: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M17 4v16M3 8h8M13 16h8"/></svg>',
+  lock: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+  ok: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4fae6e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+  warnRed: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#e08585" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5"/><circle cx="12" cy="16.5" r=".5" fill="#e08585"/></svg>',
+  x: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>'
+};
+
+// ── the new lenses' data, derived from the loaded graph (nothing is fetched
+// except the edit journal for Changes and the app lists for Compare)
+var CORE = ['app', 'dev', 'peer', 'security', 'flow'], OVERLAY = ['agent', 'kb', 'scratch'];
+var D = { acc: {}, ACC: { anyone: [], groups: [], admin: [] }, unused: [], rules: [] };
+function rdList(s) { return String(s || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean); }
+// check_security's rule: anyone when both the library and the command name
+// anonymous; a group when a group (not admin) is on the command and on the
+// library (or the library is open to anonymous); otherwise admins only
+function accessOf(n) {
+  if (!n || n.k !== 'command' || n.rd === undefined) return '';
+  var L = rdList((G.by[n.lib] || {}).rd), C = rdList(n.rd), lopen = L.indexOf('anonymous') >= 0;
+  if (lopen && C.indexOf('anonymous') >= 0) return 'anyone';
+  for (var i = 0; i < C.length; i++) if (C[i] !== 'admin' && C[i] !== 'anonymous' && (lopen || L.indexOf(C[i]) >= 0)) return 'groups';
+  return 'admin';
+}
+function derive() {
+  var acc = {}, ACC = { anyone: [], groups: [], admin: [] }, inc = {}, known = false;
+  G.edges.forEach(function (e) { if (/^(calls|mounts|fires|uses|plugs)$/.test(e.k)) inc[e.t] = 1; });
+  G.nodes.forEach(function (n) {
+    if (n.k !== 'command' || n.via) return;
+    var a = accessOf(n);
+    if (a) { known = true; acc[n.a] = a; ACC[a].push(n.a); }
+  });
+  var unused = G.nodes.filter(function (n) {
+    return n.k === 'command' && !n.via && !inc[n.a] && !/^test_/.test(n.l) && acc[n.a] !== 'anyone' && acc[n.a] !== 'groups';
+  }).map(function (n) { return n.a; });
+  var rules = [
+    { id: 'core', name: 'Core never calls the Agent, KB or Scratch', src: 'From the Newbound repo rules (CLAUDE.md)',
+      hits: G.edges.filter(function (e) { var f = G.by[e.f], t = G.by[e.t]; return /^(calls|mounts|uses)$/.test(e.k) && f && t && !f.via && CORE.indexOf(f.lib) >= 0 && OVERLAY.indexOf(t.lib) >= 0; }).map(function (e) { return e.f; }) },
+    { id: 'desc', name: 'Everything has a description', src: 'Built in: people and the Agent find things by it',
+      hits: G.nodes.filter(function (n) { return n.nodesc && !n.via; }).map(function (n) { return n.a; }) },
+    { id: 'open', name: 'Only app and security are open to anyone', src: 'Example rule: everything else needs a sign-in',
+      hits: ACC.anyone.filter(function (a) { return ['app', 'security'].indexOf(G.by[a].lib) < 0; }) }
+  ];
+  D = { acc: acc, ACC: ACC, accKnown: known, unused: unused, rules: rules, ruleHit: {} };
+  syncRuleHits();
+}
+var ruleOn = 'core';
+function syncRuleHits() {
+  var r = D.rules.filter(function (x) { return x.id === ruleOn; })[0], h = {};
+  if (r) r.hits.forEach(function (a) { h[a] = 1; });
+  D.ruleHit = h;
+}
+function withParents(list) {
+  var s = {};
+  list.forEach(function (a) {
+    var n = G.by[a];
+    s[a] = 1;
+    if (!n) return;
+    if (n.lib && G.by[n.lib]) s[n.lib] = 1;
+    if (n.lib && n.ctl && G.by[n.lib + '.' + n.ctl]) s[n.lib + '.' + n.ctl] = 1;
+  });
+  return s;
+}
+// Changes: the patch journal since a time, read once per window
+var CH = null, chWin = 7 * 864e5;
+function loadChanges(done) {
+  var since = Date.now() - chWin;
+  send_history('', since, 2000, function (r) {
+    if (!r || r.status !== 'ok') { CH = { err: (r && r.msg) || 'no answer', list: [], lit: {}, since: since }; if (done) done(); return; }
+    var lit = {}, last = {}, list = [];
+    (r.entries || []).forEach(function (e) {
+      var c = e.lib + '.' + e.ctl, a = entryNode(e) || (G.by[c] ? c : null);
+      if (!a) return;
+      lit[a] = 1;
+      if (!last[a] || e.time > last[a].time) last[a] = e;
+    });
+    for (var a in last) list.push({ a: a, t: last[a].time, label: last[a].label || '', author: last[a].author || '' });
+    list.sort(function (x, y) { return y.t - x.t; });
+    CH = { list: list, lit: withParents(Object.keys(lit)), since: since, truncated: !!r.truncated };
+    if (done) done();
+  });
+}
+// Compare: the apps each side offers - the same lists the Applications app reads
+var compare = null;   // {a: peer address, state: 'asking'|'ok'|'err', msg, newer, older, onlyHere, onlyThere}
+// Possible paths (4A): read from the code, never live
+var paths = null;     // {origin, dir, depth, hops: [[addr...]], edges: [[f, t]...] per hop, set, playing, t0}
+// Tours: a few stops with a caption each; only stops this instance has are kept
+var TOURS = [
+  { name: 'How devices talk', stops: [
+    { a: 'peer', t: 'Peer', x: 'Everything about talking to other devices lives in this library.' },
+    { a: 'peer.service.exec', t: 'exec', x: 'Runs a command here, or on another device that trusts you.' },
+    { a: 'peer.service.listen', t: 'listen', x: 'Waits for other devices to connect.' },
+    { a: 'security.security', lens: 'access', t: 'Security', x: 'Decides who may run what. Red: anyone can run it, even signed out.' },
+    { a: '@peer', t: 'A peer', x: 'A device you know. Green when connected, greyed out when not.' } ] },
+  { name: 'Meet the Agent', stops: [
+    { a: 'agent', t: 'Agent', x: 'The optional AI helper. Newbound works fully without it.' },
+    { a: 'agent.archivist', lens: 'knowledge', t: 'Archivist', x: 'Remembers what it learns about the code: the cards.' },
+    { a: 'agent.llm', t: 'LLM', x: 'Talks to the AI model you choose, local or online.' },
+    { a: 'kb.plan', lens: 'intent', t: 'Plan board', x: 'What is being worked on. Each column is a task.' } ] },
+  { name: 'Your apps', stops: [
+    { a: '~', t: 'This device', x: 'You are the green ball in the middle. Everything else hangs off it.' },
+    { a: 'app', t: 'App', x: 'The home screen and the shared pieces every app uses.' },
+    { a: 'dev', t: 'Dev', x: 'The Workbench and the tools that edit everything you see here.' },
+    { a: 'security', lens: 'access', t: 'Security', x: 'Users, groups and who may run what.' } ] }
+];
+var tour = null;      // {t: tour, stops, i, prev}
+var detailsOn = false;
+
 function q(s) { return $(ME).find(s); }
-function vis(n) { return !!(n && TPL[n.k] && (kindsOn[n.k] || (LENS[lens] && LENS[lens].kinds[n.k]))); }
+function vis(n) { return !!(n && TPL[n.k] && (kindsOn[n.k] || (LENS[lens] && LENS[lens].kinds[n.k]) || (paths && paths.set[n.a]))); }
 
 // the addresses in the blast radius of addr: addr itself, then everything that
 // mounts, calls or uses it or holds a claim whose source it is, and so on back
@@ -112,6 +317,13 @@ function blastSet(addr) {
 // what the current lens lights: {addr: 1}, or null when the lens dims nothing
 function litSet() {
   var lit = {};
+  if (paths) return paths.set;   // possible paths: the origin and what it may reach
+  var cl = compareLit();
+  if (cl) return cl;
+  if (lens === 'access') return D.accKnown ? withParents(D.ACC.anyone.concat(D.ACC.groups)) : null;
+  if (lens === 'changes') return (CH && !CH.err) ? CH.lit : {};
+  if (lens === 'rules') return withParents(Object.keys(D.ruleHit));
+  if (lens === 'unused') return withParents(D.unused);
   if (lens === 'blast') return (blastAddr && G.by[blastAddr]) ? blastSet(blastAddr) : null;
   if (lens === 'knowledge' || lens === 'intent') {
     var kind = lens === 'knowledge' ? 'claim' : 'plan', want = LENS[lens].edges;
@@ -136,7 +348,7 @@ function litSet() {
 }
 // is this link drawn because of the lens (beyond what the links filters ask for)?
 function lensEdge(e, lit) {
-  if (!lit) return false;
+  if (!lit || !LENS[lens]) return false;
   if (lens === 'blast') return !!(BLAST[e.k] && lit[e.f] && lit[e.t]);
   if (LENS[lens].edges[e.k]) return true;
   if (lens === 'runtime') return e.k === 'fires' || ((e.k === 'mounts' || e.k === 'plugs') && G.by[e.f].k === 'runtime');
@@ -185,7 +397,7 @@ function stopPlay() { if (playing) { clearInterval(playing); playing = null; } }
 function syncScrub() {
   var sc = scrubInfo(), on = !!sc;
   q('.atlas-scrub-on').prop('checked', on);
-  q('.atlas-scrub-play').prop('disabled', !on).text(playing ? 'stop' : 'play');
+  q('.atlas-scrub-play').prop('disabled', !on).text(playing ? 'Stop' : 'Play');
   q('.atlas-scrub-win').prop('value', String(scrubWin));
   var range = q('.atlas-scrub-range'), lab = q('.atlas-scrub-label');
   range.prop('disabled', !on);
@@ -195,11 +407,7 @@ function syncScrub() {
   lab.text(scrubText(sc)).prop('hidden', false);
 }
 
-function note(msg) {
-  var el = q('.atlas-note');
-  if (!msg) { el.prop('hidden', true); return; }
-  el.text(msg).prop('hidden', false);
-}
+function note(msg) { noteMsg = msg || ''; showNote(); }
 
 // ── the graph ───────────────────────────────────────────────────────────────
 function ingest(r) {
@@ -223,6 +431,7 @@ function ingest(r) {
   });
   if (lens === 'blast' && !G.by[blastAddr]) { lens = 'structure'; blastAddr = null; syncLens(); }
   me.graph = G;
+  derive();
   var c = r.counts || {};
   q('.atlas-counts').text((c.library || 0) + ' libraries · ' + (c.control || 0) + ' controls · ' +
     (c.command || 0) + ' commands · ' + (c.claim || 0) + ' claims · ' + (c.plan || 0) + ' plan items · ' +
@@ -376,41 +585,44 @@ function frame() {
   var lensLit = litSet();   // the lens: what stays lit when nothing is selected
   var sc = scrubInfo();     // the time scrubber, when on, decides what is lit instead
   var lit = sc ? sc.lit : lensLit;
-  var arrs = { roots: [], libs: [], ctls: [], cmds: [], facs: [], tims: [], asts: [], clms: [], plns: [], peers: [] };
+  var arrs = { roots: [], libs: [], ctls: [], cmds: [], facs: [], tims: [], asts: [], clms: [], plns: [], runs: [], peers: [] };
   G.nodes.forEach(function (n) {
     var p = POS[n.a];
     if (!p || !vis(n)) return;
     var o = 1;
-    if (near) o = near[n.a] ? 1 : 0.16;
+    if (near && !paths) o = near[n.a] ? 1 : 0.16;
     else if (lit) o = lit[n.a] ? 1 : 0.12;
     else if (gaps) o = n.nodesc ? 1 : 0.25;
     // a claim the domain does not hold, or a settled plan item, is drawn faint
     // a notion (inferred, not yet kept by the owner) is a ghost until kept or forgotten
     else if (n.held === false || isNotion(n) || (n.k === 'plan' && SETTLED[n.lifecycle])) o = 0.45;
     else if (n.k === 'peer' && !n.connected) o = 0.5;   // known, but not connected now
-    var tone = (gaps && n.nodesc) ? 'danger' : TONE[n.k];
-    if (n.k === 'claim' && n.stale) tone = 'danger';   // its source facet changed
-    if (n.k === 'peer' && n.connected) tone = 'good';
-    if (lens === 'blast' && n.a === blastAddr) tone = 'danger';   // where the change starts
-    arrs[ARR[TPL[n.k]]].push({ a: n.a, x: p.x * WS, y: p.y * WS, z: p.z * WS, r: radius(n) * WS, tone: tone, o: o });
+    var c = (KINDS[n.k] || KINDS.command).color;
+    if (n.k === 'peer' && !n.via && !n.connected) c = OFF;   // known, but not connected now: greyed out
+    if ((gaps && n.nodesc) || (n.k === 'claim' && n.stale) ||   // no description; its source facet changed
+      (lens === 'blast' && n.a === blastAddr) ||   // where the change starts
+      (!paths && lens === 'access' && D.acc[n.a] === 'anyone') ||   // anyone can run it, even signed out
+      (!paths && lens === 'rules' && D.ruleHit[n.a])) c = RED;   // breaks the house rule
+    arrs[ARR[TPL[n.k]]].push({ a: n.a, x: p.x * WS, y: p.y * WS, z: p.z * WS, r: radius(n) * WS, c: c, o: o });
   });
   var lines = [], seen = {};
-  function addLine(e, tone) {
+  function addLine(e, col) {
     var f = G.by[e.f], t = G.by[e.t];
     if (!vis(f) || !vis(t) || !POS[e.f] || !POS[e.t]) return;
     var id = e.f + '>' + e.t + '>' + e.k;
     if (seen[id]) return;
     seen[id] = 1;
-    if (e.k === 'source' && f.stale) tone = 'danger';   // a drifted source is a broken link
-    lines.push({ id: id, from: TPL[f.k] + ':' + e.f, to: TPL[t.k] + ':' + e.t, tone: tone || ETONE[e.k] || 'wire' });
+    if (e.k === 'source' && f.stale) col = RED;   // a drifted source is a broken link
+    lines.push({ id: id, from: TPL[f.k] + ':' + e.f, to: TPL[t.k] + ':' + e.t, c: col || ECOL[e.k] || ECOL.contains });
   }
   G.edges.forEach(function (e) {
     if (e.k === 'contains') {
       var fk = G.by[e.f].k, tk = G.by[e.t].k;
-      if (fk === 'instance' || (fk === 'library' && tk === 'control')) addLine(e, 'wire');
+      if (fk === 'instance' || (fk === 'library' && tk === 'control')) addLine(e, ECOL.contains);
     } else if (e.k === 'peers' || e.k === 'atlas' || edgesOn[e.k] || lensEdge(e, lensLit)) addLine(e);
   });
-  if (near) (G.adj[sel] || []).forEach(function (x) { addLine(x.e); });
+  if (near && !paths) (G.adj[sel] || []).forEach(function (x) { addLine(x.e); });
+  if (paths) paths.edges.forEach(function (es) { es.forEach(function (p) { addLine({ f: p[0], t: p[1], k: 'path' }, '#d9cfb0'); }); });
 
   var tags = [], tagged = {};
   function tag(a, sz) {
@@ -418,7 +630,7 @@ function frame() {
     if (!n || !p || !vis(n) || tagged[a]) return;
     tagged[a] = 1;
     // sz is the label's font size in units of 13px (the stage never draws under 9px)
-    tags.push({ a: a, x: p.x * WS, y: (p.y + radius(n)) * WS + 0.1, z: p.z * WS, l: n.l, sz: sz });
+    tags.push({ a: a, x: p.x * WS, y: (p.y + radius(n)) * WS + 0.1, z: p.z * WS, l: (n.k === 'instance' && !n.via) ? 'This device' : n.l, sz: sz });
   }
   // the selection is tagged first: on screen the earlier tag wins when two labels collide
   if (near) tag(sel, 1);
@@ -426,7 +638,14 @@ function frame() {
     if (n.k === 'library' || n.k === 'instance') tag(n.a, n.via ? 0.7 : 1);
     else if (n.k === 'peer' && !n.via) tag(n.a, 0.85);
   });
-  if (near) {
+  if (paths) {
+    var pc = 0;
+    paths.hops.forEach(function (h) { h.forEach(function (a) { if (pc++ < 30) tag(a, 0.85); }); });
+  } else if (lens === 'access' || lens === 'rules' || lens === 'changes') {
+    var want = lens === 'access' ? D.ACC.anyone : lens === 'rules' ? Object.keys(D.ruleHit) : (CH && CH.list ? CH.list.map(function (x) { return x.a; }) : []);
+    want.slice(0, 24).forEach(function (a) { tag(a, 0.85); });
+  }
+  if (near && !paths) {
     var count = 0;
     (G.adj[sel] || []).forEach(function (x) { if (count++ < 60) tag(x.o, 0.85); });
   } else if (sc) {
@@ -451,6 +670,7 @@ function frame() {
   return { arrs: arrs, lines: lines, tags: tags, halos: halos };
 }
 function push() {
+  after();
   if (!host) return;
   var f = frame(), st = host.state;
   for (var k in f.arrs) st[k] = f.arrs[k];
@@ -458,9 +678,10 @@ function push() {
   st.tags = f.tags;
   host.setState('halos', f.halos);
 }
+function after() { syncLegend(); syncCam(); syncLensBar(); showNote(); }
 
 // ── selection + the detail card ─────────────────────────────────────────────
-function pick(addr) {
+function pick(addr, fly) {
   if (linking) {
     if (!addr || !G.by[linking.from]) linking = null;
     else if (G.by[addr] && addr !== linking.from) {
@@ -469,10 +690,17 @@ function pick(addr) {
     }
   }
   sel = (addr && G.by[addr]) ? addr : null;
+  if (compare && compare.a !== sel) compare = null;
+  if (paths && sel !== paths.origin) { paths = null; q('.atlas-paths').prop('hidden', true); q('.atlas-view').removeClass('pathing'); clearPulses(); }
   push();
   card(sel);
+  if (sel) showTab('details');
+  if (fly && sel) zoomTo(sel);
 }
-me.focus = function (addr) { pick(addr); return !!sel; };
+me.focus = function (addr, fly) { pick(addr, fly !== false); return !!sel; };
+me.zoomTo = function (addr) { return zoomTo(addr || sel); };
+me.paths = function (addr, dir, depth) { if (!addr) { stopPaths(); return null; } startPaths(addr, dir, depth); return paths ? { origin: paths.origin, hops: paths.hops.map(function (h) { return h.length; }) } : null; };
+me.compare = function (addr) { if (!addr) { stopCompare(); return null; } startCompare(addr); return true; };
 
 function el(tag, cls, text) {
   var e = document.createElement(tag);
@@ -485,16 +713,54 @@ function card(addr) {
   var box = q('.atlas-card')[0];
   box.textContent = '';
   if (!addr) {
-    box.appendChild(el('div', 'atlas-hint', 'Pick a node on the map, or search, to see what it is and what it touches.'));
+    emptyCard(box);
     if (flash) { box.appendChild(el('div', 'c-say' + (flash.bad ? ' bad' : ''), flash.t)); flash = null; }
     return;
   }
   var n = G.by[addr];
-  var head = el('div');
-  head.appendChild(el('span', 'c-kind', n.k));
-  head.appendChild(el('span', 'c-name', n.l));
-  box.appendChild(head);
+  var cr = crumbsOf(addr);
+  if (cr.length) {
+    var crumbs = el('div', 'crumbs');
+    cr.forEach(function (a) {
+      var l = el('a', '', a === '~' ? 'This device' : G.by[a].l);
+      l.addEventListener('click', function () { pick(a, true); });
+      crumbs.appendChild(l);
+      crumbs.appendChild(el('span', 'sepc', '\u203a'));
+    });
+    crumbs.appendChild(el('span', 'cur', n.l));
+    box.appendChild(crumbs);
+  }
+  var chip = el('span', 'kindchip');
+  chip.innerHTML = svgIcon(n.k, 16);
+  chip.appendChild(document.createTextNode((KINDS[n.k] || { name: n.k }).name + (n.k === 'peer' && !n.via ? (n.connected ? ' \u00b7 connected' : ' \u00b7 not connected') : '')));
+  box.appendChild(chip);
+  box.appendChild(el('div', 'd-title', (n.k === 'instance' && !n.via) ? 'This device' : n.l));
   box.appendChild(el('div', 'c-addr', addr));
+  var ac = D.acc[addr];
+  if (ac) {
+    var line = el('div', 'c-access ' + ac);
+    line.appendChild(el('span', 'lab2', 'WHO CAN RUN IT'));
+    var gs = rdList(n.rd).filter(function (x) { return x !== 'anonymous' && x !== 'admin'; });
+    line.appendChild(el('span', 'val', ac === 'anyone' ? 'Anyone, even signed out' : ac === 'groups' ? 'Signed-in users in ' + gs.join(', ') : 'Admins only'));
+    box.appendChild(line);
+  }
+  var main = el('div', 'btnrow');
+  function mbtn(icon, label, fn, primary, off, title) {
+    var b = el('button', 'atlas-btn' + (primary ? ' primary' : ''));
+    b.type = 'button';
+    b.innerHTML = icon;
+    b.appendChild(document.createTextNode(label));
+    if (title) b.title = title;
+    b.disabled = !!off;
+    b.addEventListener('click', fn);
+    main.appendChild(b);
+  }
+  if (POS[addr]) mbtn(ICON.target, 'Zoom to', function () { zoomTo(addr); }, true);
+  if (!n.via && /command|control|timer|event|facet/.test(n.k)) mbtn(ICON.paths, paths && paths.origin === addr ? 'Stop paths' : 'Possible paths', function () { if (paths && paths.origin === addr) stopPaths(); else startPaths(addr, 'down', 3); }, false, false, 'Pulses along what this could run next. Read from the code, not live.');
+  if (!n.via && n.k !== 'instance' && n.k !== 'peer' && n.k !== 'runtime') mbtn(ICON.blast, 'Blast radius', function () { me.lens('blast', addr); }, false, false, 'Everything that would feel a change to this');
+  if (n.k === 'peer' && !n.via) mbtn(ICON.compare, compare && compare.a === addr ? 'Stop comparing' : 'Compare apps', function () { if (compare && compare.a === addr) stopCompare(); else startCompare(addr); }, false, !n.connected, n.connected ? 'Which apps differ between this device and ' + n.l : 'Only while connected');
+  if (main.firstChild) box.appendChild(main);
+  if (compare && compare.a === addr) renderCompare(box, n);
   var body = el('div');
   box.appendChild(body);
   var fill = function (r) {
@@ -580,9 +846,7 @@ function edgeGroups(body, list, words) {
     if (!xs || !xs.length) return;
     body.appendChild(el('div', 'c-group', (words[k] || k) + ' (' + xs.length + ')'));
     xs.slice(0, 60).forEach(function (x) {
-      var row = el('div', 'c-edge', (x.nk === 'claim' || x.nk === 'plan') ? (x.l || x.a) : x.a);
-      row.appendChild(el('span', 'c-ek', x.nk || ''));
-      row.addEventListener('click', function () { pick(x.a); });
+      var row = G.by[x.a] ? erow(x.a) : el('div', 'erow', x.l || x.a);
       body.appendChild(row);
     });
     if (xs.length > 60) body.appendChild(el('div', 'c-more', '+ ' + (xs.length - 60) + ' more'));
@@ -1006,7 +1270,7 @@ function search(text) {
   var box = q('.atlas-results')[0];
   box.textContent = '';
   var t = (text || '').trim().toLowerCase();
-  if (!t) { box.hidden = true; return; }
+  if (!t || !G.nodes.length) { box.hidden = true; return; }
   box.hidden = false;
   var hits = [];
   // every word must be found (in the address, the label or the description), in any order
@@ -1027,12 +1291,15 @@ function search(text) {
   if (!hits.length) { box.appendChild(el('div', 'res-none', 'Nothing matches.')); return; }
   hits.slice(0, 50).forEach(function (h) {
     var row = el('div', 'res');
-    row.appendChild(el('span', 'res-kind', h.n.k));
-    row.appendChild(document.createTextNode((h.n.k === 'claim' || h.n.k === 'plan') ? h.n.l : h.n.a));
+    row.setAttribute('role', 'option');
+    row.innerHTML = '<span class="ic">' + svgIcon(h.n.k, 18) + '</span>';
+    row.appendChild(el('span', 'rl', (h.n.k === 'claim' || h.n.k === 'plan' || h.n.k === 'peer') ? h.n.l : h.n.a));
+    row.appendChild(el('span', 'rk', (KINDS[h.n.k] || { name: h.n.k }).name.toLowerCase()));
     row.title = h.n.d || h.n.a;
     row.addEventListener('click', function () {
-      if (!kindsOn[h.n.k]) me.setKind(h.n.k, true);
-      pick(h.n.a);
+      if (!vis(h.n)) me.setKind(h.n.k, true);
+      pick(h.n.a, true);
+      closeSearch();
     });
     box.appendChild(row);
   });
@@ -1048,13 +1315,11 @@ function refresh() {
 me.setKind = function (kind, on) {
   kindsOn[kind] = !!on;
   if (kind === 'timer') kindsOn.event = !!on;
-  q('input[data-kind="' + kind + '"]').prop('checked', !!on);
   if (sel && !vis(G.by[sel])) { sel = null; card(null); }
   refresh();
 };
 me.setEdge = function (kind, on) {
   (EGROUP[kind] || [kind]).forEach(function (k) { edgesOn[k] = !!on; });
-  q('input[data-edge="' + kind + '"]').prop('checked', !!on);
   push();
 };
 me.setGaps = function (on) {
@@ -1065,10 +1330,7 @@ me.setGaps = function (on) {
 };
 
 // ── lenses ──────────────────────────────────────────────────────────────────
-function syncLens() {
-  q('input[data-lens="gaps"]').prop('checked', gaps);
-  q('.atlas-lens').prop('value', gaps ? 'gaps' : lens);
-}
+function syncLens() { syncLensBar(); syncLegend(); showNote(); }
 me.lensState = function () {
   var lit = litSet(), n = 0;
   if (lit) for (var a in lit) n++;
@@ -1080,6 +1342,9 @@ me.blast = function (addr) { return G.by[addr] ? Object.keys(blastSet(addr)) : [
 // Returns the lens state, or false for an unknown lens or a blast with no node.
 me.lens = function (name, addr) {
   name = String(name || 'structure').toLowerCase();
+  name = LENS_ALIAS[name] || name;
+  compare = null;
+  if (paths) stopPaths();
   if (name === 'blast') {
     var a = addr || sel || blastAddr;
     if (!a || !G.by[a]) { syncLens(); note('Blast radius needs a node: pick one first, then choose the lens.'); return false; }
@@ -1099,7 +1364,9 @@ me.lens = function (name, addr) {
   if (lens === 'blast') {
     flash = { a: null, t: 'Blast radius of ' + blastAddr + ': ' + (st.lit - 1) + ' other nodes mount, call or use it, or hold a claim that rests on it. Pick one to see how.' };
     card(null);
-  } else if (!sel) card(null);
+  } else if (REPORT[name]) { sel = null; card(null); showTab('details'); }
+  else if (!sel) card(null);
+  if (lens === 'changes' && !CH) loadChanges(function () { if (lens === 'changes') { push(); if (!sel) card(null); } });
   return st;
 };
 
@@ -1255,12 +1522,7 @@ me.viewState = function () {
     scrub: { on: scrubT !== null, t: scrubT, window: scrubWin }, camera: camera() };
 };
 me.viewName = function () { return viewName; };
-function syncFilters() {
-  var k;
-  for (k in kindsOn) q('input[data-kind="' + k + '"]').prop('checked', !!kindsOn[k]);
-  ['calls', 'mounts', 'uses'].forEach(function (x) { q('input[data-edge="' + x + '"]').prop('checked', !!edgesOn[x]); });
-  for (k in EGROUP) q('input[data-edge="' + k + '"]').prop('checked', EGROUP[k].every(function (x) { return !!edgesOn[x]; }));
-}
+function syncFilters() { syncLegend(); }
 // me.applyView(view[, done]): show a view (as me.viewState() returns it) over
 // the graph that is already loaded. Nothing is fetched, except the edit
 // history when the view was saved with the time scrubber on.
@@ -1309,19 +1571,42 @@ function viewSay(t, bad) {
   e.text(t || '').prop('hidden', !t);
   e[0].className = 'atlas-view-say' + (bad ? ' bad' : '');
 }
+function lensLabel(l) {
+  var m = { structure: 'Structure', knowledge: 'Knowledge', intent: 'Plans', runtime: 'Live', blast: 'Blast radius' };
+  if (m[l]) return m[l];
+  var x = MORE.filter(function (y) { return y.id === l; })[0];
+  return x ? x.name : 'Structure';
+}
 function fillViews(r) {
-  var box = q('.atlas-view-pick')[0];
+  var box = q('.atlas-view-list')[0];
   if (!box) return;
   box.textContent = '';
-  var first = el('option', '', 'saved views…');
-  first.value = '';
-  box.appendChild(first);
-  (r.views || []).forEach(function (v) {
-    var o = el('option', '', v.name + (v.pins ? ' · ' + v.pins + (v.pins === 1 ? ' pin' : ' pins') : ''));
-    o.value = v.name;
-    box.appendChild(o);
+  var vs = r.views || [];
+  if (!vs.length) { box.appendChild(el('div', 'atlas-help', 'No saved views yet.')); return; }
+  vs.forEach(function (v) {
+    var c = el('div', 'viewcard' + (v.name === viewName ? ' on' : '')), d = el('div', 'vn');
+    c.setAttribute('role', 'button');
+    c.tabIndex = 0;
+    d.appendChild(el('b', '', v.name));
+    d.appendChild(el('span', '', lensLabel(v.lens) + (v.pins ? ' \u00b7 ' + v.pins + (v.pins === 1 ? ' pin' : ' pins') : '') + (v.time ? ' \u00b7 ' + fmtTime(v.time) : '')));
+    c.appendChild(d);
+    var x = el('button', 'atlas-iconbtn plain vx');
+    x.type = 'button';
+    x.innerHTML = ICON.x;
+    x.title = 'Delete this view';
+    x.setAttribute('aria-label', 'Delete the view ' + v.name);
+    x.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (x.getAttribute('data-sure')) { me.deleteView(v.name); return; }
+      x.setAttribute('data-sure', '1');
+      x.style.color = 'var(--danger-text)';
+      viewSay('Click \u2715 again to delete \u201c' + v.name + '\u201d.');
+    });
+    c.appendChild(x);
+    c.addEventListener('click', function () { me.loadView(v.name); });
+    c.addEventListener('keydown', function (e) { if (e.key === 'Enter') me.loadView(v.name); });
+    box.appendChild(c);
   });
-  box.value = viewName || '';
 }
 // me.views(cb): the views saved on this instance, {views: [{name, lens, pins, time}], last}
 me.views = function (cb) {
@@ -1340,7 +1625,7 @@ me.saveView = function (name, cb) {
     if (!r || r.status !== 'ok') { viewSay('Not saved: ' + ((r && r.msg) || 'no answer'), true); if (cb) cb(false); return; }
     viewName = name;
     q('.atlas-view-name').prop('value', name);
-    viewSay('Saved the view "' + name + '" on this instance.');
+    viewSay('Saved the view \u201c' + name + '\u201d on this device.');
     me.views(function () { if (cb) cb(r); });
   });
 };
@@ -1581,11 +1866,26 @@ function outline() {
 
 function showList(why) {
   listMode = true;
+  stopPaths();
   q('.atlas-viewer').prop('hidden', true);
   q('.atlas-legend').prop('hidden', true);
+  q('.atlas-cam').prop('hidden', true);
   q('.atlas-outline').prop('hidden', false);
+  q('.atlas-outline-label').text('Show the 3D map');
+  q('.atlas-outline-btn').prop('disabled', !host);
   note(why);
   outline();
+}
+function hideList() {
+  if (!host) return;
+  listMode = false;
+  q('.atlas-viewer').prop('hidden', false);
+  q('.atlas-legend').prop('hidden', false);
+  q('.atlas-cam').prop('hidden', false);
+  q('.atlas-outline').prop('hidden', true);
+  q('.atlas-outline-label').text('Show as a list');
+  note('');
+  push();
 }
 
 function probeWebGL() {
@@ -1698,24 +1998,657 @@ function boot() {
       clearTimeout(timer);
       if (api.headless) { showList('No WebGL here - showing the outline instead of the 3D map.'); return; }
       if (listMode) return;   // the timeout already swapped views
-      api.hostData = { onPick: function (addr) { pick(addr); } };
+      var lastTap = { a: null, t: 0 };
+      api.hostData = { onPick: function (addr) {
+        var now = Date.now(), dbl = addr === lastTap.a && now - lastTap.t < 450;
+        lastTap = { a: addr, t: now };
+        pick(addr, dbl);
+      } };
       api.state.onSceneTap = function (id) { if (!id && sel) pick(null); };
       api.addControl('atlas', 'field', {}, 'field').then(function () {
         host = api;
         push();
         me.fit();
         tidyLabels();
+        q('.atlas-outline-btn').prop('disabled', false);
+        if (/focus=/.test(location.hash)) focusFromHash();
       });
     });
   }, {});
 }
 
+
+// ── the legend: shapes (rows switch kinds on and off), lines, marks ─────────
+var subOpen = { lines: false, marks: false };
+function buildLegend() {
+  var body = q('.atlas-legend-body')[0];
+  if (!body) return;
+  body.textContent = '';
+  var lastG = '';
+  KIND_ORDER.forEach(function (k) {
+    var K = KINDS[k];
+    if (K.group !== lastG) { body.appendChild(el('div', 'lg-sec', K.group)); lastG = K.group; }
+    var r = el(K.toggle ? 'button' : 'div', 'lg-row' + (K.toggle ? ' tog' : ''));
+    r.setAttribute('data-kind', k);
+    if (K.toggle) { r.type = 'button'; r.title = 'Show or hide: ' + K.name.toLowerCase(); }
+    r.innerHTML = '<span class="ic">' + svgIcon(k, 20) + '</span><span class="nm"></span><span class="ct"></span><span class="eye"></span>';
+    r.querySelector('.nm').textContent = K.name;
+    if (K.toggle) r.addEventListener('click', function () { me.setKind(k, !kindsOn[k]); });
+    body.appendChild(r);
+    body.appendChild(el('div', 'lg-help', K.help));
+  });
+  var lines = subSection(body, 'LINES', 'lines');
+  Object.keys(LINKS).forEach(function (k) {
+    var L = LINKS[k], tog = k !== 'contains';
+    var r = el(tog ? 'button' : 'div', 'lg-row' + (tog ? ' tog' : ''));
+    r.setAttribute('data-link', k);
+    if (tog) { r.type = 'button'; r.title = 'Show or hide ' + L.name.toLowerCase() + ' lines'; }
+    r.innerHTML = '<span class="ic">' + lineIcon(L) + '</span><span class="nm"></span><span class="ct"></span><span class="eye"></span>';
+    r.querySelector('.nm').textContent = L.name;
+    if (tog) r.addEventListener('click', function () { me.setEdge(k, !edgeOn(k)); });
+    lines.appendChild(r);
+    lines.appendChild(el('div', 'lg-help', L.help));
+  });
+  var marks = subSection(body, 'MARKS', 'marks');
+  MARKS.forEach(function (m) {
+    var r = el('div', 'lg-row');
+    r.innerHTML = '<span class="ic">' + markIcon(m.id) + '</span><span class="nm"></span>';
+    r.querySelector('.nm').textContent = m.name;
+    marks.appendChild(r);
+    marks.appendChild(el('div', 'lg-help', m.help));
+  });
+  syncLegend();
+}
+function subSection(body, title, key) {
+  var b = el('button', 'lg-sec lg-fold');
+  b.type = 'button';
+  b.setAttribute('aria-expanded', String(subOpen[key]));
+  b.innerHTML = '<span></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
+  b.firstChild.textContent = title;
+  var box = el('div', 'lg-sub');
+  box.hidden = !subOpen[key];
+  b.addEventListener('click', function () { subOpen[key] = !subOpen[key]; box.hidden = !subOpen[key]; b.setAttribute('aria-expanded', String(subOpen[key])); });
+  body.appendChild(b);
+  body.appendChild(box);
+  return box;
+}
+function edgeOn(k) { return (EGROUP[k] || [k]).every(function (x) { return !!edgesOn[x]; }); }
+function lensShowsEdge(k) { return (LENS[lens] && LENS[lens].legend === k); }
+function syncLegend() {
+  var c = {};
+  G.nodes.forEach(function (n) { if (!n.via) { var k = n.k === 'event' ? 'timer' : n.k; c[k] = (c[k] || 0) + 1; } });
+  q('.lg-row[data-kind]').each(function () {
+    var k = this.getAttribute('data-kind'), on = !!(kindsOn[k] || (LENS[lens] && LENS[lens].kinds[k]));
+    this.classList.toggle('off', !on);
+    this.querySelector('.ct').textContent = c[k] || 0;
+    if (KINDS[k].toggle) { this.querySelector('.eye').innerHTML = on ? ICON.eye : ICON.eyeOff; this.setAttribute('aria-pressed', String(on)); }
+  });
+  q('.lg-row[data-link]').each(function () {
+    var k = this.getAttribute('data-link');
+    if (k === 'contains') return;
+    var on = edgeOn(k) || lensShowsEdge(k);
+    this.classList.toggle('off', !on);
+    this.querySelector('.eye').innerHTML = on ? ICON.eye : ICON.eyeOff;
+    this.setAttribute('aria-pressed', String(on));
+  });
+}
+
+// ── the lens bar and its hint ───────────────────────────────────────────────
+function lensName() { return gaps ? 'gaps' : lens; }
+function syncLensBar() {
+  var cur = lensName(), more = MORE.filter(function (m) { return m.id === cur; })[0];
+  q('.atlas-lens-btn[data-lens]').each(function () { this.setAttribute('aria-pressed', String(this.getAttribute('data-lens') === cur)); });
+  q('.atlas-more-btn').attr('aria-pressed', String(!!more));
+  q('.atlas-more-label').text(more ? more.name : 'More');
+  var on = q('.atlas-lens-btn[aria-pressed="true"]')[0];
+  if (on && on.scrollIntoView && on.parentNode.scrollWidth > on.parentNode.clientWidth) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+}
+function fmtTime(t) {
+  var d = new Date(t);
+  return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) + ', ' + d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+}
+function ago(t) {
+  var h = (Date.now() - t) / 36e5;
+  if (h < 1) return Math.max(1, Math.round(h * 60)) + ' min ago';
+  if (h < 24) return Math.round(h) + ' h ago';
+  return Math.round(h / 24) + (Math.round(h / 24) === 1 ? ' day ago' : ' days ago');
+}
+function winName(ms) { return ms <= 864e5 ? 'the last day' : ms <= 7 * 864e5 ? 'the last 7 days' : 'the last 30 days'; }
+function hintText() {
+  if (paths || tour) return '';
+  if (compare && G.by[compare.a]) return 'Compared with ' + G.by[compare.a].l + ': lit libraries differ between the two devices. Details has the list.';
+  switch (lensName()) {
+    case 'knowledge': return 'Knowledge: what the Agent remembers, on the code it is about. Red cards went stale: their code changed since.';
+    case 'intent': return 'Plans: plan-board items and the code they name.';
+    case 'runtime': return 'Live: what is running on this device right now.';
+    case 'blast': return blastAddr ? 'Blast radius of “' + G.by[blastAddr].l + '”: everything that calls, mounts or uses it, all the way back. Red is where the change starts.' : '';
+    case 'gaps': return 'Gaps: red shapes have no description yet.';
+    case 'access': return D.accKnown ? 'Access: red = anyone can run it, even signed out (' + D.ACC.anyone.length + '). Full colour = needs a group (' + D.ACC.groups.length + '). Greyed out = admins only (' + D.ACC.admin.length + ').' : 'Access: rebuild the map once (⋯ menu) so it can read who may run what.';
+    case 'changes': return !CH ? 'Changes: reading the edit journal…' : CH.err ? 'Changes: the edit journal could not be read.' : 'Changes in ' + winName(chWin) + ': ' + CH.list.length + ' things edited. Everything else is greyed out.';
+    case 'rules': var r = D.rules.filter(function (x) { return x.id === ruleOn; })[0]; return r ? 'House rules · “' + r.name + '”: ' + (r.hits.length ? r.hits.length + ' break it (red).' : 'nothing breaks it.') + ' Pick another rule in Details.' : '';
+    case 'unused': return 'Possibly unused: ' + D.unused.length + ' commands nothing on this device calls. Not proof: tools, tests and other devices may still call them.';
+  }
+  return '';
+}
+var noteMsg = '';
+function showNote() {
+  var t = noteMsg || hintText(), e = q('.atlas-note');
+  e.text(t).prop('hidden', !t || listMode && !noteMsg);
+}
+function openLensMenu(open) {
+  var m = q('.atlas-lens-menu')[0], b = q('.atlas-more-btn')[0];
+  if (!m) return;
+  if (open) {
+    m.textContent = '';
+    MORE.forEach(function (x) {
+      var it = el('button', 'atlas-lm-item');
+      it.type = 'button';
+      it.setAttribute('role', 'menuitemradio');
+      it.setAttribute('aria-checked', String(lensName() === x.id));
+      it.appendChild(el('b', '', x.name));
+      it.appendChild(el('span', '', x.help));
+      it.addEventListener('click', function () { openLensMenu(false); me.lens(x.id); });
+      m.appendChild(it);
+    });
+    m.classList.add('open');
+    var vr = q('.atlas-view')[0].getBoundingClientRect(), br = b.getBoundingClientRect();
+    var left = Math.max(8, Math.min(br.left - vr.left, vr.width - m.offsetWidth - 8));
+    m.style.left = left + 'px';
+  } else m.classList.remove('open');
+  b.setAttribute('aria-expanded', String(!!open));
+}
+
+// ── the camera: zoom to a node, the whole map, in and out ───────────────────
+function stage() { return host && host.stage; }
+function wpos(a) { var p = POS[a]; return p ? { x: p.x * WS, y: p.y * WS, z: p.z * WS } : null; }
+// fly to a node and what is around it (its visible neighbours, at most 40)
+function zoomTo(a, ms) {
+  var s = stage(), c = wpos(a), n = G.by[a];
+  if (!s || !c || !n || typeof s.flyTo !== 'function') return false;
+  if (n.k === 'instance' && !n.via) { me.fit(); return true; }
+  // frame the node with its NEAR neighbours: a few far callers must not push
+  // the camera back out to the whole map
+  var ds = [];
+  (G.adj[a] || []).forEach(function (x) {
+    var o = G.by[x.o], p = wpos(x.o);
+    if (!p || !vis(o) || o.k === 'instance') return;
+    ds.push(Math.sqrt(Math.pow(p.x - c.x, 2) + Math.pow(p.y - c.y, 2) + Math.pow(p.z - c.z, 2)));
+  });
+  ds.sort(function (x, y) { return x - y; });
+  var r = radius(n) * WS * 4;
+  if (ds.length) r = Math.max(r, (n.k === 'library' || n.k === 'control' || n.k === 'peer') ? ds[Math.min(ds.length - 1, Math.floor(ds.length * 0.9))] : ds[Math.min(ds.length - 1, 4)]);
+  var dist = Math.max(radius(n) * WS * 16, Math.min(60, r * 2.8 + 0.8));
+  s.flyTo({ target: c, dist: dist }, ms === undefined ? 700 : ms);
+  return true;
+}
+function zoomBy(f) {
+  var s = stage();
+  if (!s || !s.orbit) return;
+  s.flyTo({ dist: Math.max(1.2, Math.min(90, s.orbit.dist * f)) }, 220);
+}
+function syncCam() { q('.atlas-zoom-sel').prop('disabled', !sel); }
+
+// ── 4A: possible paths - pulses along calls / mounts / uses / fires, read from
+// the code. Never live: the banner says so. (Real traffic needs a recorder in
+// flowlang, which is Marc's: see NOTE-FOR-MARC in the spec folder.)
+var PATH_K = { calls: 1, mounts: 1, uses: 1, fires: 1 };
+function bfsPaths(origin, dir, depth) {
+  var seen = {}, hops = [], hopEdges = [], frontier = [origin];
+  seen[origin] = 1;
+  for (var d = 0; d < depth && frontier.length; d++) {
+    var next = [], es = [];
+    frontier.forEach(function (a) {
+      // a control stands for its own commands: start from them too
+      var from = [a];
+      if (d === 0 && G.by[a].k === 'control') from = from.concat((G.kids[a] || []).filter(function (k) { return G.by[k].k === 'command'; }));
+      from.forEach(function (f) {
+        (G.adj[f] || []).forEach(function (x) {
+          if (!PATH_K[x.e.k] || x.out !== (dir === 'down')) return;
+          if (!POS[x.o]) return;
+          if (es.length < 60) es.push([f, x.o]);
+          if (!seen[x.o]) { seen[x.o] = 1; next.push(x.o); }
+        });
+      });
+    });
+    if (!es.length) break;
+    hops.push(next);
+    hopEdges.push(es);
+    frontier = next.slice(0, 40);
+  }
+  return { hops: hops, edges: hopEdges, set: seen };
+}
+function startPaths(origin, dir, depth) {
+  if (!G.by[origin]) return;
+  stopTour();
+  var r = bfsPaths(origin, dir || 'down', depth || 3);
+  paths = { origin: origin, dir: dir || 'down', depth: depth || 3, hops: r.hops, edges: r.edges, set: r.set, playing: true, t0: performance.now() };
+  q('.atlas-paths').prop('hidden', false);
+  q('.atlas-view').addClass('pathing');
+  q('.atlas-paths-from').text(G.by[origin].l);
+  setSeg('.atlas-paths-dir', 'dir', paths.dir);
+  setSeg('.atlas-paths-depth', 'd', String(paths.depth));
+  q('.atlas-paths-play').html(ICON.pause).attr('aria-label', 'Pause');
+  sel = origin;
+  push();
+  card(sel);
+  showNote();
+  startPulses();
+}
+function stopPaths() {
+  if (!paths) return;
+  paths = null;
+  q('.atlas-paths').prop('hidden', true);
+  q('.atlas-view').removeClass('pathing');
+  clearPulses();
+  push();
+  card(sel);
+  showNote();
+}
+function setSeg(sel2, attr, v) { q(sel2 + ' button').each(function () { this.setAttribute('aria-pressed', String(this.getAttribute('data-' + attr) === v)); }); }
+// the pulses are DOM beads over the canvas, placed on the projected links
+// every frame while paths run - nothing in the scene is rebuilt for them
+var pulseRaf = 0, STEP_MS = 1100;
+function clearPulses() { if (pulseRaf) cancelAnimationFrame(pulseRaf); pulseRaf = 0; q('.atlas-pulses').remove(); }
+function startPulses() {
+  clearPulses();
+  var box = el('div', 'atlas-pulses');
+  q('.atlas-viewer')[0].appendChild(box);
+  var beads = [], i;
+  paths.edges.forEach(function (es, h) { es.forEach(function (e) { var b = el('i', 'atlas-bead'); box.appendChild(b); beads.push({ e: e, h: h, el: b }); }); });
+  var paused = 0;
+  function tick(now) {
+    pulseRaf = requestAnimationFrame(tick);
+    var s = stage();
+    if (!paths || !s || typeof s.anchor !== 'function') return;
+    if (!paths.playing) { if (!paused) paused = now; return; }
+    if (paused) { paths.t0 += now - paused; paused = 0; }
+    var total = Math.max(1, paths.edges.length) * STEP_MS + 600;
+    var t = (now - paths.t0) % total;
+    for (i = 0; i < beads.length; i++) {
+      var b = beads[i], u = (t - b.h * STEP_MS) / STEP_MS;
+      if (u < 0 || u > 1) { b.el.style.opacity = '0'; continue; }
+      var a = wpos(b.e[0]), z = wpos(b.e[1]);
+      if (!a || !z) { b.el.style.opacity = '0'; continue; }
+      var e2 = u * u * (3 - 2 * u);
+      var p = s.anchor({ x: a.x + (z.x - a.x) * e2, y: a.y + (z.y - a.y) * e2, z: a.z + (z.z - a.z) * e2 });
+      if (!p.visible) { b.el.style.opacity = '0'; continue; }
+      b.el.style.opacity = String(Math.min(1, Math.sin(u * Math.PI) * 1.6));
+      b.el.style.transform = 'translate(' + p.x.toFixed(1) + 'px,' + p.y.toFixed(1) + 'px)';
+    }
+  }
+  pulseRaf = requestAnimationFrame(tick);
+}
+
+// ── tours ───────────────────────────────────────────────────────────────────
+function tourStops(t) {
+  return t.stops.map(function (s) {
+    if (s.a === '@peer') {
+      var ps = ((G.ring || {})['~'] || []).filter(function (a) { return G.by[a]; });
+      var conn = ps.filter(function (a) { return G.by[a].connected; });
+      var a = conn[0] || ps[0];
+      return a ? { a: a, t: G.by[a].l, x: s.x, lens: s.lens } : null;
+    }
+    return G.by[s.a] ? s : null;
+  }).filter(Boolean);
+}
+function renderTours() {
+  var box = q('.atlas-tour-list')[0];
+  if (!box) return;
+  box.textContent = '';
+  TOURS.forEach(function (t) {
+    var st = tourStops(t);
+    if (st.length < 2) return;
+    var c = el('button', 'viewcard'), v = el('div', 'vn');
+    c.type = 'button';
+    v.appendChild(el('b', '', t.name));
+    v.appendChild(el('span', '', st.length + ' stops'));
+    c.appendChild(v);
+    var pl = el('span', 'vplay');
+    pl.innerHTML = ICON.play;
+    c.appendChild(pl);
+    c.addEventListener('click', function () { startTour(t); });
+    box.appendChild(c);
+  });
+  if (!box.firstChild) box.appendChild(el('div', 'atlas-help', 'No tour fits what this device holds.'));
+}
+function startTour(t) {
+  stopPaths();
+  if (scrubT !== null) me.scrub(null);
+  tour = { t: t, stops: tourStops(t), i: 0, prev: lensName() };
+  q('.atlas-tourbar').prop('hidden', false);
+  showStop();
+}
+function showStop() {
+  var st = tour.stops[tour.i], n = tour.stops.length;
+  var want = st.lens || 'structure';
+  if (lensName() !== want) me.lens(want);
+  var node = G.by[st.a];
+  if (node && !vis(node)) me.setKind(node.k, true);
+  pick(st.a, true);
+  q('.atlas-tb-name').text(tour.t.name);
+  q('.atlas-tb-count').text((tour.i + 1) + ' / ' + n);
+  q('.atlas-tb-title').text(st.t);
+  q('.atlas-tb-text').text(st.x);
+  q('.atlas-tb-back').prop('disabled', tour.i === 0);
+  q('.atlas-tb-next').text(tour.i === n - 1 ? 'Finish' : 'Next');
+  showNote();
+}
+function stopTour() {
+  if (!tour) return;
+  var prev = tour.prev;
+  tour = null;
+  q('.atlas-tourbar').prop('hidden', true);
+  if (prev && prev !== lensName()) me.lens(prev);
+  showNote();
+}
+
+// ── compare apps with a peer: only what it already offers to install ───────
+function appList(r) {
+  var d = r && r.data, out = {};
+  if (d && !Array.isArray(d) && typeof d === 'object' && Array.isArray(d.list)) d = d.list;
+  (Array.isArray(d) ? d : []).forEach(function (x) { if (x && x.id) out[x.id] = { name: x.name || x.id, v: x.version === undefined ? '' : String(x.version) }; });
+  return out;
+}
+function vcmp(a, b) {
+  var x = String(a).split('.'), y = String(b).split('.');
+  for (var i = 0; i < Math.max(x.length, y.length); i++) {
+    var p = Number(x[i] || 0), r = Number(y[i] || 0);
+    if (isNaN(p) || isNaN(r)) return String(a) < String(b) ? -1 : String(a) > String(b) ? 1 : 0;
+    if (p !== r) return p < r ? -1 : 1;
+  }
+  return 0;
+}
+function startCompare(a) {
+  var n = G.by[a];
+  if (!n || !n.uuid) return;
+  stopPaths();
+  compare = { a: a, state: 'asking' };
+  card(sel);
+  json('../app/apps', null, function (mine) {
+    json('../peer/remote/' + encodeURIComponent(n.uuid) + '/app/apps', null, function (theirs) {
+      if (!compare || compare.a !== a) return;
+      if (!theirs || theirs.status !== 'ok') { compare.state = 'err'; compare.msg = (theirs && theirs.msg) || 'no answer'; card(sel); return; }
+      var here = appList(mine), there = appList(theirs), c = { a: a, state: 'ok', newer: [], older: [], onlyHere: [], onlyThere: [], same: 0 };
+      Object.keys(there).forEach(function (id) {
+        if (!here[id]) { c.onlyThere.push([id, there[id].name, there[id].v]); return; }
+        var k = vcmp(there[id].v, here[id].v);
+        if (k > 0) c.newer.push([id, there[id].name, there[id].v, here[id].v]);
+        else if (k < 0) c.older.push([id, there[id].name, there[id].v, here[id].v]);
+        else c.same++;
+      });
+      Object.keys(here).forEach(function (id) { if (!there[id]) c.onlyHere.push([id, here[id].name, here[id].v]); });
+      compare = c;
+      push();
+      card(sel);
+      showNote();
+    });
+  });
+}
+function stopCompare() { compare = null; push(); card(sel); showNote(); }
+function compareLit() {
+  if (!compare || compare.state !== 'ok') return null;
+  var lit = {};
+  lit['~'] = 1;
+  lit[compare.a] = 1;
+  compare.newer.concat(compare.older, compare.onlyHere).forEach(function (x) { if (G.by[x[0]]) lit[x[0]] = 1; });
+  return lit;
+}
+
+// ── the details pane: helpers shared by the card and the lens reports ──────
+function crumbsOf(a) {
+  var n = G.by[a], parts = [];
+  if (!n) return parts;
+  if (n.k === 'instance') return parts;
+  parts.push('~');
+  if (n.via) return parts;
+  if (n.k !== 'library' && n.lib && G.by[n.lib]) parts.push(n.lib);
+  if (/command|facet|timer|event|claim/.test(n.k) && n.ctl && G.by[n.lib + '.' + n.ctl]) parts.push(n.lib + '.' + n.ctl);
+  return parts;
+}
+function erow(a, extra) {
+  var n = G.by[a], r = el('div', 'erow');
+  if (!n) return r;
+  r.innerHTML = '<span class="ic">' + svgIcon(n.k, 20) + '</span>';
+  r.appendChild(el('span', 'el', a === '~' ? 'This device' : n.l));
+  var ctx = (/command|facet|timer|event/.test(n.k) && n.ctl) ? n.lib + ' › ' + n.ctl : (n.k === 'control' ? n.lib : '');
+  if (ctx) r.appendChild(el('span', 'ec', ctx));
+  r.appendChild(el('span', 'ea', a));
+  if (extra) r.appendChild(el('span', 'cmp-v', extra));
+  r.addEventListener('click', function () { if (!vis(n)) me.setKind(n.k, true); pick(a, true); });
+  return r;
+}
+function sectionEl(body, label, count) {
+  var sec = el('div', 'atlas-sect'), h = el('div', 'atlas-sect-h');
+  h.appendChild(el('span', 'atlas-label', label));
+  if (count !== undefined && count !== null) h.appendChild(el('span', 'n', String(count)));
+  sec.appendChild(h);
+  body.appendChild(sec);
+  return sec;
+}
+function warnEl(body, msg) { var w = el('div', 'c-warn'); w.innerHTML = ICON.warn + '<span></span>'; w.lastChild.textContent = msg; body.appendChild(w); return w; }
+function byLib(list) {
+  var m = {};
+  list.forEach(function (a) { var l = (G.by[a] && G.by[a].lib) || '—'; (m[l] = m[l] || []).push(a); });
+  return Object.keys(m).sort(function (x, y) { return m[y].length - m[x].length || (x < y ? -1 : 1); }).map(function (l) { return [l, m[l]]; });
+}
+function listByLib(body, list, per, extra) {
+  byLib(list).forEach(function (g) {
+    var sec = sectionEl(body, g[0], g[1].length);
+    g[1].slice(0, per).forEach(function (a) { sec.appendChild(erow(a, extra ? extra(a) : '')); });
+    if (g[1].length > per) sec.appendChild(el('div', 'c-more', '+ ' + (g[1].length - per) + ' more'));
+  });
+}
+function reportHead(body, label, title, text) {
+  body.appendChild(el('span', 'atlas-label', label));
+  var h = el('h3', 'd-title', title);
+  h.style.marginTop = '0';
+  body.appendChild(h);
+  if (text) body.appendChild(el('p', 'atlas-help', text));
+}
+var REPORT = {
+  access: function (body) {
+    if (!D.accKnown) { reportHead(body, 'Access', 'Who can run what', 'This map was built before Atlas read access. Rebuild the map (⋯ menu) once.'); return; }
+    reportHead(body, 'Access', 'Who can run what', 'Read from each command’s groups and its library’s, the way security checks them. Admins can always run everything.');
+    var s1 = sectionEl(body, 'Anyone, even signed out', D.ACC.anyone.length);
+    D.ACC.anyone.forEach(function (a) { s1.appendChild(erow(a)); });
+    var s2 = sectionEl(body, 'Needs a group', D.ACC.groups.length);
+    D.ACC.groups.slice(0, 20).forEach(function (a) {
+      var g = rdList(G.by[a].rd).filter(function (x) { return x !== 'anonymous' && x !== 'admin'; });
+      s2.appendChild(erow(a, g.join(', ')));
+    });
+    if (D.ACC.groups.length > 20) s2.appendChild(el('div', 'c-more', '+ ' + (D.ACC.groups.length - 20) + ' more'));
+    var s3 = sectionEl(body, 'Admins only', D.ACC.admin.length);
+    s3.appendChild(el('div', 'c-more', 'Greyed out on the map.'));
+  },
+  changes: function (body) {
+    reportHead(body, 'Changes', 'What was edited lately', 'From the edit journal of every control. Click one to see it.');
+    var seg = el('div', 'atlas-mini-seg');
+    [[864e5, 'Last day'], [7 * 864e5, '7 days'], [30 * 864e5, '30 days']].forEach(function (w) {
+      var b = el('button', '', w[1]);
+      b.type = 'button';
+      b.setAttribute('aria-pressed', String(chWin === w[0]));
+      b.addEventListener('click', function () { chWin = w[0]; CH = null; showNote(); card(null); loadChanges(function () { push(); card(null); showNote(); }); });
+      seg.appendChild(b);
+    });
+    seg.style.marginTop = '12px';
+    body.appendChild(seg);
+    if (!CH) { body.appendChild(el('p', 'atlas-help', 'Reading the edit journal…')); return; }
+    if (CH.err) { warnEl(body, 'The edit journal could not be read: ' + CH.err); return; }
+    var list = CH.list.map(function (x) { return x.a; }), at = {};
+    CH.list.forEach(function (x) { at[x.a] = x.t; });
+    body.appendChild(el('p', 'atlas-help', CH.list.length + ' things edited in ' + byLib(list).length + ' libraries since ' + fmtTime(CH.since) + '.' + (CH.truncated ? ' Only the newest 2000 edits were read.' : '')));
+    if (!list.length) body.appendChild(el('p', 'atlas-help', 'Nothing was edited in this window.'));
+    listByLib(body, list, 6, function (a) { return ago(at[a]); });
+  },
+  rules: function (body) {
+    reportHead(body, 'House rules', 'Rules for the code', 'Checked every time the map loads. Click a rule to light what breaks it.');
+    D.rules.forEach(function (r) {
+      var c = el('div', 'rule' + (r.id === ruleOn ? ' on' : ''));
+      c.setAttribute('role', 'button');
+      c.tabIndex = 0;
+      c.innerHTML = '<span class="rs">' + (r.hits.length ? ICON.warnRed : ICON.ok) + '</span>';
+      var t = el('div', 'rt');
+      t.appendChild(el('b', '', r.name));
+      t.appendChild(el('span', '', r.src));
+      c.appendChild(t);
+      c.appendChild(el('span', 'rc ' + (r.hits.length ? 'bad' : 'ok'), r.hits.length ? String(r.hits.length) : 'OK'));
+      var go = function () { ruleOn = r.id; syncRuleHits(); push(); card(null); showNote(); };
+      c.addEventListener('click', go);
+      c.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+      body.appendChild(c);
+    });
+    var r = D.rules.filter(function (x) { return x.id === ruleOn; })[0];
+    if (!r) return;
+    var sec = sectionEl(body, 'What breaks it', r.hits.length);
+    if (!r.hits.length) sec.appendChild(el('div', 'c-more', 'Nothing breaks this rule.'));
+    r.hits.slice(0, 12).forEach(function (a) { sec.appendChild(erow(a)); });
+    if (r.hits.length > 12) sec.appendChild(el('div', 'c-more', '+ ' + (r.hits.length - 12) + ' more'));
+  },
+  unused: function (body) {
+    reportHead(body, 'Possibly unused', D.unused.length + ' commands nothing here calls', 'Candidates to clean up. Not proof: AI tools, tests, other devices and the web can still call them. Commands anyone or a group can run are left out.');
+    listByLib(body, D.unused, 5);
+  },
+  gaps: function (body) {
+    var nd = G.nodes.filter(function (n) { return n.nodesc && !n.via; }).map(function (n) { return n.a; });
+    reportHead(body, 'Gaps', nd.length + ' things have no description', 'Red on the map. A one-line description helps people and the Agent find them.');
+    listByLib(body, nd, 5);
+  }
+};
+function emptyCard(box) {
+  var cur = lensName();
+  if (REPORT[cur]) { REPORT[cur](box); return; }
+  var e = el('div', 'empty');
+  e.appendChild(el('span', 'atlas-label', 'Details'));
+  e.appendChild(el('h3', '', 'Pick anything on the map'));
+  e.appendChild(el('p', 'atlas-help', 'Or search for it. Its details, links and possible paths show here.'));
+  var keys = el('div', 'keys');
+  [['Click', 'Select'], ['Double-click', 'Zoom to it'], ['Drag', 'Turn the map'], ['Scroll', 'Zoom in and out'], ['/', 'Search'], ['Esc', 'Clear, then whole map']].forEach(function (k) {
+    keys.appendChild(el('kbd', 'k', k[0]));
+    keys.appendChild(el('span', '', k[1]));
+  });
+  e.appendChild(keys);
+  box.appendChild(e);
+}
+function renderCompare(body, n) {
+  var nm = n.l;
+  var sec = sectionEl(body, 'Compare apps');
+  if (compare.state === 'asking') { sec.appendChild(el('p', 'atlas-help', 'Asking ' + nm + ' which apps it offers…')); }
+  else if (compare.state === 'err') { warnEl(sec, nm + ' did not answer: ' + compare.msg + '. It may not allow this device to list its apps.'); }
+  else {
+    var c = compare, any = c.newer.length + c.older.length + c.onlyHere.length + c.onlyThere.length;
+    function row(s, x, txt) {
+      var r = G.by[x[0]] ? erow(x[0], txt) : el('div', 'erow');
+      if (!G.by[x[0]]) { r.innerHTML = '<span class="ic">' + svgIcon('library', 20) + '</span>'; r.appendChild(el('span', 'el', x[1])); r.appendChild(el('span', 'cmp-v', txt)); }
+      s.appendChild(r);
+    }
+    if (!any) sec.appendChild(el('p', 'atlas-help', 'Same apps, same versions (' + c.same + ').'));
+    if (c.newer.length) {
+      var s1 = sectionEl(body, 'Newer on ' + nm, c.newer.length);
+      c.newer.forEach(function (x) { row(s1, x, 'v' + x[2] + ' there · v' + x[3] + ' here'); });
+      var u = el('button', 'atlas-btn', 'Open Peers');
+      u.type = 'button';
+      u.style.marginTop = '8px';
+      u.addEventListener('click', function () { location.href = '../peer/index.html'; });
+      s1.appendChild(u);
+    }
+    if (c.older.length) { var s2 = sectionEl(body, 'Older on ' + nm, c.older.length); c.older.forEach(function (x) { row(s2, x, 'v' + x[2] + ' there · v' + x[3] + ' here'); }); }
+    if (c.onlyThere.length) { var s4 = sectionEl(body, 'Only on ' + nm, c.onlyThere.length); c.onlyThere.forEach(function (x) { row(s4, x, x[2] ? 'v' + x[2] : ''); }); }
+    if (c.onlyHere.length) { var s3 = sectionEl(body, 'Only on this device', c.onlyHere.length); c.onlyHere.forEach(function (x) { row(s3, x, ''); }); }
+  }
+  var pv = el('div', 'privacy');
+  pv.innerHTML = ICON.lock + '<span></span>';
+  pv.lastChild.textContent = 'Only what ' + nm + ' already offers to install: app names and versions. Nothing inside its apps, nothing of yours is sent, nothing is saved. Works only if ' + nm + ' allows it.';
+  body.appendChild(pv);
+}
+
+// ── tabs, menu, search box, details switch ──────────────────────────────────
+function showTab(t) {
+  q('.atlas-tab').each(function () { this.setAttribute('aria-selected', String(this.getAttribute('data-tab') === t)); });
+  q('.atlas-pane').each(function () { this.classList.toggle('on', this.getAttribute('data-pane') === t); });
+  if (t === 'views') { renderTours(); me.views(); }
+}
+function setDetails(on) {
+  detailsOn = !!on;
+  $(ME).find('.atlas').toggleClass('details-on', detailsOn);
+  q('.atlas-details-sw').prop('checked', detailsOn);
+  try { localStorage.setItem('atlas.details', detailsOn ? '1' : '0'); } catch (e) {}
+}
+function closeMenu() { q('.atlas-menu').removeClass('open'); q('.atlas-menu-btn').attr('aria-expanded', 'false'); }
+
+// #focus=<address>: open Atlas on one thing (a link from anywhere, e.g. the Workbench)
+function focusFromHash() {
+  var m = String(location.hash || '').match(/focus=([^&]+)/);
+  if (!m) return;
+  var a = decodeURIComponent(m[1]), n = G.by[a];
+  if (!n) { noteMsg = 'Nothing on this map is called ' + a + '.'; showNote(); return; }
+  if (!vis(n)) me.setKind(n.k, true);
+  pick(a, true);
+}
+
+function closeSearch() { q('.atlas-results').prop('hidden', true); q('.atlas-searchbox').removeClass('open'); q('.atlas-search').blur(); }
+
 me.ready = function () {
+  try { setDetails(localStorage.getItem('atlas.details') === '1'); } catch (e) { setDetails(false); }
   q('.atlas-search').on('input', function () { search(this.value); });
-  q('input[data-kind]').on('change', function () { me.setKind($(this).attr('data-kind'), this.checked); });
-  q('input[data-edge]').on('change', function () { me.setEdge($(this).attr('data-edge'), this.checked); });
-  q('input[data-lens]').on('change', function () { me.setGaps(this.checked); });
-  q('.atlas-lens').on('change', function () { me.lens(this.value); });
+  q('.atlas-search').on('focus', function () { if (this.value) search(this.value); });
+  q('.atlas-search').on('keydown', function (e) {
+    if (e.key === 'Enter') { var r = q('.atlas-results .res')[0]; if (r) r.click(); }
+    if (e.key === 'Escape') { this.value = ''; search(''); closeSearch(); }
+  });
+  q('.atlas-search-toggle').on('click', function () { q('.atlas-searchbox').toggleClass('open'); if (q('.atlas-searchbox').hasClass('open')) q('.atlas-search').focus(); });
+  q('.atlas-menu-btn').on('click', function (e) {
+    e.stopPropagation();
+    var m = q('.atlas-menu'), open = !m.hasClass('open');
+    m.toggleClass('open', open);
+    this.setAttribute('aria-expanded', String(open));
+  });
+  q('.atlas-menu').on('click', function (e) { e.stopPropagation(); });
+  q('.atlas-details-sw').on('change', function () { setDetails(this.checked); });
+  q('.atlas-outline-btn').on('click', function () { closeMenu(); if (listMode) hideList(); else showList('Outline view.'); });
+  q('.atlas-lens-btn[data-lens]').on('click', function () { openLensMenu(false); me.lens(this.getAttribute('data-lens')); });
+  q('.atlas-more-btn').on('click', function (e) { e.stopPropagation(); openLensMenu(!q('.atlas-lens-menu').hasClass('open')); });
+  q('.atlas-legend-head').on('click', function () {
+    var lg = q('.atlas-legend');
+    lg.toggleClass('closed');
+    this.setAttribute('aria-expanded', String(!lg.hasClass('closed')));
+  });
+  q('.atlas-zoom-in').on('click', function () { zoomBy(0.7); });
+  q('.atlas-zoom-out').on('click', function () { zoomBy(1.45); });
+  q('.atlas-zoom-sel').on('click', function () { if (sel) zoomTo(sel); });
+  q('.atlas-zoom-all').on('click', function () { me.fit(); });
+  q('.atlas-tab').on('click', function () { showTab(this.getAttribute('data-tab')); });
+  q('.atlas-paths-close').on('click', function () { stopPaths(); });
+  q('.atlas-paths-play').on('click', function () {
+    if (!paths) return;
+    paths.playing = !paths.playing;
+    $(this).html(paths.playing ? ICON.pause : ICON.play).attr('aria-label', paths.playing ? 'Pause' : 'Play');
+  });
+  q('.atlas-paths-dir button').on('click', function () { if (paths) startPaths(paths.origin, this.getAttribute('data-dir'), paths.depth); });
+  q('.atlas-paths-depth button').on('click', function () { if (paths) startPaths(paths.origin, paths.dir, Number(this.getAttribute('data-d'))); });
+  q('.atlas-tb-next').on('click', function () { if (!tour) return; if (tour.i >= tour.stops.length - 1) stopTour(); else { tour.i++; showStop(); } });
+  q('.atlas-tb-back').on('click', function () { if (tour && tour.i > 0) { tour.i--; showStop(); } });
+  q('.atlas-tb-close').on('click', function () { stopTour(); });
+  $(document).on('click.atlas', function () { closeMenu(); openLensMenu(false); });
+  $(window).on('hashchange.atlas', focusFromHash);
+  $(document).on('keydown.atlas', function (e) {
+    var t = e.target, typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable);
+    if (e.key === 'Escape') {
+      if (q('.atlas-menu').hasClass('open') || q('.atlas-lens-menu').hasClass('open')) { closeMenu(); openLensMenu(false); return; }
+      if (typing) return;
+      if (paths) { stopPaths(); return; }
+      if (tour) { stopTour(); return; }
+      if (sel) { pick(null); return; }
+      me.fit();
+      return;
+    }
+    if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === '/') { e.preventDefault(); q('.atlas-searchbox').addClass('open'); q('.atlas-search').focus(); }
+    else if ((e.key === 'f' || e.key === 'F') && sel) zoomTo(sel);
+  });
+  buildLegend();
+  syncLensBar();
+  // a small map starts with the legend folded, so the shapes stay visible
+  if ((q('.atlas-view')[0] || {}).clientWidth < 760) { q('.atlas-legend').addClass('closed'); q('.atlas-legend-head').attr('aria-expanded', 'false'); }
   q('.atlas-scrub-on').on('change', function () {
     if (!this.checked) { me.scrub(null); return; }
     if (H && H.entries.length) { me.scrub(H.to); return; }
@@ -1729,26 +2662,22 @@ me.ready = function () {
   q('.atlas-scrub-play').on('click', function () { if (playing) me.stop(); else me.play(); });
   q('.atlas-reindex').on('click', function () {
     var b = this;
+    closeMenu();
+    note('Rebuilding the map…');
     b.disabled = true;
     send_index('', function () {
       load(function () {
         b.disabled = false;
+        note('');
         if (sel && !G.by[sel]) sel = null;
         if (listMode) outline();
+        CH = null;
         push();
         card(sel);
       });
     });
   });
-  q('.atlas-view-pick').on('change', function () { if (this.value) me.loadView(this.value); });
   q('.atlas-view-save').on('click', function () { me.saveView(q('.atlas-view-name').prop('value')); });
-  q('.atlas-view-del').on('click', function () {
-    var b = this, n = String(q('.atlas-view-name').prop('value') || '').trim();
-    if (!n) { viewSay('Name the view to delete.', true); return; }
-    if (b.textContent !== 'really delete?') { b.textContent = 'really delete?'; return; }
-    b.textContent = 'delete';
-    me.deleteView(n);
-  });
   q('.atlas-pub-go').on('click', function () { me.publishView(q('.atlas-pub-lib').prop('value'), q('.atlas-pub-ctl').prop('value')); });
-  load(function () { boot(); restoreView(); });
+  load(function () { buildLegend(); push(); card(sel); renderTours(); boot(); restoreView(); });
 };
