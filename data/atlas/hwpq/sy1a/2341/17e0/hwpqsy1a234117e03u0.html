@@ -1,81 +1,154 @@
+<div class='data-control' data-control='app:ui:{}'></div>
 <div class='atlas'>
-  <div class='atlas-view'>
-    <div class='atlas-viewer'></div>
-    <div class='atlas-outline' hidden></div>
-    <div class='atlas-note' hidden></div>
-    <div class='atlas-legend'>
-      <span><i class='lg lg-library'></i>library</span>
-      <span><i class='lg lg-control'></i>control</span>
-      <span><i class='lg lg-command'></i>command</span>
-      <span><i class='lg lg-facet'></i>facet</span>
-      <span><i class='lg lg-timer'></i>timer / event</span>
-      <span><i class='lg lg-claim'></i>claim</span>
-      <span><i class='lg lg-plan'></i>plan item</span>
-      <span><i class='lg lg-runtime'></i>live (runtime lens)</span>
-      <span><i class='lg lg-peer'></i>peer</span>
+  <header class='titlebar atlas-titlebar'>
+    <div class='data-control' data-control='app:home:{}' style='display:contents'></div>
+    <span class='nb-title'>Atlas</span>
+    <div class='atlas-tb-right'>
+      <div class='atlas-searchbox'>
+        <svg class='atlas-s-ic' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' aria-hidden='true'><circle cx='11' cy='11' r='7'/><path d='m20 20-3.5-3.5'/></svg>
+        <input class='atlas-search' type='search' placeholder='Search the map' autocomplete='off' aria-label='Search the map'>
+        <kbd>/</kbd>
+        <div class='atlas-results' role='listbox' hidden></div>
+      </div>
+      <button class='atlas-round atlas-search-toggle' type='button' aria-label='Search'><svg width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round'><circle cx='11' cy='11' r='7'/><path d='m20 20-3.5-3.5'/></svg></button>
+      <button class='atlas-round atlas-menu-btn' type='button' aria-expanded='false' aria-haspopup='true' aria-label='More'><svg width='22' height='22' viewBox='0 0 24 24' fill='currentColor'><circle cx='12' cy='5.5' r='1.8'/><circle cx='12' cy='12' r='1.8'/><circle cx='12' cy='18.5' r='1.8'/></svg></button>
     </div>
-  </div>
-  <div class='atlas-side'>
-    <div class='atlas-head'>
-      <span class='atlas-title'>Atlas</span>
-      <span class='atlas-counts'></span>
-      <button class='atlas-reindex' title='Rebuild the map from the store'>reindex</button>
+    <div class='atlas-pop atlas-menu' role='menu'>
+      <label class='atlas-menu-item'>
+        <span class='atlas-switch'><input type='checkbox' class='atlas-details-sw'><span></span></span>
+        <span>Show details</span>
+      </label>
+      <div class='atlas-menu-help'>Technical names and help text throughout.</div>
+      <div class='atlas-menu-sep'></div>
+      <button class='atlas-menu-item atlas-reindex' type='button'><svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round'><path d='M20 11a8 8 0 1 0-2.3 5.7'/><path d='M20 4v7h-7'/></svg>Rebuild map</button>
+      <button class='atlas-menu-item atlas-outline-btn' type='button'><svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round'><path d='M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01'/></svg><span class='atlas-outline-label'>Show as a list</span></button>
+      <div class='atlas-menu-sep'></div>
+      <div class='atlas-counts'></div>
     </div>
-    <input class='atlas-search' type='search' placeholder='find a library, control, command, claim…'>
-    <div class='atlas-opts'>
-      <div class='atlas-optrow'><b>show</b>
-        <label><input type='checkbox' data-kind='command' checked> commands</label>
-        <label><input type='checkbox' data-kind='facet' checked> facets</label>
-        <label><input type='checkbox' data-kind='timer' checked> timers</label>
-        <label><input type='checkbox' data-kind='asset'> assets</label>
-        <label title='What the instance believes: memory claims, on the control that holds them'><input type='checkbox' data-kind='claim'> claims</label>
-        <label title='What the instance intends: plan board items'><input type='checkbox' data-kind='plan' checked> plan</label>
-        <label title='The other instances this one knows, on the outer ring. Pick one to open its atlas.'><input type='checkbox' data-kind='peer' checked> peers</label>
+  </header>
+
+  <div class='atlas-body'>
+    <section class='atlas-view'>
+      <div class='atlas-viewer'></div>
+      <div class='atlas-outline' hidden></div>
+
+      <div class='atlas-ov atlas-lensbar'>
+        <div class='atlas-seg' role='group' aria-label='Lens'>
+          <span class='atlas-seg-lab'>LENS</span>
+          <button class='atlas-lens-btn' type='button' data-lens='structure' aria-pressed='true'>Structure</button>
+          <button class='atlas-lens-btn' type='button' data-lens='knowledge' aria-pressed='false'>Knowledge</button>
+          <button class='atlas-lens-btn' type='button' data-lens='intent' aria-pressed='false'>Plans</button>
+          <button class='atlas-lens-btn' type='button' data-lens='runtime' aria-pressed='false'>Live</button>
+          <button class='atlas-lens-btn' type='button' data-lens='blast' aria-pressed='false'>Blast radius</button>
+          <button class='atlas-lens-btn atlas-more-btn' type='button' aria-haspopup='true' aria-expanded='false' aria-pressed='false'><span class='atlas-more-label'>More</span><svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='m6 9 6 6 6-6'/></svg></button>
+        </div>
       </div>
-      <div class='atlas-optrow'><b>links</b>
-        <label><input type='checkbox' data-edge='calls'> calls</label>
-        <label><input type='checkbox' data-edge='mounts'> mounts</label>
-        <label><input type='checkbox' data-edge='uses'> uses</label>
-        <label title='A claim to its source facet, its subject, and the claims it contradicts or corroborates'><input type='checkbox' data-edge='knowledge'> knowledge</label>
-        <label title='A plan item to its parent and to the controls it names'><input type='checkbox' data-edge='intent'> intent</label>
-        <label title='Highlight everything that has no description'><input type='checkbox' data-lens='gaps'> gaps</label>
+      <div class='atlas-lens-menu' role='menu'></div>
+      <div class='atlas-note' hidden></div>
+
+      <div class='atlas-ov atlas-paths' role='region' aria-label='Possible paths' hidden>
+        <div class='atlas-paths-row1'>
+          <span class='atlas-paths-ttl'><span class='atlas-paths-lab'><span class='atlas-dot'></span>POSSIBLE PATHS</span><span class='atlas-paths-from'></span></span>
+          <button class='atlas-iconbtn atlas-paths-play' type='button' aria-label='Pause'></button>
+          <button class='atlas-iconbtn plain atlas-paths-close' type='button' aria-label='Close possible paths'><svg width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round'><path d='M18 6 6 18M6 6l12 12'/></svg></button>
+        </div>
+        <div class='atlas-paths-row2'>
+          <div class='atlas-mini-seg atlas-paths-dir'>
+            <button type='button' data-dir='down' aria-pressed='true'>What it calls ▸</button>
+            <button type='button' data-dir='up' aria-pressed='false'>◂ What calls it</button>
+          </div>
+          <span class='atlas-mini-lab'>STEPS</span>
+          <div class='atlas-mini-seg atlas-paths-depth'>
+            <button type='button' data-d='1' aria-pressed='false'>1</button><button type='button' data-d='2' aria-pressed='false'>2</button><button type='button' data-d='3' aria-pressed='true'>3</button><button type='button' data-d='4' aria-pressed='false'>4</button>
+          </div>
+        </div>
+        <div class='atlas-paths-note'>Read from the code: what <i>could</i> run next. This is not live traffic.</div>
       </div>
-      <div class='atlas-optrow'><b>lens</b>
-        <select class='atlas-lens' title='Another way to look at the same map. A lens changes what is lit; it does not reload anything.'>
-          <option value='structure'>structure - libraries, controls and their parts</option>
-          <option value='knowledge'>knowledge - claims and the code they are about</option>
-          <option value='intent'>intent - plan items and what they name</option>
-          <option value='runtime'>runtime - what is live on this instance</option>
-          <option value='blast'>blast radius - what depends on the picked node</option>
-          <option value='gaps'>gaps - what has no description</option>
-        </select>
+
+      <div class='atlas-ov atlas-tourbar' role='region' aria-label='Tour' hidden>
+        <div class='atlas-tb-top'><span class='atlas-tb-lab'>TOUR</span><span class='atlas-tb-name'></span><span class='atlas-tb-count'></span>
+          <button class='atlas-iconbtn plain atlas-tb-close' type='button' aria-label='End tour'><svg width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round'><path d='M18 6 6 18M6 6l12 12'/></svg></button></div>
+        <div class='atlas-tb-title'></div>
+        <div class='atlas-tb-text'></div>
+        <div class='atlas-tb-btns'><button class='atlas-btn atlas-tb-back' type='button'>Back</button><button class='atlas-btn primary atlas-tb-next' type='button'>Next</button></div>
       </div>
-      <div class='atlas-optrow atlas-scrub'><b>time</b>
-        <label title='Replay the edit history: light what was edited up to the time under the handle. Changes only what is lit; the map is not reloaded.'><input type='checkbox' class='atlas-scrub-on'> replay edits</label>
-        <input type='range' class='atlas-scrub-range' min='0' max='1' step='1000' value='1' disabled title='Drag through the recorded edits'>
-        <select class='atlas-scrub-win' title='How far back from the handle an edit stays lit'>
-          <option value='3600000'>last hour</option>
-          <option value='86400000' selected>last day</option>
-          <option value='604800000'>last week</option>
-          <option value='0'>everything before</option>
-        </select>
-        <button class='atlas-scrub-play' disabled title='Step through the edits one by one'>play</button>
+
+      <div class='atlas-ov atlas-cam'>
+        <button type='button' class='atlas-zoom-in' data-tip='Zoom in' aria-label='Zoom in'><svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round'><path d='M12 5v14M5 12h14'/></svg></button>
+        <button type='button' class='atlas-zoom-out' data-tip='Zoom out' aria-label='Zoom out'><svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round'><path d='M5 12h14'/></svg></button>
+        <span class='atlas-cam-sep'></span>
+        <button type='button' class='atlas-zoom-sel' data-tip='Zoom to selected  (F)' aria-label='Zoom to selected' disabled><svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round'><circle cx='12' cy='12' r='3.2'/><path d='M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4'/></svg></button>
+        <button type='button' class='atlas-zoom-all' data-tip='Whole map  (Esc)' aria-label='Whole map'><svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'/></svg></button>
       </div>
-      <div class='atlas-scrub-label' hidden></div>
-      <div class='atlas-optrow atlas-views'><b>view</b>
-        <select class='atlas-view-pick' title='Open a view saved on this instance'><option value=''>saved views…</option></select>
-        <input class='atlas-view-name' type='text' maxlength='64' placeholder='name' title='A name for what is on screen: lens, filters, selection, search, pins'>
-        <button class='atlas-view-save' title='Keep what is on screen under this name, on this instance only. The next page load opens it.'>save</button>
-        <button class='atlas-view-del' title='Delete the saved view with this name'>delete</button>
+
+      <div class='atlas-ov atlas-legend'>
+        <button class='atlas-legend-head' type='button' aria-expanded='true'>
+          <span class='atlas-legend-t'>LEGEND</span>
+          <svg class='atlas-chev' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='m6 9 6 6 6-6'/></svg>
+        </button>
+        <div class='atlas-legend-body'></div>
       </div>
-      <div class='atlas-optrow atlas-pub'><b>share</b>
-        <input class='atlas-pub-lib' type='text' placeholder='library' title='The library that will own the new control'>
-        <input class='atlas-pub-ctl' type='text' placeholder='new control' title='Name of the control to create'>
-        <button class='atlas-pub-go' title='Write what is on screen as a new control with a static scene facet (journaled; admin-only until you open it)'>publish view</button>
+    </section>
+
+    <aside class='atlas-side'>
+      <nav class='atlas-tabs' role='tablist'>
+        <button class='atlas-tab' type='button' role='tab' data-tab='details' aria-selected='true'>Details</button>
+        <button class='atlas-tab' type='button' role='tab' data-tab='history' aria-selected='false'>History</button>
+        <button class='atlas-tab' type='button' role='tab' data-tab='views' aria-selected='false'>Views</button>
+      </nav>
+      <div class='atlas-panes'>
+        <div class='atlas-pane on' data-pane='details'>
+          <div class='atlas-card'></div>
+        </div>
+        <div class='atlas-pane' data-pane='history'>
+          <span class='atlas-label'>Replay edits</span>
+          <label class='atlas-toggle-row'>
+            <span class='atlas-switch'><input type='checkbox' class='atlas-scrub-on' aria-label='Replay edits'><span></span></span>
+            <span>Light up what was edited</span>
+          </label>
+          <p class='atlas-help'>Drag through the recorded edits. Only what was edited in the window before the handle stays lit. Nothing is reloaded.</p>
+          <input type='range' class='atlas-range atlas-scrub-range' min='0' max='1' step='1000' value='1' disabled aria-label='Point in time'>
+          <div class='atlas-scrub-label' hidden></div>
+          <div class='atlas-sect'>
+            <span class='atlas-label'>Window</span>
+            <div class='atlas-field'>
+              <select class='atlas-input atlas-scrub-win' aria-label='How far back an edit stays lit'>
+                <option value='3600000'>Last hour before the handle</option>
+                <option value='86400000' selected>Last day before the handle</option>
+                <option value='604800000'>Last week before the handle</option>
+                <option value='0'>Everything before the handle</option>
+              </select>
+              <button class='atlas-btn atlas-scrub-play' type='button' disabled>Play</button>
+            </div>
+          </div>
+        </div>
+        <div class='atlas-pane' data-pane='views'>
+          <span class='atlas-label'>Tours</span>
+          <div class='atlas-tour-list'></div>
+          <div class='atlas-sect'>
+            <span class='atlas-label'>Saved on this device</span>
+            <div class='atlas-view-list'></div>
+          </div>
+          <div class='atlas-sect'>
+            <label class='atlas-label' for='atlas-view-name'>Save what is on screen</label>
+            <div class='atlas-field'>
+              <input class='atlas-input atlas-view-name' id='atlas-view-name' type='text' maxlength='64' placeholder='Name'>
+              <button class='atlas-btn atlas-view-save' type='button'>Save</button>
+            </div>
+            <p class='atlas-help'>Keeps the lens, filters, selection, search and pins. Stays on this device only.</p>
+          </div>
+          <div class='atlas-sect'>
+            <span class='atlas-label'>Publish as a control</span>
+            <div class='atlas-field' style='margin-bottom:8px'>
+              <input class='atlas-input atlas-pub-lib' type='text' placeholder='Library' aria-label='Library'>
+              <input class='atlas-input atlas-pub-ctl' type='text' placeholder='New control' aria-label='New control'>
+            </div>
+            <button class='atlas-btn atlas-pub-go' type='button'>Publish view</button>
+            <p class='atlas-help'>Writes a static 3D copy of this view as a new control. Only admins can open it until you share it.</p>
+          </div>
+          <div class='atlas-view-say' hidden></div>
+        </div>
       </div>
-      <div class='atlas-view-say' hidden></div>
-    </div>
-    <div class='atlas-results' hidden></div>
-    <div class='atlas-card'><div class='atlas-hint'>Pick a node on the map, or search, to see what it is and what it touches.</div></div>
+    </aside>
   </div>
 </div>
