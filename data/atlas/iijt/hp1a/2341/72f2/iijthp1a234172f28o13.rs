@@ -29,13 +29,13 @@ let lib = sget(&node, "lib");
 let ctl = sget(&node, "ctl");
 let label = sget(&node, "l");
 let mut detail = DataObject::new();
-let api = crate::api::new();
+//let api = crate::api::new();
 // Live detail is best effort: a failed read leaves the card without it.
 let (l2, c2, n2, k2) = (lib.clone(), ctl.clone(), label.clone(), kind.clone());
 let got = std::panic::catch_unwind(move || {
     let mut d = DataObject::new();
     if k2 == "command" {
-        let c = api.dev.code.read_command(l2, c2, n2);
+        let c = code::read_command(l2, c2, n2);
         for key in ["desc", "returntype", "type", "groups"] {
             let v = sget(&c, key);
             if !v.is_empty() { d.put_string(key, &v); }
@@ -48,7 +48,7 @@ let got = std::panic::catch_unwind(move || {
     } else if k2 == "control" {
         // the full description and tags: the node's own d is clipped, and the
         // card's edit gesture must never save a clipped text back
-        let c = api.dev.editcontrol.get_control(l2, c2);
+        let c = editcontrol::get_control(l2, c2);
         for key in ["desc", "tags", "groups"] {
             let v = sget(&c, key);
             if !v.is_empty() { d.put_string(key, &v); }
@@ -67,7 +67,7 @@ let got = std::panic::catch_unwind(move || {
             }
         }
     } else if k2 == "facet" && n2 != "scene" {
-        let f = api.dev.code.read_control_facet(l2, c2, n2);
+        let f = code::read_control_facet(l2, c2, n2);
         let src = sget(&f, "source");
         d.put_int("lines", src.lines().count() as i64);
         d.put_string("hash", &sget(&f, "hash"));
