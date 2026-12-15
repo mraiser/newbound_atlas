@@ -708,7 +708,7 @@ function pick(addr, fly) {
   card(sel);
   if (sel) showTab('details');
   var sn = sel && G.by[sel];
-  if (sn && !(sn.k === 'instance' && !sn.via)) { if (!followStart(sel) && fly) zoomTo(sel); }
+  if (sn && !(sn.k === 'instance' && !sn.via)) { if (!(WV.fly && followStart(sel)) && fly) zoomTo(sel); }
   else if (sn && fly) zoomTo(sel);
   else if (!sel && MO.follow) followEnd(true);
   wavesPick(sel);
@@ -2032,8 +2032,8 @@ function boot() {
         host = api;
         push();
         me.fit();
+        wavesBoot();   // first: the device decides whether Motion is on
         arrive();
-        wavesBoot();
         tidyLabels();
         q('.atlas-outline-btn').prop('disabled', false);
         if (/focus=/.test(location.hash)) focusFromHash();
@@ -2198,6 +2198,7 @@ var ZERO3 = { x: 0, y: 0, z: 0 };
 // a control is drawn as two cones (a diamond), a peer as a ball and its ring
 var TPL_PARTS = { ctl: ['ctl', 'ctlb'], peer: ['peer', 'peerring'] };
 function reducedMotion() { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+function moStill() { return reducedMotion() || !WV.motion; }
 function fieldPrefix() {
   var c = host && host.children ? host.children.filter(function (x) { return x.key === 'field'; })[0] : null;
   return c && c.specPrefix ? c.specPrefix : '';
@@ -2229,7 +2230,7 @@ function motionAfterPush(f) {
 function roomGoals() {
   var g = {}, S = sel && MO.base[sel], n = sel && G.by[sel];
   MO.roomR = 0;
-  if (S && n && !paths && n.k !== 'instance' && n.k !== 'library' && n.k !== 'peer') {
+  if (WV.room && S && n && !paths && n.k !== 'instance' && n.k !== 'library' && n.k !== 'peer') {
     var up = [], dn = [], seen = {};
     seen[sel] = 1;
     (G.adj[sel] || []).forEach(function (x) {
@@ -2303,7 +2304,7 @@ function motionStep(now) {
   var dt = MO.last ? Math.min(0.05, (now - MO.last) / 1000) : 0.016;
   MO.last = now;
   if (MO.release > 0) MO.release -= dt;
-  var rm = reducedMotion(), z = MO.release > 0 ? 0.3 : 0.62, sub = 3, h = dt / sub, busy = false;
+  var rm = moStill(), z = MO.release > 0 ? 0.3 : 0.62, sub = 3, h = dt / sub, busy = false;
   Object.keys(MO.disp).forEach(function (a) {
     var d = MO.disp[a], v = MO.vel[a] || (MO.vel[a] = { x: 0, y: 0, z: 0 }), g = MO.goal[a] || ZERO3;
     if (MO.delay[a] > 0 && !rm) { MO.delay[a] -= dt; busy = true; return; }
@@ -2331,7 +2332,7 @@ function motionStep(now) {
 
 // M4: the map grows out of this device when Atlas opens
 function arrive() {
-  if (MO.arrived || reducedMotion()) { MO.arrived = true; return; }
+  if (MO.arrived || moStill()) { MO.arrived = true; return; }
   MO.arrived = true;
   var R = 0.001;
   Object.keys(MO.base).forEach(function (a) { var b = MO.base[a]; R = Math.max(R, Math.sqrt(b.x * b.x + b.z * b.z)); });
@@ -2372,7 +2373,7 @@ function followEnd(back) {
   MO.follow = null;
   if (!back || !f || !f.back || !st) return;
   var p = st.getPose(), b = f.back;
-  st.flyTo({ target: b.target, dist: b.dist, theta: p.theta + Math.atan2(Math.sin(b.theta - p.theta), Math.cos(b.theta - p.theta)), phi: b.phi }, reducedMotion() ? 0 : 650);
+  st.flyTo({ target: b.target, dist: b.dist, theta: p.theta + Math.atan2(Math.sin(b.theta - p.theta), Math.cos(b.theta - p.theta)), phi: b.phi }, moStill() ? 0 : 650);
 }
 function followStep(dt, rm) {
   var f = MO.follow, st = stage();
@@ -2460,7 +2461,7 @@ me.motionState = function () {
 // or when the system asks for less motion. Off: a still floor, no ripple,
 // the side view jumps. While something is picked it all slows almost to a
 // stop, so what you are looking at stays easy to follow.
-var WV = { motion: true, spin: true, ripple: true, floor: true, speed: 4, device: 'desktop', why: '', tempo: 1,
+var WV = { motion: true, spin: true, ripple: true, floor: true, fly: true, room: true, speed: 4, device: 'desktop', why: '', tempo: 1,
            raf: 0, last: 0, held: false, lastSel: null, rip: null, noteT: 0, ready: false,
            side: { on: false, anim: null, back: null, sway: false, th0: 0, s0: 0 } };
 var FL = { n: 120, R: 0, y0: -1.8, dirty: true, live: true, src: [], gl: null, cv: null, st: null, upload: false, show: false, ph: 0, warp: 0 };
@@ -2496,6 +2497,8 @@ function wavesDevice(gl) {
   if (wvRead('spin') === '0') WV.spin = false;
   if (wvRead('ripple') === '0') WV.ripple = false;
   if (wvRead('floor') === '0') WV.floor = false;
+  if (wvRead('fly') === '0') WV.fly = false;
+  if (wvRead('room') === '0') WV.room = false;
   var sp = Number(wvRead('speed'));
   if (sp >= 1 && sp <= 10) WV.speed = sp;
   WV.why = reducedMotion() ? 'Your system asks for less motion, so it stays off.'
@@ -2973,6 +2976,9 @@ function syncWaves() {
   q('.atlas-wv-spin-row').toggleClass('off', off);
   q('.atlas-wv-ripple-row').toggleClass('off', off);
   q('.atlas-wv-speed').toggleClass('off', off || !WV.spin);
+  q('.atlas-wv-fly').prop('checked', WV.fly);
+  q('.atlas-wv-room').prop('checked', WV.room);
+  q('.atlas-wv-replay').prop('disabled', off).toggleClass('off', off);
   q('.atlas-wv-side-label').text(WV.side.on ? 'Back from side view' : 'Side view');
   q('.atlas-side').attr('aria-pressed', String(WV.side.on));
 }
@@ -2983,14 +2989,35 @@ function wavesReady() {
   q('.atlas-wv-speed-in').on('input', function () { WV.speed = Number(this.value); wvSave('speed', this.value); q('.atlas-wv-speed-v').text(this.value); });
   q('.atlas-wv-floor').on('change', function () { WV.floor = this.checked; wvSave('floor', WV.floor ? '1' : '0'); floorDirty(); if (WV.floor) sayFloor(); });
   q('.atlas-wv-side').on('click', function () { closeMenu(); sideView(); });
+  // Go to it, Make room: what a pick does. Both work with Motion off too (they jump).
+  q('.atlas-wv-fly').on('change', function () {
+    WV.fly = this.checked; wvSave('fly', WV.fly ? '1' : '0');
+    if (!WV.fly && MO.follow) followEnd(true);
+  });
+  q('.atlas-wv-room').on('change', function () {
+    WV.room = this.checked; wvSave('room', WV.room ? '1' : '0');
+    push();   // the goals are worked out again: the picked thing's neighbours spread out or come back
+    if (MO.follow) { MO.follow.d = followDist(MO.follow.a); kickMotion(); }
+  });
+  q('.atlas-wv-replay').on('click', function () { if (!animOn()) return; closeMenu(); replayOpening(); });
   q('.atlas-side').on('click', function () { sideView(); });
   q('.atlas-menu-btn').on('click', syncWaves);
   syncWaves();
 }
+// Replay the opening: the map grows out of this device again, as when Atlas opens
+function replayOpening() {
+  if (!host || moStill()) return false;
+  if (sel) pick(null);
+  if (WV.side.on) sideView(false);
+  MO.arrived = false;
+  arrive();
+  return true;
+}
+me.replayOpening = replayOpening;
 // me.wavesState(): the waves right now (for tests and for code driving Atlas)
 me.wavesState = function () {
   var st = stage(), p = st && st.getPose ? st.getPose() : null;
-  return { motion: animOn(), spin: spinOn(), speed: WV.speed, device: WV.device, tempo: WV.tempo, ripple: !!WV.rip,
+  return { motion: animOn(), spin: spinOn(), fly: WV.fly, room: WV.room, speed: WV.speed, device: WV.device, tempo: WV.tempo, ripple: !!WV.rip,
            side: WV.side.on, floor: { shown: floorShown(), live: FL.live, R: FL.R, n: FL.n, sources: FL.src.length, deepest: FL.goal ? Math.min.apply(null, Array.prototype.slice.call(FL.goal, 0, 50000)) : null },
            theta: p ? p.theta : null, phi: p ? p.phi : null, looping: !!WV.raf };
 };

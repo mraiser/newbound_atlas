@@ -25,13 +25,20 @@
       <div class='atlas-menu-help'>A faint sheet under the map. It dents under what many things rely on: the deeper the dent, the more rely on it.</div>
       <div class='atlas-menu-sect'>MOTION</div>
       <label class='atlas-menu-item'><span class='atlas-switch'><input type='checkbox' class='atlas-wv-motion'><span></span></span><span>Motion</span></label>
-      <div class='atlas-menu-help'>The map turns, the floor waves and warps, the dents breathe, a pick ripples, the side view glides. While something is picked it all slows almost to a stop. <span class='atlas-wv-why' hidden></span></div>
+      <div class='atlas-menu-help'>The map turns, the floor waves and warps, the dents breathe, a pick ripples, and the camera and shapes glide into place. Off, they jump. While something is picked it all slows almost to a stop. <span class='atlas-wv-why' hidden></span></div>
       <label class='atlas-menu-item atlas-wv-spin-row'><span class='atlas-switch'><input type='checkbox' class='atlas-wv-spin'><span></span></span><span>Turn slowly</span></label>
       <div class='atlas-menu-help'>The whole map goes round clockwise, like a galaxy. It pauses while you drag.</div>
       <div class='atlas-wv-speed'><span>Speed</span><input type='range' class='atlas-wv-speed-in' min='1' max='10' step='0.5' value='4' aria-label='Turn speed, 1 to 10'><span class='atlas-wv-speed-v'>4</span></div>
-      <label class='atlas-menu-item atlas-wv-ripple-row'><span class='atlas-switch'><input type='checkbox' class='atlas-wv-ripple'><span></span></span><span>Ripple when you pick</span></label>
+      <div class='atlas-menu-sect sub'>WHEN YOU PICK SOMETHING</div>
+      <label class='atlas-menu-item'><span class='atlas-switch'><input type='checkbox' class='atlas-wv-fly'><span></span></span><span>Go to it</span></label>
+      <div class='atlas-menu-help'>The camera moves to it and follows it. Esc or a tap on empty space takes you back.</div>
+      <label class='atlas-menu-item'><span class='atlas-switch'><input type='checkbox' class='atlas-wv-room'><span></span></span><span>Make room</span></label>
+      <div class='atlas-menu-help'>What calls it spreads out above, what it calls spreads out below. Anything else nearby moves aside.</div>
+      <label class='atlas-menu-item atlas-wv-ripple-row'><span class='atlas-switch'><input type='checkbox' class='atlas-wv-ripple'><span></span></span><span>Ripple</span></label>
       <div class='atlas-menu-help'>What depends on it bobs in turn: one step away first, then two, then three. Each bob drops a ring on the floor.</div>
       <button class='atlas-menu-item atlas-wv-side' type='button'><svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M3 9h4c2 0 2.5 6 5 6s3-6 5-6h4'/></svg><span class='atlas-wv-side-label'>Side view</span><kbd>V</kbd></button>
+      <button class='atlas-menu-item atlas-wv-replay' type='button'><svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M4 12a8 8 0 1 0 2.4-5.7'/><path d='M4 4v5h5'/></svg><span>Replay the opening</span></button>
+      <div class='atlas-menu-help atlas-wv-replay-help'>The map grows out of this device again, as when Atlas opens.</div>
       <div class='atlas-menu-sep'></div>
       <button class='atlas-menu-item atlas-reindex' type='button'><svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round'><path d='M20 11a8 8 0 1 0-2.3 5.7'/><path d='M20 4v7h-7'/></svg>Rebuild map</button>
       <button class='atlas-menu-item atlas-outline-btn' type='button'><svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round'><path d='M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01'/></svg><span class='atlas-outline-label'>Show as a list</span></button>
