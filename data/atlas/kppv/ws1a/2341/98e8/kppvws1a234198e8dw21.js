@@ -16,4 +16,12 @@ me.click = function (ctx, hit) {
   if (typeof cb === "function") cb(n.slice(i + 1), n.slice(0, i));
 };
 
+// A drag of the selection's halo (the only draggable shape) is handed to the
+// front-end the same way: host.hostData.onDrag(evt). Atlas uses it to pull
+// the picked node and what depends on it.
+me.drag = function (ctx, evt) {
+  var cb = ctx.host.hostData && ctx.host.hostData.onDrag;
+  if (typeof cb === "function") cb(evt);
+};
+
 me.ready = function () {};
