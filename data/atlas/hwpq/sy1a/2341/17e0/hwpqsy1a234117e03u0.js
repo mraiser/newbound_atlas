@@ -192,6 +192,7 @@ var ICON = {
   lock: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
   ok: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4fae6e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
   warnRed: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#e08585" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5"/><circle cx="12" cy="16.5" r=".5" fill="#e08585"/></svg>',
+  ext: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',
   x: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>'
 };
 
@@ -775,6 +776,7 @@ function card(addr) {
   if (POS[addr]) mbtn(ICON.target, 'Zoom to', function () { zoomTo(addr); }, true);
   if (!n.via && /command|control|timer|event|facet/.test(n.k)) mbtn(ICON.paths, paths && paths.origin === addr ? 'Stop paths' : 'Possible paths', function () { if (paths && paths.origin === addr) stopPaths(); else startPaths(addr, 'down', 3); }, false, false, 'Pulses along what this could run next. Read from the code, not live.');
   if (!n.via && n.k !== 'instance' && n.k !== 'peer' && n.k !== 'runtime') mbtn(ICON.blast, 'Blast radius', function () { me.lens('blast', addr); }, false, false, 'Everything that would feel a change to this');
+  if (!n.via && /^(library|control|command|facet|timer|event)$/.test(n.k)) mbtn(ICON.ext, 'Open in Development', function () { openInDev(n); }, false, false, 'Opens it in the Development app, in a new tab');
   if (n.k === 'peer' && !n.via) mbtn(ICON.compare, compare && compare.a === addr ? 'Stop comparing' : 'Compare apps', function () { if (compare && compare.a === addr) stopCompare(); else startCompare(addr); }, false, !n.connected, n.connected ? 'Which apps differ between this device and ' + n.l : 'Only while connected');
   if (main.firstChild) box.appendChild(main);
   if (compare && compare.a === addr) renderCompare(box, n);
@@ -3445,6 +3447,31 @@ me.arrangeState = function () {
     slices: L ? L.slices.length : 0, hidden: L ? L.hidden : 0, labels: AR.glabs.length,
     shown: AR.glabs.filter(function (g) { return g.el.style.display !== 'none'; }).length };
 };
+
+// ── open in Development: the card's button opens the thing in the Development
+// app, in a new tab. A library opens its shelf; a control its workbench; a
+// command or facet its control's workbench with that command or tab open
+// (Development's #/bench/<lib>/<id>/cmd/<name> address). Development wants the
+// control's id, so it is read first from the library's controls record
+// (app.read; dev.editcontrol.lookup_id reads the same list, but not over http).
+function devHref(path) { return new URL('../dev/index.html#/' + path, location.href).href; }
+function openInDev(n) {
+  // the tab is opened now, while the click still counts, so no pop-up blocker stops it
+  var w = window.open('', '_blank');
+  if (w) w.opener = null;
+  function go(path) { var u = devHref(path); if (w) w.location.href = u; else window.open(u, '_blank', 'noopener'); }
+  var lib = encodeURIComponent(n.lib);
+  if (n.k === 'library') { go('shelf/' + lib); return; }
+  var ctl = n.k === 'control' ? n.l : n.ctl;
+  json('../app/read', 'lib=' + lib + '&id=controls', function (r) {
+    var list = (r && r.data && r.data.list) || [], id = '';
+    for (var i = 0; i < list.length; i++) if (list[i] && list[i].name === ctl) { id = list[i].id; break; }
+    if (!id) { if (w) w.close(); wvNote('Development could not find ' + n.lib + ' › ' + ctl + '.', 5000); return; }
+    var tail = n.k === 'command' ? '/cmd/' + encodeURIComponent(n.l) : n.k === 'facet' ? '/facet/' + encodeURIComponent(n.l) : '';
+    go('bench/' + lib + '/' + encodeURIComponent(id) + tail);
+  });
+}
+me.openInDev = function (addr) { var n = G.by[addr]; if (!n || n.via) return false; openInDev(n); return true; };
 
 // ── the camera: zoom to a node, the whole map, in and out ───────────────────
 function stage() { return host && host.stage; }
