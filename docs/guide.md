@@ -16,7 +16,7 @@ Atlas only reads. It never changes your code unless you press a button on a card
 - The **Knowledge** and **Plans** lenses, and some buttons on the cards, need the Agent app. Atlas works fully without it.
 - To see another device's map, that device needs Atlas too, and this device has to be an admin on it.
 
-To install Atlas, open the **Development** app, choose **git import** and import `https://github.com/mraiser/newbound_atlas`. Atlas has Rust commands, so restart Newbound once if Development asks you to. You can also install it from a peer (another device your Newbound is connected to) with **Available** in the Applications app.
+To install Atlas, open the **Development** app, press **⎇ git** at the top, then **⇩ import from git**, and import `https://github.com/mraiser/newbound_atlas`. Atlas has Rust commands, so restart Newbound once if Development asks you to. You can also install it from a peer (another device your Newbound is connected to) with **Available** in the Applications app.
 
 ## How to use it
 
