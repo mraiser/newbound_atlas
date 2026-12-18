@@ -16,6 +16,8 @@ body { background: var(--ground, #171a1e); overflow: hidden; }
 .atlas-tb-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
 .atlas-searchbox { position: relative; }
 .atlas-search { width: 300px; height: var(--h); padding: 0 34px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--ground); outline: none; font-size: 14px; }
+/* .atlas input { font: inherit } (0,1,1) outranks .atlas-search (0,1,0) and gave the search the title bar's 20px; this one beats it (rollout audit 2026-12-18, Atlas #6) */
+.atlas .atlas-search { font-size: 14px; }
 .atlas-search:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(240,166,60,.25); }
 .atlas-search::-webkit-search-cancel-button { display: none; }
 .atlas-s-ic { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--text-dim); pointer-events: none; }
