@@ -192,6 +192,7 @@ var ICON = {
   lock: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
   ok: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4fae6e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
   warnRed: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#e08585" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5"/><circle cx="12" cy="16.5" r=".5" fill="#e08585"/></svg>',
+  ext: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',
   x: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>'
 };
 
@@ -295,7 +296,8 @@ var tour = null;      // {t: tour, stops, i, prev}
 var detailsOn = false;
 
 function q(s) { return $(ME).find(s); }
-function vis(n) { return !!(n && TPL[n.k] && (kindsOn[n.k] || (LENS[lens] && LENS[lens].kinds[n.k]) || (paths && paths.set[n.a]))); }
+function vis0(n) { return !!(n && TPL[n.k] && (kindsOn[n.k] || (LENS[lens] && LENS[lens].kinds[n.k]) || (paths && paths.set[n.a]))); }
+function vis(n) { return vis0(n) && !arHide(n); }
 
 // the addresses in the blast radius of addr: addr itself, then everything that
 // mounts, calls or uses it or holds a claim whose source it is, and so on back
@@ -549,8 +551,13 @@ function place(root, ox, oz, sc, list) {
 }
 function layout() {
   POS = {};
+  var m = AR.mode;
+  AR.mode = 'map';
   place('~', 0, 0, 1);
   applyPins();   // a pinned node keeps its saved position
+  AR.mode = m;
+  arrangeLayout();   // an arrangement (Layers, Weight...) places what it is about
+  arGuides();
 }
 
 function radius(n) { return radius0(n) * (n.via ? PEER_SCALE : 1); }   // what is read from a peer is drawn small
@@ -677,6 +684,8 @@ function push() {
   st.lines = f.lines;
   st.tags = f.tags;
   host.setState('halos', f.halos);
+  motionAfterPush(f);
+  wavesAfterPush();
 }
 function after() { syncLegend(); syncCam(); syncLensBar(); showNote(); }
 
@@ -689,13 +698,22 @@ function pick(addr, fly) {
       addr = linking.from;   // stay on the from-node: its card now asks for the kind
     }
   }
+  if (addr && G.by[addr] && arOn() && arHide(G.by[addr])) {
+    arrange('map', true);
+    AR.backNote = 'Back to Map: ' + G.by[addr].l + ' is not part of that arrangement.';
+  }
   sel = (addr && G.by[addr]) ? addr : null;
   if (compare && compare.a !== sel) compare = null;
   if (paths && sel !== paths.origin) { paths = null; q('.atlas-paths').prop('hidden', true); q('.atlas-view').removeClass('pathing'); clearPulses(); }
   push();
   card(sel);
   if (sel) showTab('details');
-  if (fly && sel) zoomTo(sel);
+  var sn = sel && G.by[sel];
+  if (sn && !(sn.k === 'instance' && !sn.via)) { if (!(WV.fly && followStart(sel)) && fly) zoomTo(sel); }
+  else if (sn && fly) zoomTo(sel);
+  else if (!sel && MO.follow) followEnd(true);
+  wavesPick(sel);
+  if (AR.backNote) { wvNote(AR.backNote, 5000); AR.backNote = ''; }
 }
 me.focus = function (addr, fly) { pick(addr, fly !== false); return !!sel; };
 me.zoomTo = function (addr) { return zoomTo(addr || sel); };
@@ -758,6 +776,7 @@ function card(addr) {
   if (POS[addr]) mbtn(ICON.target, 'Zoom to', function () { zoomTo(addr); }, true);
   if (!n.via && /command|control|timer|event|facet/.test(n.k)) mbtn(ICON.paths, paths && paths.origin === addr ? 'Stop paths' : 'Possible paths', function () { if (paths && paths.origin === addr) stopPaths(); else startPaths(addr, 'down', 3); }, false, false, 'Pulses along what this could run next. Read from the code, not live.');
   if (!n.via && n.k !== 'instance' && n.k !== 'peer' && n.k !== 'runtime') mbtn(ICON.blast, 'Blast radius', function () { me.lens('blast', addr); }, false, false, 'Everything that would feel a change to this');
+  if (!n.via && /^(library|control|command|facet|timer|event)$/.test(n.k)) mbtn(ICON.ext, 'Open in Development', function () { openInDev(n); }, false, false, 'Opens it in the Development app, in a new tab');
   if (n.k === 'peer' && !n.via) mbtn(ICON.compare, compare && compare.a === addr ? 'Stop comparing' : 'Compare apps', function () { if (compare && compare.a === addr) stopCompare(); else startCompare(addr); }, false, !n.connected, n.connected ? 'Which apps differ between this device and ' + n.l : 'Only while connected');
   if (main.firstChild) box.appendChild(main);
   if (compare && compare.a === addr) renderCompare(box, n);
@@ -1519,7 +1538,7 @@ me.viewState = function () {
   for (a in edgesOn) e[a] = !!edgesOn[a];
   return { v: 1, lens: lens, blast: lens === 'blast' ? blastAddr : null, gaps: !!gaps, kindsOn: k, edgesOn: e,
     selection: sel, search: String(q('.atlas-search').prop('value') || ''), pins: me.pins(),
-    scrub: { on: scrubT !== null, t: scrubT, window: scrubWin }, camera: camera() };
+    scrub: { on: scrubT !== null, t: scrubT, window: scrubWin }, camera: camera(), arrange: AR.mode };
 };
 me.viewName = function () { return viewName; };
 function syncFilters() { syncLegend(); }
@@ -1546,6 +1565,9 @@ me.applyView = function (v, done) {
   var text = String(v.search || '');
   q('.atlas-search').prop('value', text);
   search(text);
+  var am = AR_BAND[v.arrange] ? v.arrange : 'map';
+  if (am !== AR.mode) { AR.mode = am; AR.gapT = null; MO.disp = {}; MO.vel = {}; MO.delay = {}; syncArrange(); }
+  if (am === 'recent' && !AR.edits) arLoadEdits(function () { if (AR.mode === 'recent') { layout(); push(); card(sel); } });
   layout();
   sel = (v.selection && G.by[v.selection] && vis(G.by[v.selection])) ? v.selection : null;
   if (listMode) outline();
@@ -1900,6 +1922,7 @@ function probeWebGL() {
 // then moves the camera in or out until the outermost node sits near the edge.
 me.fit = function () {
   if (!host) return false;
+  MO.follow = null;
   host.frameAll();
   var s = host.stage;
   if (!s || !s.orbit || typeof s._applyOrbit !== 'function' || typeof s.anchor !== 'function' || !s.canvas) return true;
@@ -1932,6 +1955,8 @@ me.fit = function () {
     if (Math.abs(f - 1) < 0.01 && Math.abs(cx) <= 2 && Math.abs(cy) <= 2) break;
     s.orbit.dist = Math.max(2, Math.min(80, s.orbit.dist * f));
   }
+  // an arrangement's ring and library names sit outside its shapes: leave room
+  if (arOn()) s.orbit.dist = Math.min(80, s.orbit.dist * 1.15);
   s._applyOrbit();
   if (s.requestRender) s.requestRender();
   return true;
@@ -2003,12 +2028,14 @@ function boot() {
         var now = Date.now(), dbl = addr === lastTap.a && now - lastTap.t < 450;
         lastTap = { a: addr, t: now };
         pick(addr, dbl);
-      } };
+      }, onDrag: onFieldDrag };
       api.state.onSceneTap = function (id) { if (!id && sel) pick(null); };
       api.addControl('atlas', 'field', {}, 'field').then(function () {
         host = api;
         push();
         me.fit();
+        wavesBoot();   // first: the device decides whether Motion is on
+        arrive();
         tidyLabels();
         q('.atlas-outline-btn').prop('disabled', false);
         if (/focus=/.test(location.hash)) focusFromHash();
@@ -2158,6 +2185,1294 @@ function openLensMenu(open) {
   b.setAttribute('aria-expanded', String(!!open));
 }
 
+
+// ── motion: fly to what you tap (M1), make room around it (M2), pull a
+// thread (M3), arrival (M4). The positions in the scene state never change:
+// motion is a display offset per node, written straight to the stage
+// (applyDelta, the stage's cheap path) and springing back to zero. Lines are
+// links between nodes, so they follow on their own. Nothing moves unless the
+// viewer did something; once settled the loop stops.
+var MO = { disp: {}, vel: {}, goal: {}, rgoal: {}, delay: {}, stiff: {}, base: {}, tagBase: {}, haloBase: {},
+           raf: 0, last: 0, release: 0, pull: null, follow: null, roomR: 0, arrived: false };
+var CALLK = { calls: 1, mounts: 1, uses: 1, fires: 1 };
+var ARR_TPL = {}; Object.keys(ARR).forEach(function (t) { ARR_TPL[ARR[t]] = t; });
+var ZERO3 = { x: 0, y: 0, z: 0 };
+// a control is drawn as two cones (a diamond), a peer as a ball and its ring
+var TPL_PARTS = { ctl: ['ctl', 'ctlb'], peer: ['peer', 'peerring'] };
+function reducedMotion() { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+function moStill() { return reducedMotion() || !WV.motion; }
+function fieldPrefix() {
+  var c = host && host.children ? host.children.filter(function (x) { return x.key === 'field'; })[0] : null;
+  return c && c.specPrefix ? c.specPrefix : '';
+}
+function stiffOf(a) {
+  if (MO.stiff[a] === undefined) { var h = 2166136261; for (var i = 0; i < a.length; i++) { h ^= a.charCodeAt(i); h = Math.imul(h, 16777619); } MO.stiff[a] = 0.85 + ((h >>> 0) % 1000) / 1000 * 0.3; }
+  return MO.stiff[a];
+}
+function kickMotion() { if (!MO.raf && host) MO.raf = requestAnimationFrame(motionStep); }
+
+// push() just redrew every shape at rest: note where each one rests, work out
+// the goals again (the selection may have changed) and put back whatever is
+// still on its way.
+function motionAfterPush(f) {
+  var b = {}, tb = {}, hb = {};
+  Object.keys(f.arrs).forEach(function (k) { f.arrs[k].forEach(function (it) { b[it.a] = { x: it.x, y: it.y, z: it.z, t: ARR_TPL[k] }; }); });
+  f.tags.forEach(function (it) { tb[it.a] = { x: it.x, y: it.y, z: it.z }; });
+  f.halos.forEach(function (it) { hb[it.a] = { x: it.x, y: it.y, z: it.z }; });
+  MO.base = b; MO.tagBase = tb; MO.haloBase = hb;
+  Object.keys(MO.disp).forEach(function (a) { if (!b[a]) { delete MO.disp[a]; delete MO.vel[a]; delete MO.delay[a]; } });
+  if (MO.pull && (MO.pull.a !== sel || !b[MO.pull.a])) MO.pull = null;
+  roomGoals();
+  Object.keys(MO.disp).forEach(placeNode);
+  kickMotion();
+}
+
+// M2: what calls the picked thing fans out on a ring above it, what it calls
+// on a ring below; anything else too close steps back to make room.
+function roomGoals() {
+  var g = {}, S = sel && MO.base[sel], n = sel && G.by[sel];
+  MO.roomR = 0;
+  if (WV.room && S && n && !paths && n.k !== 'instance' && n.k !== 'library' && n.k !== 'peer') {
+    var up = [], dn = [], seen = {};
+    seen[sel] = 1;
+    (G.adj[sel] || []).forEach(function (x) {
+      var o = G.by[x.o];
+      if (!CALLK[x.e.k] || seen[x.o] || !MO.base[x.o] || !o || o.k === 'instance' || o.k === 'library') return;
+      seen[x.o] = 1;
+      (x.out ? dn : up).push(x.o);
+    });
+    up = up.slice(0, 64); dn = dn.slice(0, 64);
+    var ang = function (a) { var p = MO.base[a]; return Math.atan2(p.z - S.z, p.x - S.x); };
+    var ring = function (list, dy, off) {
+      var c = list.length;
+      if (!c) return;
+      var rr = (1.4 + Math.sqrt(c) * 0.62) * WS;
+      MO.roomR = Math.max(MO.roomR, rr);
+      list.sort(function (p, q2) { return ang(p) - ang(q2); });   // each keeps roughly the side it came from
+      list.forEach(function (a, i) {
+        var t = (i + off) / c * 2 * Math.PI, p = MO.base[a];
+        g[a] = { x: S.x + Math.cos(t) * rr - p.x, y: S.y + dy - p.y, z: S.z + Math.sin(t) * rr - p.z };
+      });
+    };
+    ring(up, 2.1 * WS, 0);
+    ring(dn, -2.1 * WS, 0.5);
+    var keep = { '~': 1 };
+    (function down(x) { (G.kids[x] || []).forEach(function (k) { if (!keep[k]) { keep[k] = 1; down(k); } }); })(sel);
+    crumbsOf(sel).forEach(function (a) { keep[a] = 1; });
+    var room = (2.3 + Math.sqrt(up.length + dn.length) * 0.62) * WS;
+    Object.keys(MO.base).forEach(function (a) {
+      if (seen[a] || keep[a]) return;
+      var p = MO.base[a], dx = p.x - S.x, dy = p.y - S.y, dz = p.z - S.z, d = Math.sqrt(dx * dx + dy * dy + dz * dz);
+      if (d < room && d > 1e-4) { var k = (room + d * 0.35) / d - 1; g[a] = { x: dx * k, y: dy * k, z: dz * k }; }
+    });
+  }
+  MO.rgoal = g;
+  pullGoals();
+}
+function pullGoals() {
+  var g = {}, a;
+  for (a in MO.rgoal) g[a] = MO.rgoal[a];
+  if (MO.pull) {
+    var o = MO.pull.off;
+    for (a in MO.pull.w) {
+      var w = MO.pull.w[a], r = g[a] || ZERO3;
+      g[a] = { x: r.x + o.x * w, y: r.y + o.y * w, z: r.z + o.z * w };
+    }
+  }
+  MO.goal = g;
+  floorDirty();
+  for (a in g) if (!MO.disp[a]) { MO.disp[a] = { x: 0, y: 0, z: 0 }; MO.vel[a] = { x: 0, y: 0, z: 0 }; }
+}
+
+// write one node (and its label and halo) where it is right now
+function placeNode(a) {
+  var st = stage(), b = MO.base[a];
+  if (!st || !b) return;
+  var d = MO.disp[a] || ZERO3, P = fieldPrefix(), id;
+  (TPL_PARTS[b.t] || [b.t]).forEach(function (tp) {
+    id = P + tp + ':' + a;
+    st.applyDelta(id, 'pos.x', b.x + d.x); st.applyDelta(id, 'pos.y', b.y + d.y); st.applyDelta(id, 'pos.z', b.z + d.z);
+  });
+  var t = MO.tagBase[a];
+  if (t) { id = P + 'tag:' + a; st.applyDelta(id, 'pos.x', t.x + d.x); st.applyDelta(id, 'pos.y', t.y + d.y); st.applyDelta(id, 'pos.z', t.z + d.z); }
+  var h = MO.haloBase[a];
+  if (h) { id = P + 'halo:' + a; st.applyDelta(id, 'pos.x', h.x + d.x); st.applyDelta(id, 'pos.y', h.y + d.y); st.applyDelta(id, 'pos.z', h.z + d.z); }
+}
+
+function motionStep(now) {
+  MO.raf = 0;
+  var st = stage();
+  if (!st || !host) return;
+  var dt = MO.last ? Math.min(0.05, (now - MO.last) / 1000) : 0.016;
+  MO.last = now;
+  if (MO.release > 0) MO.release -= dt;
+  var rm = moStill(), z = MO.release > 0 ? 0.3 : 0.62, sub = 3, h = dt / sub, busy = false;
+  Object.keys(MO.disp).forEach(function (a) {
+    var d = MO.disp[a], v = MO.vel[a] || (MO.vel[a] = { x: 0, y: 0, z: 0 }), g = MO.goal[a] || ZERO3;
+    if (MO.delay[a] > 0 && !rm) { MO.delay[a] -= dt; busy = true; return; }
+    if (rm) { d.x = g.x; d.y = g.y; d.z = g.z; v.x = v.y = v.z = 0; }
+    else {
+      var w = 7 * stiffOf(a);
+      if (MO.pull && MO.pull.w[a] !== undefined) w = a === MO.pull.a ? 16 : w * (0.5 + 0.5 * MO.pull.w[a]);
+      var k = w * w, c = 2 * z * w;
+      for (var s = 0; s < sub; s++) {
+        v.x += (k * (g.x - d.x) - c * v.x) * h; v.y += (k * (g.y - d.y) - c * v.y) * h; v.z += (k * (g.z - d.z) - c * v.z) * h;
+        d.x += v.x * h; d.y += v.y * h; d.z += v.z * h;
+      }
+    }
+    var e = Math.abs(g.x - d.x) + Math.abs(g.y - d.y) + Math.abs(g.z - d.z) + (Math.abs(v.x) + Math.abs(v.y) + Math.abs(v.z)) * 0.2;
+    if (e > 0.0008) busy = true;
+    else { d.x = g.x; d.y = g.y; d.z = g.z; v.x = v.y = v.z = 0; }
+    placeNode(a);
+    if (e <= 0.0008 && !MO.goal[a]) { delete MO.disp[a]; delete MO.vel[a]; }
+  });
+  var camBusy = followStep(dt, rm);
+  st.requestRender();
+  if (busy || camBusy || MO.pull) MO.raf = requestAnimationFrame(motionStep);
+  else MO.last = 0;
+}
+
+// M4: the map grows out of this device when Atlas opens
+function arrive() {
+  if (MO.arrived || moStill()) { MO.arrived = true; return; }
+  MO.arrived = true;
+  var R = 0.001;
+  Object.keys(MO.base).forEach(function (a) { var b = MO.base[a]; R = Math.max(R, Math.sqrt(b.x * b.x + b.z * b.z)); });
+  Object.keys(MO.base).forEach(function (a) {
+    var b = MO.base[a];
+    if (a === '~') return;
+    MO.disp[a] = { x: -b.x, y: -b.y, z: -b.z };
+    MO.vel[a] = { x: 0, y: 0, z: 0 };
+    MO.delay[a] = 0.05 + Math.sqrt(b.x * b.x + b.z * b.z) / R * 0.85 + (stiffOf(a) - 0.85) * 0.4;
+    placeNode(a);
+  });
+  kickMotion();
+}
+
+// M1: Peers' camera. A tap flies in and keeps following (the thing may still
+// be springing into place); the camera swings round to look at it from
+// outside the map, so the rest of the map is behind it. Turning the map stops
+// the swing, moving it ends the follow. Tap empty space or press Esc: back to
+// exactly the view you had before.
+function followDist(a) {
+  var d = zoomDist(a);
+  return MO.roomR ? Math.max(d, MO.roomR * 2.6 + 1.2) : d;
+}
+function followStart(a) {
+  var st = stage();
+  if (!st || typeof st.getPose !== 'function' || !MO.base[a]) return false;
+  if (!MO.follow) { var p = st.getPose(); MO.follow = { back: { target: p.target, dist: p.dist, theta: p.theta, phi: p.phi } }; }
+  MO.follow.a = a;
+  MO.follow.d = followDist(a);
+  MO.follow.swing = true;
+  MO.follow.t0 = performance.now();
+  MO.follow.set = null;
+  kickMotion();
+  return true;
+}
+function followEnd(back) {
+  var f = MO.follow, st = stage();
+  MO.follow = null;
+  if (!back || !f || !f.back || !st) return;
+  var p = st.getPose(), b = f.back;
+  st.flyTo({ target: b.target, dist: b.dist, theta: p.theta + Math.atan2(Math.sin(b.theta - p.theta), Math.cos(b.theta - p.theta)), phi: b.phi }, moStill() ? 0 : 650);
+}
+function followStep(dt, rm) {
+  var f = MO.follow, st = stage();
+  if (!f || !st || MO.pull) return false;
+  var b = MO.base[f.a];
+  if (!b) { MO.follow = null; return false; }
+  var pose = st.getPose();
+  if (f.set) {
+    var moved = Math.abs(pose.target.x - f.set.target.x) + Math.abs(pose.target.y - f.set.target.y) + Math.abs(pose.target.z - f.set.target.z);
+    if (moved > 1e-3) { MO.follow = null; return false; }            // the viewer moved the map: let go
+    if (Math.abs(pose.theta - f.set.theta) > 1e-4 || Math.abs(pose.phi - f.set.phi) > 1e-4) f.swing = false;   // turned it: keep their angle
+    if (Math.abs(pose.dist - f.set.dist) > 1e-3) f.d = pose.dist;  // zoomed: keep their distance
+  }
+  var d = MO.disp[f.a] || ZERO3, t = { x: b.x + d.x, y: b.y + d.y, z: b.z + d.z };
+  var k = rm ? 1 : 1 - Math.exp(-dt * 4.2), th = pose.theta, ph = pose.phi;
+  if (f.swing && Math.sqrt(t.x * t.x + t.z * t.z) > 0.2) {
+    var want = Math.atan2(t.x, t.z);
+    th = pose.theta + Math.atan2(Math.sin(want - pose.theta), Math.cos(want - pose.theta)) * k * (rm ? 1 : 0.8);
+    ph = pose.phi + (0.95 - pose.phi) * k * (rm ? 1 : 0.5);
+  }
+  var np = { target: { x: pose.target.x + (t.x - pose.target.x) * k, y: pose.target.y + (t.y - pose.target.y) * k, z: pose.target.z + (t.z - pose.target.z) * k },
+             dist: pose.dist + (f.d - pose.dist) * k, theta: th, phi: ph };
+  st.flyTo(np, 0);
+  f.set = st.getPose();
+  var left = Math.abs(np.target.x - t.x) + Math.abs(np.target.y - t.y) + Math.abs(np.target.z - t.z) + Math.abs(np.dist - f.d) * 0.05 + (f.swing ? Math.abs(th - pose.theta) + Math.abs(ph - pose.phi) : 0);
+  return left > 0.0005;
+}
+
+// M3: pull a thread. Drag the picked shape (its halo carries the drag): its
+// parts come with it, what calls it follows on looser and looser bands, 1, 2
+// and 3 steps away. Let go and everything springs back, with a wobble.
+function deps(a) {
+  var w = {}, parts = 0, W = [0.62, 0.38, 0.2], fr = [a];
+  w[a] = 1;
+  (function down(x) { (G.kids[x] || []).forEach(function (k) { if (MO.base[k] && w[k] === undefined) { w[k] = 1; parts++; down(k); } }); })(a);
+  for (var hop = 0; hop < 3; hop++) {
+    var nx = [];
+    fr.forEach(function (x) {
+      (G.adj[x] || []).forEach(function (y) {
+        if (y.out || !CALLK[y.e.k] || !MO.base[y.o] || y.o === '~' || w[y.o] !== undefined) return;
+        w[y.o] = W[hop];
+        nx.push(y.o);
+      });
+    });
+    fr = nx;
+  }
+  return { w: w, n: Object.keys(w).length - 1 - parts };
+}
+function onFieldDrag(evt) {
+  var id = String((evt && evt.id) || ''), i = id.indexOf('halo:');
+  if (i < 0) return;
+  var a = id.slice(i + 5);
+  if (a !== sel || !MO.base[a]) return;
+  if (evt.type === 'start') {
+    var dp = deps(a);
+    MO.pull = { a: a, w: dp.w, off: { x: 0, y: 0, z: 0 } };
+    note('Pulling ' + G.by[a].l + ': ' + (dp.n ? dp.n + (dp.n > 1 ? ' things that depend on it follow.' : ' thing that depends on it follows.') : 'nothing depends on it.'));
+  } else if (evt.type === 'move' && MO.pull) {
+    var o = { x: evt.dx || 0, y: 0, z: evt.dz || 0 }, l = Math.sqrt(o.x * o.x + o.z * o.z), cap = 11 * WS;
+    if (l > cap) { o.x *= cap / l; o.z *= cap / l; }
+    MO.pull.off = o;
+  } else if (evt.type === 'end' && MO.pull) {
+    MO.pull = null;
+    MO.release = 1.6;
+    setTimeout(function () { if (!MO.pull) note(''); }, 1400);
+  }
+  pullGoals();
+  kickMotion();
+}
+// me.motionState(): what is moving now (for tests and for code driving Atlas)
+me.motionState = function () {
+  return { moving: Object.keys(MO.disp).length, following: MO.follow ? MO.follow.a : null, pulling: MO.pull ? MO.pull.a : null, arrived: MO.arrived };
+};
+
+
+// ── waves: a floor under the map that dents under what is relied on (A), a
+// ripple through what depends on a pick (C), a side view (D), and a slow
+// clockwise turn, like a galaxy.
+// The floor is Atlas's own, not the shared stage's: a second, see-through
+// WebGL canvas just under the stage's canvas, drawn right after every stage
+// frame with the stage camera's own matrices, so it never drifts from the map.
+// One Motion switch covers the turn, the floor's wave and warp, the breathing
+// dents, the ripple and the side-view glide. It starts on for desktops and
+// laptops, and off for phones, tablets and small boards (Raspberry Pi, Radxa),
+// or when the system asks for less motion. Off: a still floor, no ripple,
+// the side view jumps. While something is picked it all slows almost to a
+// stop, so what you are looking at stays easy to follow.
+var WV = { motion: true, spin: true, ripple: true, floor: true, fly: true, room: true, speed: 4, device: 'desktop', why: '', tempo: 1,
+           raf: 0, last: 0, held: false, lastSel: null, rip: null, noteT: 0, ready: false,
+           side: { on: false, anim: null, back: null, sway: false, th0: 0, s0: 0 } };
+var FL = { n: 120, R: 0, y0: -1.8, dirty: true, live: true, src: [], gl: null, cv: null, st: null, upload: false, show: false, ph: 0, warp: 0 };
+var WT = { g: null, w: {} };
+var DEV_WORD = { desktop: 'a desktop or laptop', phone: 'a phone or tablet', board: 'a small board (Raspberry Pi, Radxa)' };
+var SIDE_PHI = 1.47, DENT_MAX = 6.5, RIP_C = 4.4, RIP_W = 0.32, RIP_LIFE = 2.4;
+// floor colours: flat, a little relied on, much relied on, a ripple's crest
+var FC = { flat: [0x2b, 0x35, 0x40], mid: [0x2f, 0x6f, 0x8a], deep: [0x8f, 0x7c, 0xf0], crest: [0xd9, 0xe6, 0xff] };
+
+function wvSave(k, v) { try { localStorage.setItem('atlas.' + k, v); } catch (e) {} }
+function wvRead(k) { try { return localStorage.getItem('atlas.' + k); } catch (e) { return null; } }
+function animOn() { return WV.motion && !reducedMotion(); }
+function spinOn() { return animOn() && WV.spin; }
+function spinRate() { return WV.speed * 0.0314 * 0.4; }   // radians a second: 4 = about 2 minutes a turn
+// Layers stacks the map in floors of its own: no sheet under it there
+function floorShown() { return WV.floor && !!FL.gl && AR.mode !== 'layers'; }
+// B: in the ring arrangements the sheet has a valley for every ring
+function floorValleys() { return !!(AR.lay && AR.mode !== 'map' && AR.mode !== 'layers'); }
+
+// which kind of device this is decides whether motion starts on. ?device=
+// phone|pi|radxa|desktop in the address shows another device's defaults.
+function wavesDevice(gl) {
+  var ua = navigator.userAgent || '', kind = 'desktop', gpu = '';
+  try { var ext = gl && gl.getExtension('WEBGL_debug_renderer_info'); if (ext) gpu = String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) || ''); } catch (e) {}
+  var touch = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  if (/Android|iPhone|iPad|iPod|Mobile/.test(ua) || (touch && Math.max(screen.width, screen.height) < 1100)) kind = 'phone';
+  else if (/Linux (aarch64|armv6l|armv7l|armv8l)/.test(ua) || /V3D|VideoCore|Mali|Panfrost|Panthor|Lima/i.test(gpu)) kind = 'board';
+  var qd = (location.search.match(/[?&]device=(\w+)/) || [])[1];
+  if (qd) kind = qd === 'pi' || qd === 'radxa' || qd === 'board' ? 'board' : (DEV_WORD[qd] ? qd : kind);
+  WV.device = kind;
+  var m = qd ? null : wvRead('motion');
+  WV.motion = m !== null ? m === '1' : (kind === 'desktop' && !reducedMotion());
+  if (wvRead('spin') === '0') WV.spin = false;
+  if (wvRead('ripple') === '0') WV.ripple = false;
+  if (wvRead('floor') === '0') WV.floor = false;
+  if (wvRead('fly') === '0') WV.fly = false;
+  if (wvRead('room') === '0') WV.room = false;
+  var sp = Number(wvRead('speed'));
+  if (sp >= 1 && sp <= 10) WV.speed = sp;
+  WV.why = reducedMotion() ? 'Your system asks for less motion, so it stays off.'
+    : m !== null ? '' : 'This looks like ' + DEV_WORD[kind] + ', so it starts ' + (kind === 'desktop' ? 'on.' : 'off.');
+  if (kind !== 'desktop') FL.n = 80;   // a lighter floor on small devices
+}
+
+// weight: how many things rely on a command or timer, directly or through others
+function weights() {
+  if (WT.g === G) return WT.w;
+  var w = {};
+  G.nodes.forEach(function (n) {
+    if (n.k !== 'command' && n.k !== 'timer') return;
+    var seen = {}, todo = [n.a], c = 0;
+    seen[n.a] = 1;
+    while (todo.length && c < 400) {
+      var x = todo.shift();
+      (G.adj[x] || []).forEach(function (y) { if (!y.out && CALLK[y.e.k] && !seen[y.o]) { seen[y.o] = 1; c++; todo.push(y.o); } });
+    }
+    if (c) w[n.a] = c;
+  });
+  WT.g = G; WT.w = w;
+  return w;
+}
+
+// ── A: the floor ────────────────────────────────────────────────────────────
+// The floor works in layout units (like POS); only what is drawn is scaled by WS.
+function floorDirty() { FL.dirty = true; wavesKick(); }
+function floorInit(st) {
+  if (!st || !st.canvas || !st.host || !st.renderer) return;
+  if (FL.st === st && FL.gl) return;
+  if (FL.cv && FL.cv.parentNode) FL.cv.parentNode.removeChild(FL.cv);
+  FL.gl = null; FL.cv = null; FL.st = st;
+  var cv = document.createElement('canvas');
+  cv.className = 'atlas-floor';
+  cv.setAttribute('aria-hidden', 'true');
+  cv.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:-1';
+  var gl = cv.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: true, depth: false, stencil: false });
+  wavesDevice(gl);
+  if (!gl) return;
+  function sh(type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; }
+  var pr = gl.createProgram();
+  gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec3 p; attribute vec4 c; uniform mat4 P; uniform mat4 V; varying vec4 vc;' +
+    'void main() { vc = c; gl_Position = P * V * vec4(p, 1.0); }'));
+  gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, 'precision mediump float; varying vec4 vc; void main() { gl_FragColor = vec4(vc.rgb * vc.a, vc.a); }'));
+  gl.linkProgram(pr);
+  if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return;
+  var n1 = FL.n + 1, nv = n1 * n1, idx = [];
+  for (var i = 0; i < n1; i++) for (var j = 0; j < n1; j++) {
+    var v = i * n1 + j;
+    if (j < FL.n) idx.push(v, v + 1);
+    if (i < FL.n) idx.push(v, v + n1);
+  }
+  FL.x = new Float32Array(nv); FL.z = new Float32Array(nv); FL.r = new Float32Array(nv); FL.edge = new Float32Array(nv);
+  FL.ang = new Float32Array(nv); FL.wf = new Float32Array(nv);
+  FL.h = new Float32Array(nv).fill(FL.y0); FL.goal = new Float32Array(nv).fill(FL.y0);
+  FL.deep = new Float32Array(nv); FL.acc = new Float32Array(nv);
+  FL.pos = new Float32Array(nv * 3); FL.col = new Uint8Array(nv * 4);
+  FL.count = idx.length; FL.R = 0;
+  FL.prog = pr; FL.aP = gl.getAttribLocation(pr, 'p'); FL.aC = gl.getAttribLocation(pr, 'c');
+  FL.uP = gl.getUniformLocation(pr, 'P'); FL.uV = gl.getUniformLocation(pr, 'V');
+  FL.ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, FL.ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW);
+  FL.pb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, FL.pb); gl.bufferData(gl.ARRAY_BUFFER, FL.pos.byteLength, gl.DYNAMIC_DRAW);
+  FL.cb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, FL.cb); gl.bufferData(gl.ARRAY_BUFFER, FL.col.byteLength, gl.DYNAMIC_DRAW);
+  // under the stage's canvas, over the view's background: the stage's host
+  // becomes its own stacking context, and the floor sits at its bottom
+  st.host.style.isolation = 'isolate';
+  st.host.insertBefore(cv, st.host.firstChild);
+  FL.cv = cv; FL.gl = gl; FL.dirty = true; FL.live = true;
+  // drawn right after each stage frame, with the camera that frame used
+  var r = st.renderer, draw = r.render;
+  if (!r.atlasFloor) {
+    r.atlasFloor = true;
+    r.render = function (scene, camera) { var t0 = performance.now(); draw.apply(r, arguments); try { floorDraw(camera); } catch (e) {} if (FPS.on) FPS.work.push(performance.now() - t0); };
+  }
+}
+function floorDraw(cam) {
+  var gl = FL.gl, st = FL.st;
+  if (!gl || !st || !cam || !cam.projectionMatrix || !cam.matrixWorldInverse) return;
+  var cv = FL.cv, sc = st.canvas;
+  if (cv.width !== sc.width || cv.height !== sc.height) { cv.width = sc.width; cv.height = sc.height; }
+  gl.viewport(0, 0, cv.width, cv.height);
+  gl.clearColor(0, 0, 0, 0);
+  gl.clear(gl.COLOR_BUFFER_BIT);
+  if (FL.show) floorLines(gl, cam);
+  arDraw(gl, cam);
+  arPlaceLabels(cam);
+  fpsFrame();
+}
+function floorLines(gl, cam) {
+  gl.useProgram(FL.prog);
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  gl.uniformMatrix4fv(FL.uP, false, cam.projectionMatrix.elements);
+  gl.uniformMatrix4fv(FL.uV, false, cam.matrixWorldInverse.elements);
+  gl.bindBuffer(gl.ARRAY_BUFFER, FL.pb);
+  if (FL.upload) gl.bufferSubData(gl.ARRAY_BUFFER, 0, FL.pos);
+  gl.enableVertexAttribArray(FL.aP);
+  gl.vertexAttribPointer(FL.aP, 3, gl.FLOAT, false, 0, 0);
+  gl.bindBuffer(gl.ARRAY_BUFFER, FL.cb);
+  if (FL.upload) gl.bufferSubData(gl.ARRAY_BUFFER, 0, FL.col);
+  gl.enableVertexAttribArray(FL.aC);
+  gl.vertexAttribPointer(FL.aC, 4, gl.UNSIGNED_BYTE, true, 0, 0);
+  FL.upload = false;
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, FL.ib);
+  gl.drawElements(gl.LINES, FL.count, gl.UNSIGNED_SHORT, 0);
+}
+// where each drawn thing is heading (resting place + making room + a pull), in layout units
+function floorPts() {
+  var out = [];
+  Object.keys(MO.base).forEach(function (a) {
+    var b = MO.base[a], g = MO.goal[a] || ZERO3;
+    out.push({ a: a, x: (b.x + g.x) / WS, y: (b.y + g.y) / WS, z: (b.z + g.z) / WS });
+  });
+  return out;
+}
+function floorExtent(pts) {
+  var R = 8, y = 0;
+  pts.forEach(function (p) { R = Math.max(R, Math.sqrt(p.x * p.x + p.z * p.z)); y = Math.min(y, p.y); });
+  if (AR.lay) R = Math.max(R, AR.lay.R + 1.5);
+  FL.y0 = Math.min(-1.8, y - 1.8);
+  R = Math.ceil(R + 5);
+  if (R === FL.R) return;
+  FL.R = R;
+  var n1 = FL.n + 1;
+  for (var i = 0; i < n1; i++) for (var j = 0; j < n1; j++) {
+    var v = i * n1 + j, x = -R + 2 * R * j / FL.n, z = -R + 2 * R * i / FL.n, r = Math.sqrt(x * x + z * z);
+    FL.x[v] = x; FL.z[v] = z; FL.r[v] = r;
+    FL.edge[v] = Math.max(0, Math.min(1, (R - r) / (R * 0.22)));   // fades out toward the rim
+    // the warp: flat in the middle, the rim lifts on one side and dips on the other
+    var wn = Math.max(0, (r / R - 0.15) / 0.7);
+    FL.ang[v] = Math.atan2(z, x); FL.wf[v] = Math.min(1, wn * wn) * R * 0.1;
+  }
+}
+// where the sheet wants to be: a dent under every command and timer that
+// things rely on, deeper the more rely on it (soft-capped, so a giant does
+// not tear the floor)
+function floorGoal() {
+  if (!FL.gl) return;
+  var pts = floorPts();
+  floorExtent(pts);
+  var n1 = FL.n + 1, nv = n1 * n1, S = FL.acc, R = FL.R, cell = 2 * R / FL.n, W = weights();
+  S.fill(0);
+  FL.base = FL.y0;
+  if (floorValleys()) {
+    // a ridge on every ring edge, flat valley floors between them
+    var edges = [], yb = -0.55, A = 0.9, sr = 0.32, cx = AR.lay.c.x, cz = AR.lay.c.z;
+    AR.lay.rings.forEach(function (g, i) { if (i === 0) edges.push(g.r0); edges.push(g.r1); });
+    for (var u = 0; u < nv; u++) {
+      var ru = Math.sqrt((FL.x[u] - cx) * (FL.x[u] - cx) + (FL.z[u] - cz) * (FL.z[u] - cz)), e = 1e9;
+      for (var k = 0; k < edges.length; k++) e = Math.min(e, Math.abs(ru - edges[k]));
+      var rid = Math.exp(-e * e / (2 * sr * sr));
+      FL.goal[u] = yb + A * rid; FL.deep[u] = rid * 0.75;
+    }
+    FL.base = yb;
+    FL.live = true;
+    return;
+  }
+  pts.forEach(function (p) {
+    var n = G.by[p.a], w = W[p.a];
+    if (!n || !w || (n.k !== 'command' && n.k !== 'timer')) return;
+    var d = 0.55 * Math.log2(1 + w), sg = 1.15, box = sg * 3;
+    var j0 = Math.max(0, Math.floor((p.x - box + R) / cell)), j1 = Math.min(FL.n, Math.ceil((p.x + box + R) / cell));
+    var i0 = Math.max(0, Math.floor((p.z - box + R) / cell)), i1 = Math.min(FL.n, Math.ceil((p.z + box + R) / cell));
+    for (var i = i0; i <= i1; i++) for (var j = j0; j <= j1; j++) {
+      var v = i * n1 + j, dx = FL.x[v] - p.x, dz = FL.z[v] - p.z;
+      S[v] += d * Math.exp(-(dx * dx + dz * dz) / (2 * sg * sg));
+    }
+  });
+  for (var v = 0; v < nv; v++) {
+    var dep = DENT_MAX * (1 - Math.exp(-S[v] / DENT_MAX));
+    FL.goal[v] = FL.y0 - dep; FL.deep[v] = dep / DENT_MAX;
+  }
+  FL.live = true;
+}
+// C: a ring that runs out over the floor from a point, then dies away
+function floorDrop(a, amp) {
+  var b = MO.base[a];
+  if (!animOn() || !floorShown() || !b) return;
+  var g = MO.goal[a] || ZERO3;
+  FL.src.push({ x: (b.x + g.x) / WS, z: (b.z + g.z) / WS, t0: performance.now(), a: amp });
+  if (FL.src.length > 90) FL.src.shift();
+  FL.live = true;
+}
+function mixc(out, a, b, t) { out[0] = a[0] + (b[0] - a[0]) * t; out[1] = a[1] + (b[1] - a[1]) * t; out[2] = a[2] + (b[2] - a[2]) * t; }
+// one step of the sheet; true when it changed
+function stepFloor(now, dt) {
+  var show = floorShown();
+  if (show !== FL.show) { FL.show = show; FL.live = true; if (!show) return true; }
+  if (!show) return false;
+  if (FL.dirty) { FL.dirty = false; floorGoal(); }
+  var anim = animOn();
+  FL.src = FL.src.filter(function (s) { return (now - s.t0) / 1000 < RIP_LIFE; });
+  if (!anim && !FL.live) return false;               // a still floor costs nothing
+  var n1 = FL.n + 1, nv = n1 * n1, G0 = FL.goal, H = FL.h, D = FL.deep, P = FL.pos, C = FL.col;
+  var k = anim ? 1 - Math.exp(-dt * 4.2) : 1, amp = anim ? 0.065 : 0, maxd = 0, tp = WV.tempo;
+  if (anim) { FL.ph += dt * 1.5 * tp; FL.warp += dt * 0.2 * tp; }
+  var ph = FL.ph, wp = FL.warp, base = FL.base === undefined ? FL.y0 : FL.base;
+  var srcs = FL.src.map(function (s) { var age = (now - s.t0) / 1000; return { x: s.x, z: s.z, r: age * RIP_C, a: s.a * Math.exp(-age * 1.6) }; });
+  var c = [0, 0, 0];
+  for (var v = 0; v < nv; v++) {
+    var dh = G0[v] - H[v];
+    H[v] += dh * k;
+    if (Math.abs(dh) > maxd) maxd = Math.abs(dh);
+    var r = FL.r[v], y = H[v] + amp * Math.sin(0.8 * r - ph) * FL.edge[v], crest = 0;
+    if (anim) {
+      y += FL.wf[v] * Math.sin(FL.ang[v] - wp);                                            // the warp, going round slowly
+      y += (H[v] - base) * 0.12 * Math.sin(ph * 0.55 + FL.x[v] * 0.13 + FL.z[v] * 0.17);  // the dents breathe, each in its own time
+    }
+    for (var q2 = 0; q2 < srcs.length; q2++) {
+      var s = srcs[q2], dx = FL.x[v] - s.x, dz = FL.z[v] - s.z, dd = Math.sqrt(dx * dx + dz * dz) - s.r;
+      if (dd > -1.2 && dd < 1.2) { var w = s.a * Math.exp(-dd * dd / (2 * RIP_W * RIP_W)); y += w; crest += w; }
+    }
+    P[v * 3] = FL.x[v] * WS; P[v * 3 + 1] = y * WS; P[v * 3 + 2] = FL.z[v] * WS;
+    var d = D[v];
+    if (d < 0.35) mixc(c, FC.flat, FC.mid, d / 0.35); else mixc(c, FC.mid, FC.deep, Math.min(1, (d - 0.35) / 0.65));
+    if (crest > 0.01) mixc(c, c, FC.crest, Math.min(0.85, crest * 2.2));
+    C[v * 4] = c[0]; C[v * 4 + 1] = c[1]; C[v * 4 + 2] = c[2]; C[v * 4 + 3] = 242 * FL.edge[v];
+  }
+  FL.upload = true;
+  FL.live = anim || maxd > 0.002 || srcs.length > 0;
+  return true;
+}
+function sayFloor() {
+  if (!WV.floor) return;
+  if (AR.mode === 'layers') { wvNote('Floor: Layers stacks the map in floors of its own, so the sheet is hidden here.', 6000); return; }
+  if (floorValleys()) { wvNote('Floor: each ring sits in its own valley; the ridges are the ring edges.', 6000); return; }
+  var W = weights(), top = Object.keys(MO.base).filter(function (a) { return W[a]; })
+    .sort(function (a, b) { return W[b] - W[a]; }).slice(0, 3)
+    .map(function (a) { return G.by[a].l + ' (' + W[a] + ')'; });
+  wvNote('Floor: the deeper the dent, the more things rely on what sits above it.' + (top.length ? ' Deepest: ' + top.join(', ') + '.' : ''), 7000);
+}
+// a note of ours that clears itself, unless something else has said something since
+function wvNote(msg, ms) {
+  note(msg);
+  clearTimeout(WV.noteT);
+  WV.noteT = setTimeout(function () { if (noteMsg === msg) note(''); }, ms);
+}
+
+// ── C: the ripple ───────────────────────────────────────────────────────────
+// Pick something: what depends on it bobs, one step away first, then two,
+// then three, and each bob drops a ring on the floor. Once, then still.
+function wavesPick(a) {
+  if (a === WV.lastSel) return;
+  WV.lastSel = a;
+  WV.rip = null;
+  if (!a || a === '~' || !MO.base[a]) return;
+  var steps = [[a]], seen = {};
+  seen[a] = 1;
+  for (var h = 0; h < 3; h++) {
+    var nx = [];
+    steps[h].forEach(function (x) {
+      (G.adj[x] || []).forEach(function (y) {
+        if (y.out || !CALLK[y.e.k] || !MO.base[y.o] || y.o === '~' || seen[y.o]) return;
+        seen[y.o] = 1;
+        nx.push(y.o);
+      });
+    });
+    steps.push(nx);
+  }
+  var c = steps.slice(1).map(function (l) { return l.length; });
+  var msg = c[0] ? 'Ripple: ' + c[0] + ' use it directly' + (c[1] ? ', ' + c[1] + ' at two steps' : '') + (c[2] ? ', ' + c[2] + ' at three' : '') + '.'
+                 : 'Ripple: nothing depends on it, so a change here stays here.';
+  if (wvRead('tip.pull') !== '1') { wvSave('tip.pull', '1'); msg += ' Tip: drag the picked shape to pull it.'; }
+  // one motion at a time: the ripple starts once the camera has arrived
+  var wait = reducedMotion() ? 150 : 650, t0 = performance.now() + wait;
+  var quiet = !!AR.backNote;   // a 'back to Map' note says more: the ripple's waits
+  setTimeout(function () { if (sel === a && !MO.pull && !quiet) wvNote(msg, 6500); }, wait);
+  if (!animOn() || !WV.ripple || paths || tour) return;
+  var bobs = [];
+  steps.forEach(function (list, k) { list.slice(0, k ? 70 : 1).forEach(function (x, i) { bobs.push({ a: x, t: k * 0.34 + (k ? (i % 7) * 0.012 : 0), k: k }); }); });
+  WV.rip = { a: a, t0: t0, bobs: bobs };
+  wavesKick();
+}
+function stepRipple(now) {
+  var R = WV.rip;
+  if (!R) return;
+  if (sel !== R.a) { WV.rip = null; return; }
+  var el2 = (now - R.t0) / 1000, left = 0;
+  R.bobs.forEach(function (b) {
+    if (b.done) return;
+    if (el2 < b.t) { left++; return; }
+    b.done = true;
+    if (!MO.base[b.a]) return;
+    if (b.k) {
+      if (!MO.disp[b.a]) { MO.disp[b.a] = { x: 0, y: 0, z: 0 }; MO.vel[b.a] = { x: 0, y: 0, z: 0 }; }
+      MO.vel[b.a].y += 2.7 * WS * Math.pow(0.8, b.k - 1);
+      kickMotion();
+    }
+    floorDrop(b.a, b.k ? 0.32 * Math.pow(0.82, b.k - 1) : 0.6);
+  });
+  if (!left) WV.rip = null;
+}
+
+// ── D: side view ────────────────────────────────────────────────────────────
+// The camera glides down to edge-on, so what sits above what and how deep the
+// dents go can be read. Again (V, or the button) to go back.
+function sideView(on) {
+  var st = stage(), S = WV.side;
+  if (!st || !st.orbit || typeof st._applyOrbit !== 'function') return;
+  if (on === undefined) on = !S.on;
+  if (MO.follow) MO.follow.swing = false;
+  var p = st.getPose(), from = { t: p.target, d: p.dist, ph: p.phi, th: p.theta }, to;
+  if (on) {
+    S.back = { t: p.target, d: p.dist, ph: p.phi > 1.3 ? 0.98 : p.phi, th: p.theta };
+    to = MO.follow ? { ph: SIDE_PHI } : sideFit(st);
+  } else {
+    var b = S.back || { ph: 0.98 };
+    to = MO.follow ? { ph: b.ph, th: b.th } : { t: b.t, d: b.d, ph: b.ph, th: b.th };
+    if (spinOn()) delete to.th;   // the map has turned on since: keep turning from here
+  }
+  S.on = on;
+  if (animOn()) S.anim = { t0: performance.now(), ms: 1150, from: from, to: to };
+  else { S.anim = null; sideSet(st, from, to, 1); st.requestRender(); }
+  S.sway = on && animOn() && !spinOn();
+  S.th0 = p.theta; S.s0 = performance.now() + (animOn() ? 1150 : 0);
+  syncWaves();
+  if (on) wvNote('Side view: the map edge-on. What sits above what, and how deep the floor dents go. ' + (WV.device === 'desktop' ? 'Press V again to go back.' : 'Tap the side-view button again to go back.'), 5600);
+  else if (/^Side view:/.test(noteMsg)) note('');
+  wavesKick();
+}
+// where "whole map" would put the camera edge-on (a little closer: edge-on
+// the map is a thin band); the camera is put straight back, then glides there
+function sideFit(st) {
+  var o = st.orbit, k = { x: o.target.x, y: o.target.y, z: o.target.z, d: o.dist, ph: o.phi };
+  o.phi = SIDE_PHI;
+  me.fit();
+  var f = st.getPose();
+  o.target.x = k.x; o.target.y = k.y; o.target.z = k.z; o.dist = k.d; o.phi = k.ph;
+  st._applyOrbit();
+  return { t: f.target, d: f.dist * 0.92, ph: SIDE_PHI };
+}
+function sideSet(st, a, b, k) {
+  var o = st.orbit;
+  if (b.t) { o.target.x = a.t.x + (b.t.x - a.t.x) * k; o.target.y = a.t.y + (b.t.y - a.t.y) * k; o.target.z = a.t.z + (b.t.z - a.t.z) * k; }
+  if (b.d !== undefined) o.dist = a.d + (b.d - a.d) * k;
+  if (b.th !== undefined) o.theta = a.th + Math.atan2(Math.sin(b.th - a.th), Math.cos(b.th - a.th)) * k;
+  o.phi = a.ph + (b.ph - a.ph) * k;
+  st._applyOrbit();
+}
+function stepSide(st, now) {
+  var S = WV.side, moved = false;
+  if (S.anim) {
+    var x = Math.min(1, (now - S.anim.t0) / S.anim.ms), e = x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+    sideSet(st, S.anim.from, S.anim.to, e);
+    if (x >= 1) S.anim = null;
+    moved = true;
+  }
+  // the sway (only when the map is not turning): a slow look from a little
+  // left to a little right, so the heights read
+  if (S.on && S.sway && !S.anim && !WV.held && animOn() && !spinOn() && now > S.s0) {
+    st.orbit.theta = S.th0 + 0.22 * Math.sin((now - S.s0) / 1000 * 2 * Math.PI / 9);
+    st._applyOrbit();
+    moved = true;
+  }
+  return moved;
+}
+
+// ── the turn: the whole map goes round clockwise, like a galaxy ─────────────
+// It pauses while you drag or pull, and while the camera flies somewhere.
+// TEMPO eases toward 0.08 while something is picked (barely moving, easy to
+// follow) and back to 1 when nothing is.
+function stepTempo(dt) {
+  var goal = sel && sel !== '~' ? 0.08 : 1;
+  WV.tempo += (goal - WV.tempo) * (1 - Math.exp(-dt * 2.5));
+}
+function stepSpin(st, now, dt) {
+  if (!spinOn() || WV.held || MO.pull || st._fly || WV.side.anim) return false;
+  var f = MO.follow;
+  if (f && f.swing) { if (now - (f.t0 || 0) < 1400) return false; f.swing = false; }
+  // the stage's camera angle runs the other way round from the mockup's: a
+  // growing angle turns the map clockwise on screen
+  st.orbit.theta += dt * spinRate() * WV.tempo;
+  st._applyOrbit();
+  return true;
+}
+
+function wavesKick() { if (!WV.raf && FL.st && host) WV.raf = requestAnimationFrame(wavesStep); }
+function wavesStep(now) {
+  WV.raf = 0;
+  var st = stage();
+  if (!st || !host || st !== FL.st || !document.body.contains(ME)) { WV.last = 0; return; }
+  var dt = WV.last ? Math.min(0.05, (now - WV.last) / 1000) : 0.016;
+  WV.last = now;
+  stepTempo(dt);
+  var moved = stepSide(st, now);
+  if (stepSpin(st, now, dt)) moved = true;
+  stepRipple(now);
+  if (stepFloor(now, dt)) moved = true;
+  if (moved) st.requestRender();
+  var busy = WV.side.anim || WV.rip || FL.live || FL.dirty || (animOn() && (WV.spin || floorShown() || WV.side.sway));
+  if (busy) WV.raf = requestAnimationFrame(wavesStep);
+  else WV.last = 0;
+}
+// boot: once the field is up
+function wavesBoot() {
+  var st = stage();
+  if (!st) return;
+  floorInit(st);
+  if (!st.canvas.atlasHeld) {
+    st.canvas.atlasHeld = true;
+    // a finger or the mouse on the map: the turn and the sway wait
+    st.canvas.addEventListener('pointerdown', function () { WV.held = true; WV.side.sway = false; WV.side.anim = null; });
+    window.addEventListener('pointerup', function () { WV.held = false; });
+    window.addEventListener('pointercancel', function () { WV.held = false; });
+  }
+  syncWaves();
+  floorDirty();
+  fpsBoot(st);
+}
+function wavesAfterPush() { floorDirty(); }
+
+// ── a frame meter, for checking smoothness on real hardware: add ?fps to the
+// address. Counts the frames the stage really drew in the last second, the
+// slowest gap between two of them, and how long Atlas's own drawing took.
+var FPS = { on: /[?&]fps\b/.test(location.search), el: null, t: [], work: [], gpu: '', timer: 0, last: null, hist: [] };
+function fpsFrame() { if (FPS.on) FPS.t.push(performance.now()); }
+function fpsBoot(st) {
+  if (!FPS.on || FPS.el) return;
+  try {
+    var gl = st.renderer.getContext(), ext = gl.getExtension('WEBGL_debug_renderer_info');
+    FPS.gpu = String((ext && gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) || gl.getParameter(gl.RENDERER) || '');
+  } catch (e) {}
+  FPS.el = el('div', 'atlas-fps');
+  FPS.el.setAttribute('aria-live', 'off');
+  q('.atlas-view')[0].appendChild(FPS.el);
+  FPS.timer = setInterval(fpsTick, 1000);
+}
+function fpsTick() {
+  if (!document.body.contains(ME)) { clearInterval(FPS.timer); return; }
+  var now = performance.now(), t = FPS.t.filter(function (x) { return now - x < 1000; }), worst = 0;
+  for (var i = 1; i < t.length; i++) worst = Math.max(worst, t[i] - t[i - 1]);
+  var w = FPS.work.slice(-Math.max(1, t.length)), avg = 0, wmax = 0;
+  w.forEach(function (x) { avg += x; wmax = Math.max(wmax, x); });
+  avg = w.length ? avg / w.length : 0;
+  FPS.t = t; FPS.work = [];
+  var shapes = 0;
+  for (var k in ARR) shapes += ((host && host.state[ARR[k]]) || []).length;
+  FPS.last = { fps: t.length, worst: Math.round(worst), work: Math.round(avg * 10) / 10, workMax: Math.round(wmax * 10) / 10, shapes: shapes, floor: FL.show ? (FL.n + 1) * (FL.n + 1) : 0,
+    gpu: FPS.gpu, device: WV.device, motion: animOn(), arrange: AR.mode, w: window.innerWidth, h: window.innerHeight, dpr: window.devicePixelRatio || 1 };
+  FPS.hist.push(FPS.last);
+  if (FPS.hist.length > 120) FPS.hist.shift();
+  var L = FPS.last;
+  FPS.el.textContent = '';
+  FPS.el.appendChild(el('b', '', L.fps ? L.fps + ' fps' : 'still'));
+  FPS.el.appendChild(el('span', '', L.fps ? 'slowest gap ' + L.worst + ' ms · Atlas drawing ' + L.work + ' ms (max ' + L.workMax + ')' : 'nothing is moving, so nothing is drawn'));
+  FPS.el.appendChild(el('span', '', L.shapes + ' shapes · floor ' + (L.floor ? L.floor + ' points' : 'off') + ' · ' + L.w + '×' + L.h + ' @' + L.dpr + 'x · motion ' + (L.motion ? 'on' : 'off')));
+  FPS.el.appendChild(el('span', 'g', L.gpu || 'GPU not reported'));
+}
+me.fpsState = function () { return { on: FPS.on, last: FPS.last, hist: FPS.hist.slice() }; };
+
+// the ⋯ menu: Floor and Motion; the side-view button beside the zoom buttons
+function setMotion(v) {
+  WV.motion = !!v;
+  wvSave('motion', v ? '1' : '0');
+  WV.why = reducedMotion() ? 'Your system asks for less motion, so it stays off.' : '';
+  if (!WV.motion) {
+    WV.rip = null; FL.src = []; WV.side.sway = false;
+    var st = stage();
+    if (WV.side.anim && st) { sideSet(st, WV.side.anim.from, WV.side.anim.to, 1); WV.side.anim = null; }
+  }
+  FL.live = true;
+  syncWaves();
+  wavesKick();
+}
+function syncWaves() {
+  var off = !WV.motion || reducedMotion();
+  q('.atlas-wv-motion').prop('checked', WV.motion && !reducedMotion()).prop('disabled', reducedMotion());
+  q('.atlas-wv-why').text(WV.why).prop('hidden', !WV.why);
+  q('.atlas-wv-spin').prop('checked', WV.spin).prop('disabled', off);
+  q('.atlas-wv-ripple').prop('checked', WV.ripple).prop('disabled', off);
+  q('.atlas-wv-floor').prop('checked', WV.floor).prop('disabled', !FL.gl);
+  q('.atlas-wv-speed-in').prop('value', String(WV.speed)).prop('disabled', off || !WV.spin);
+  q('.atlas-wv-speed-v').text(String(WV.speed));
+  q('.atlas-wv-spin-row').toggleClass('off', off);
+  q('.atlas-wv-ripple-row').toggleClass('off', off);
+  q('.atlas-wv-speed').toggleClass('off', off || !WV.spin);
+  q('.atlas-wv-fly').prop('checked', WV.fly);
+  q('.atlas-wv-room').prop('checked', WV.room);
+  q('.atlas-wv-replay').prop('disabled', off).toggleClass('off', off);
+  q('.atlas-wv-side-label').text(WV.side.on ? 'Back from side view' : 'Side view');
+  q('.atlas-side').attr('aria-pressed', String(WV.side.on));
+}
+function wavesReady() {
+  q('.atlas-wv-motion').on('change', function () { setMotion(this.checked); });
+  q('.atlas-wv-spin').on('change', function () { WV.spin = this.checked; wvSave('spin', WV.spin ? '1' : '0'); WV.side.sway = WV.side.on && animOn() && !spinOn(); WV.side.th0 = (stage() && stage().orbit) ? stage().orbit.theta : 0; WV.side.s0 = performance.now(); syncWaves(); wavesKick(); });
+  q('.atlas-wv-ripple').on('change', function () { WV.ripple = this.checked; wvSave('ripple', WV.ripple ? '1' : '0'); if (!WV.ripple) WV.rip = null; });
+  q('.atlas-wv-speed-in').on('input', function () { WV.speed = Number(this.value); wvSave('speed', this.value); q('.atlas-wv-speed-v').text(this.value); });
+  q('.atlas-wv-floor').on('change', function () { WV.floor = this.checked; wvSave('floor', WV.floor ? '1' : '0'); floorDirty(); if (WV.floor) sayFloor(); });
+  q('.atlas-wv-side').on('click', function () { closeMenu(); sideView(); });
+  // Go to it, Make room: what a pick does. Both work with Motion off too (they jump).
+  q('.atlas-wv-fly').on('change', function () {
+    WV.fly = this.checked; wvSave('fly', WV.fly ? '1' : '0');
+    if (!WV.fly && MO.follow) followEnd(true);
+  });
+  q('.atlas-wv-room').on('change', function () {
+    WV.room = this.checked; wvSave('room', WV.room ? '1' : '0');
+    push();   // the goals are worked out again: the picked thing's neighbours spread out or come back
+    if (MO.follow) { MO.follow.d = followDist(MO.follow.a); kickMotion(); }
+  });
+  q('.atlas-wv-replay').on('click', function () { if (!animOn()) return; closeMenu(); replayOpening(); });
+  q('.atlas-side').on('click', function () { sideView(); });
+  q('.atlas-menu-btn').on('click', syncWaves);
+  syncWaves();
+}
+// Replay the opening: the map grows out of this device again, as when Atlas opens
+function replayOpening() {
+  if (!host || moStill()) return false;
+  if (sel) pick(null);
+  if (WV.side.on) sideView(false);
+  MO.arrived = false;
+  arrive();
+  return true;
+}
+me.replayOpening = replayOpening;
+// me.wavesState(): the waves right now (for tests and for code driving Atlas)
+me.wavesState = function () {
+  var st = stage(), p = st && st.getPose ? st.getPose() : null;
+  return { motion: animOn(), spin: spinOn(), fly: WV.fly, room: WV.room, speed: WV.speed, device: WV.device, tempo: WV.tempo, ripple: !!WV.rip,
+           side: WV.side.on, floor: { shown: floorShown(), live: FL.live, R: FL.R, n: FL.n, sources: FL.src.length, deepest: FL.goal ? Math.min.apply(null, Array.prototype.slice.call(FL.goal, 0, 50000)) : null },
+           theta: p ? p.theta : null, phi: p ? p.phi : null, looping: !!WV.raf };
+};
+me.sideView = function (on) { sideView(on); return WV.side.on; };
+me.setMotion = function (on) { setMotion(on); return animOn(); };
+
+
+// ── arrange (M5–M8): the same map laid out by what it means ────────────────
+// Layers: floors by depth in the call chain. Weight: rings by how many things
+// rely on it. Who can reach it: rings by who can run it. Recent: rings by last
+// edit. Each library keeps its own slice of every ring, only the kinds the
+// arrangement is about stay on the map, ring names sit in a gap that points
+// down the screen, and Details lists what is in each ring. Switching springs
+// every shape from where it was to where it now belongs (Motion off: it jumps).
+// The rings, floors and names are drawn by Atlas on the floor's canvas: no
+// change to the shared stage.
+var AR = { mode: 'map', lay: null, band: {}, gapT: null, edits: null, editsBusy: false, lvlG: null, lvl: {},
+           guide: null, glabs: [], glabEl: null };
+var AR_KINDS = {
+  layers: { command: 1, control: 1, timer: 1 },
+  weight: { command: 1, control: 1, timer: 1 },
+  access: { command: 1 },
+  recent: { command: 1, control: 1, facet: 1, timer: 1 }
+};
+var AR_LIST = [
+  { id: 'map', name: 'Map', d: 'Libraries on a ring, their parts stacked above. The layout you know.' },
+  { id: 'layers', name: 'Layers', d: 'Floors by depth in the call chain. Top floor: nothing calls it. Each floor down is one more step. Each library keeps its slice.' },
+  { id: 'weight', name: 'Weight', d: 'Rings by how many things rely on it, directly or through others. The most relied on sit closest to you.' },
+  { id: 'access', name: 'Who can reach it', d: 'Rings by who can run it: admins only inside, anyone (even signed out) on the outside.' },
+  { id: 'recent', name: 'Recent', d: 'Rings by last edit: today closest to you, untouched things outside.' }
+];
+var AR_PHI = { map: 0.98, layers: 1.1, weight: 0.5, access: 0.5, recent: 0.5 };
+var AR_RECENT_DAYS = 15;
+
+// depth in the call chain: the longest chain of callers above it, capped at 5
+// (a cycle stops at the cap). Only what has call links gets a level.
+function arLevels() {
+  if (AR.lvlG === G) return AR.lvl;
+  var L = {}, it, ce = G.edges.filter(function (e) { return CALLK[e.k] && e.f !== e.t && G.by[e.f] && G.by[e.t] && !G.by[e.f].via; });
+  ce.forEach(function (e) { L[e.f] = 0; L[e.t] = 0; });
+  for (it = 0; it < 7; it++) ce.forEach(function (e) { L[e.t] = Math.min(5, Math.max(L[e.t], L[e.f] + 1)); });
+  AR.lvlG = G; AR.lvl = L;
+  return L;
+}
+// a control weighs as much as its heaviest part
+function arWeight(a) {
+  var W = weights(), n = G.by[a];
+  if (!n) return 0;
+  if (n.k !== 'control') return W[a] || 0;
+  var m = 0;
+  (G.kids[a] || []).forEach(function (k) { if ((W[k] || 0) > m) m = W[k]; });
+  return m;
+}
+// the last edit of each thing, from the edit journal; a control is as fresh
+// as its freshest edit
+function arEdit(a) { return AR.edits && AR.edits.at[a]; }
+function arLoadEdits(done) {
+  if (AR.edits || AR.editsBusy) { if (done && AR.edits) done(); return; }
+  AR.editsBusy = true;
+  var since = Date.now() - AR_RECENT_DAYS * 864e5;
+  send_history('', since, 5000, function (r) {
+    AR.editsBusy = false;
+    var at = {};
+    function mark(a, t) { if (a && G.by[a] && (!at[a] || t > at[a])) at[a] = t; }
+    if (r && r.status === 'ok') (r.entries || []).forEach(function (e) {
+      var c = e.lib + '.' + e.ctl;
+      mark(entryNode(e), e.time);
+      mark(c, e.time);
+    });
+    AR.edits = { at: at, err: r && r.status === 'ok' ? '' : ((r && r.msg) || 'no answer'), truncated: !!(r && r.truncated), since: since };
+    if (done) done();
+  });
+}
+var AR_BAND = {
+  layers: { names: ['Nothing calls it', '1 step down', '2 steps down', '3 steps down', '4 steps down', '5 or more down'],
+            of: function (n) { var l = arLevels()[n.a]; return l === undefined ? -1 : l; } },
+  weight: { names: ['100 or more rely on it', '20 – 99', '5 – 19', '1 – 4', 'Nothing relies on it'],
+            of: function (n) { var w = arWeight(n.a); return w >= 100 ? 0 : w >= 20 ? 1 : w >= 5 ? 2 : w >= 1 ? 3 : 4; } },
+  access: { names: ['Admins only', 'Needs a group', 'Anyone, even signed out'],
+            of: function (n) { var c = D.acc[n.a]; return c === 'admin' ? 0 : c === 'groups' ? 1 : c === 'anyone' ? 2 : -1; } },
+  recent: { names: ['Edited today', 'This week', 'Last 2 weeks', 'Not lately'],
+            of: function (n) { var t = arEdit(n.a); if (!t) return 3; var d = (Date.now() - t) / 864e5; return d < 1 ? 0 : d < 7 ? 1 : d < 15 ? 2 : 3; } }
+};
+function arOn() { return AR.mode !== 'map'; }
+// hidden by the arrangement: kinds it is not about, and what has no ring
+function arHide(n) {
+  if (!n || AR.mode === 'map' || (n.k === 'instance' && !n.via)) return false;
+  if (!AR_KINDS[AR.mode][n.k]) return true;
+  var b = AR.band[n.a];
+  return b === undefined || b < 0;
+}
+// where the gap with the ring names goes: towards the camera, so on screen it
+// points down and the names stack one above the other
+function arGapT() {
+  var st = stage();
+  var th = st && st.orbit ? st.orbit.theta : 0;
+  return Math.atan2(Math.cos(th), Math.sin(th));
+}
+
+// the arrangement's places, written over the map's (POS, layout units).
+// Slices: one per library, in the map's own order round the ring.
+function arrangeLayout() {
+  AR.lay = null; AR.band = {};
+  if (!arOn()) return;
+  var mode = AR.mode, B = AR_BAND[mode], kinds = AR_KINDS[mode], home = POS, me0 = POS['~'] || ZERO3;
+  var libs = (G.kids['~'] || []).filter(function (l) { return G.by[l] && G.by[l].k === 'library' && home[l]; });
+  libs.sort(function (x, y) { return Math.atan2(home[x].z - me0.z, home[x].x - me0.x) - Math.atan2(home[y].z - me0.z, home[y].x - me0.x); });
+  var members = {}, hidden = 0, nb = B.names.length, count = [];
+  for (var c0 = 0; c0 < nb; c0++) count.push(0);
+  libs.forEach(function (l) { members[l] = []; });
+  G.nodes.forEach(function (n) {
+    if (!kinds[n.k] || n.via || !home[n.a] || !vis0(n) || !members[n.lib]) return;
+    var b = B.of(n);
+    AR.band[n.a] = b;
+    if (b < 0) { hidden++; return; }
+    count[b]++;
+    members[n.lib].push(n.a);
+  });
+  if (AR.gapT === null) AR.gapT = arGapT();
+  var GAP = 0.55, total = 0, gapT = AR.gapT;
+  libs = libs.filter(function (l) { return members[l].length; });
+  libs.forEach(function (l) { total += members[l].length + 4; });
+  var t = gapT + GAP / 2, slices = [];
+  libs.forEach(function (l) {
+    var span = (members[l].length + 4) / total * (2 * Math.PI - GAP);
+    slices.push({ a: l, t0: t, t1: t + span });
+    t += span;
+  });
+  function order(list) {
+    return list.sort(function (x, y) {
+      var px = G.by[x].ctl || '', py = G.by[y].ctl || '';
+      return px < py ? -1 : px > py ? 1 : (G.by[x].l < G.by[y].l ? -1 : G.by[x].l > G.by[y].l ? 1 : 0);
+    });
+  }
+  var rings = [], ROW = 0.78, R = 4;
+  // one band (a ring, or a floor in Layers): as many rows as its most
+  // crowded slice needs
+  function band(b, r0, y) {
+    var rows = 1, per = {};
+    slices.forEach(function (s) {
+      var list = order(members[s.a].filter(function (a) { return AR.band[a] === b; }));
+      per[s.a] = list;
+      for (var k = 1; k < 40; k++) {
+        var cap = 0;
+        for (var j = 0; j < k; j++) cap += Math.max(1, Math.floor((s.t1 - s.t0 - 0.06) * (r0 + 0.55 + j * ROW) / 0.72));
+        if (cap >= list.length) { rows = Math.max(rows, k); break; }
+      }
+    });
+    slices.forEach(function (s) {
+      var list = per[s.a], i = 0;
+      for (var j = 0; j < rows && i < list.length; j++) {
+        var r = r0 + 0.55 + j * ROW, cap = Math.max(1, Math.floor((s.t1 - s.t0 - 0.06) * r / 0.72));
+        var row = list.slice(i, i + cap);
+        i += cap;
+        row.forEach(function (a, k) {
+          var tt = s.t0 + 0.03 + (k + 0.5) / row.length * (s.t1 - s.t0 - 0.06);
+          POS[a] = { x: me0.x + Math.cos(tt) * r, y: y, z: me0.z + Math.sin(tt) * r };
+        });
+      }
+    });
+    return Math.max(r0 + 1.7, r0 + 0.55 + (rows - 1) * ROW + 0.55);
+  }
+  if (mode === 'layers') {
+    var used = 0, out = R;
+    for (var b = 0; b < nb; b++) if (count[b]) used = b;
+    for (var b2 = 0; b2 <= used; b2++) {
+      var y = (used - b2) * 3.4, r1 = band(b2, 4, y);
+      rings.push({ b: b2, name: B.names[b2], r0: 4, r1: r1, y: y, n: count[b2] });
+      out = Math.max(out, r1);
+    }
+    rings.forEach(function (g) { g.r1 = out; });
+    R = out;
+  } else {
+    for (var b3 = 0; b3 < nb; b3++) {
+      if (!count[b3]) continue;   // an empty ring says nothing
+      var r1b = band(b3, R, 0);
+      rings.push({ b: b3, name: B.names[b3], r0: R, r1: r1b, y: 0, n: count[b3] });
+      R = r1b;
+    }
+  }
+  AR.lay = { mode: mode, rings: rings, slices: slices, R: R, hidden: hidden, gapT: gapT, c: me0 };
+}
+
+// ── the guides: ring edges, floor plates, slice edges and their names ───────
+var AR_GREY = [0x8b, 0x97, 0xa5];
+function arGuides() {
+  var L = AR.lay, ln = [], tr = [], labs = [];
+  AR.guide = null;
+  if (!L) { arLabels(labs); return; }
+  var c = L.c, y0 = 0, y1 = 0;
+  function v(arr, x, y, z, a) { arr.push(x * WS, y * WS, z * WS, a); }
+  function circle(r, y, a) {
+    for (var i = 0; i < 96; i++) {
+      var t0 = i / 96 * 2 * Math.PI, t1 = (i + 1) / 96 * 2 * Math.PI;
+      v(ln, c.x + Math.cos(t0) * r, y, c.z + Math.sin(t0) * r, a);
+      v(ln, c.x + Math.cos(t1) * r, y, c.z + Math.sin(t1) * r, a);
+    }
+  }
+  function at(r, t, y) { return { x: c.x + Math.cos(t) * r, y: y, z: c.z + Math.sin(t) * r }; }
+  if (L.mode === 'layers') {
+    L.rings.forEach(function (g) {
+      var yy = g.y - 0.3, rr = L.R + 0.6;
+      for (var i = 0; i < 72; i++) {
+        var t0 = i / 72 * 2 * Math.PI, t1 = (i + 1) / 72 * 2 * Math.PI;
+        v(tr, c.x, yy, c.z, 0.045);
+        v(tr, c.x + Math.cos(t0) * rr, yy, c.z + Math.sin(t0) * rr, 0.045);
+        v(tr, c.x + Math.cos(t1) * rr, yy, c.z + Math.sin(t1) * rr, 0.045);
+      }
+      circle(rr, yy, 0.35);
+      labs.push({ cls: 'ring', t: g.name, n: g.n, p: at(L.R + 1.4, L.gapT, yy) });
+    });
+    y0 = L.rings[L.rings.length - 1].y - 0.3;
+    y1 = L.rings[0].y - 0.3;
+  } else {
+    L.rings.forEach(function (g, i) {
+      if (i === 0) circle(g.r0, 0, 0.32);
+      circle(g.r1, 0, 0.32);
+      labs.push({ cls: 'ring', t: g.name, n: g.n, p: at((g.r0 + g.r1) / 2, L.gapT, 0) });
+    });
+  }
+  L.slices.forEach(function (s) {
+    [y0, y1].forEach(function (y) {
+      var a = at(3.4, s.t0, y), b = at(L.R + 0.6, s.t0, y);
+      v(ln, a.x, a.y, a.z, 0.16); v(ln, b.x, b.y, b.z, 0.16);
+    });
+    labs.push({ cls: 'lib', t: G.by[s.a].l, p: at(L.R + 1.5, (s.t0 + s.t1) / 2, y1) });
+  });
+  function pack(arr) {
+    var n = arr.length / 4, p = new Float32Array(n * 3), col = new Uint8Array(n * 4);
+    for (var i = 0; i < n; i++) {
+      p[i * 3] = arr[i * 4]; p[i * 3 + 1] = arr[i * 4 + 1]; p[i * 3 + 2] = arr[i * 4 + 2];
+      col[i * 4] = AR_GREY[0]; col[i * 4 + 1] = AR_GREY[1]; col[i * 4 + 2] = AR_GREY[2]; col[i * 4 + 3] = Math.round(arr[i * 4 + 3] * 255);
+    }
+    return { p: p, c: col, n: n };
+  }
+  AR.guide = { ln: pack(ln), tr: pack(tr), up: true };
+  arLabels(labs);
+}
+function arLabels(labs) {
+  var box = AR.glabEl;
+  if (!box) {
+    box = AR.glabEl = document.createElement('div');
+    box.className = 'atlas-glabs';
+    box.setAttribute('aria-hidden', 'true');
+    q('.atlas-view')[0].appendChild(box);
+  }
+  box.textContent = '';
+  AR.glabs = labs.map(function (g) {
+    var e = el('div', 'atlas-glab ' + g.cls, g.t);
+    if (g.cls === 'ring' && g.n !== undefined) e.appendChild(el('span', 'n', String(g.n)));
+    box.appendChild(e);
+    return { el: e, p: { x: g.p.x * WS, y: g.p.y * WS, z: g.p.z * WS } };
+  });
+}
+// drawn on the floor's canvas after the floor, with the same camera
+function arDraw(gl, cam) {
+  var g = AR.guide;
+  if (!g) return;
+  if (!g.b) {
+    g.b = { lp: gl.createBuffer(), lc: gl.createBuffer(), tp: gl.createBuffer(), tc: gl.createBuffer() };
+  }
+  if (g.up) {
+    g.up = false;
+    gl.bindBuffer(gl.ARRAY_BUFFER, g.b.lp); gl.bufferData(gl.ARRAY_BUFFER, g.ln.p, gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ARRAY_BUFFER, g.b.lc); gl.bufferData(gl.ARRAY_BUFFER, g.ln.c, gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ARRAY_BUFFER, g.b.tp); gl.bufferData(gl.ARRAY_BUFFER, g.tr.p, gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ARRAY_BUFFER, g.b.tc); gl.bufferData(gl.ARRAY_BUFFER, g.tr.c, gl.STATIC_DRAW);
+  }
+  gl.useProgram(FL.prog);
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  gl.uniformMatrix4fv(FL.uP, false, cam.projectionMatrix.elements);
+  gl.uniformMatrix4fv(FL.uV, false, cam.matrixWorldInverse.elements);
+  function one(pb, cb, mode, n) {
+    if (!n) return;
+    gl.bindBuffer(gl.ARRAY_BUFFER, pb); gl.enableVertexAttribArray(FL.aP); gl.vertexAttribPointer(FL.aP, 3, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, cb); gl.enableVertexAttribArray(FL.aC); gl.vertexAttribPointer(FL.aC, 4, gl.UNSIGNED_BYTE, true, 0, 0);
+    gl.drawArrays(mode, 0, n);
+  }
+  one(g.b.tp, g.b.tc, gl.TRIANGLES, g.tr.n);
+  one(g.b.lp, g.b.lc, gl.LINES, g.ln.n);
+}
+// the names follow the camera: projected with the matrices the frame used
+function arPlaceLabels(cam) {
+  if (!AR.glabs.length || !FL.st) return;
+  var cv = FL.st.canvas, W = cv.clientWidth, H = cv.clientHeight, P = cam.projectionMatrix.elements, V = cam.matrixWorldInverse.elements;
+  var vr = AR.glabEl.getBoundingClientRect(), cr = cv.getBoundingClientRect(), ox = cr.left - vr.left, oy = cr.top - vr.top;
+  AR.glabs.forEach(function (g) {
+    var p = g.p;
+    var vx = V[0] * p.x + V[4] * p.y + V[8] * p.z + V[12], vy = V[1] * p.x + V[5] * p.y + V[9] * p.z + V[13], vz = V[2] * p.x + V[6] * p.y + V[10] * p.z + V[14];
+    var cx = P[0] * vx + P[4] * vy + P[8] * vz + P[12], cy = P[1] * vx + P[5] * vy + P[9] * vz + P[13], cw = P[3] * vx + P[7] * vy + P[11] * vz + P[15];
+    if (cw <= 0.01) { g.el.style.display = 'none'; return; }
+    var x = cx / cw, y = cy / cw;
+    if (x < -1.1 || x > 1.1 || y < -1.1 || y > 1.1) { g.el.style.display = 'none'; return; }
+    g.el.style.display = '';
+    g.el.style.transform = 'translate(' + Math.round(ox + (x + 1) / 2 * W) + 'px,' + Math.round(oy + (1 - y) / 2 * H) + 'px) translate(-50%,-50%)';
+  });
+}
+
+// ── switching: every shape springs from where it was to where it belongs ────
+function arrange(mode, quiet) {
+  if (!AR_BAND[mode] && mode !== 'map') return false;
+  if (mode === 'recent' && !AR.edits) {
+    q('.atlas-arr-cur').text('Recent…');
+    wvNote('Recent: reading the edit journal…', 4000);
+    arLoadEdits(function () { arrange('recent', quiet); });
+    return true;
+  }
+  var old = {}, a, b, d;
+  for (a in MO.base) { b = MO.base[a]; d = MO.disp[a] || ZERO3; old[a] = { x: b.x + d.x, y: b.y + d.y, z: b.z + d.z }; }
+  var from = AR.mode;
+  AR.mode = mode;
+  if (mode !== from) AR.gapT = null;
+  if (sel && arHide(G.by[sel])) sel = null;
+  var morph = host && animOn() && MO.arrived && mode !== from;
+  if (!morph && mode !== from) { MO.disp = {}; MO.vel = {}; MO.delay = {}; }   // a jump: nothing is left on its way
+  layout();
+  if (listMode) outline();
+  push();
+  card(sel);
+  syncArrange();
+  var st = stage();
+  if (morph) {
+    var me0 = MO.base['~'] || ZERO3;
+    for (a in MO.base) {
+      b = MO.base[a];
+      var o = old[a] || old[G.by[a] && G.by[a].lib] || me0;   // a newcomer grows out of its library, or out of you
+      MO.disp[a] = { x: o.x - b.x, y: o.y - b.y, z: o.z - b.z };
+      MO.vel[a] = { x: 0, y: 0, z: 0 };
+      MO.delay[a] = (stiffOf(a) - 0.85) * 0.6;
+      placeNode(a);
+    }
+    kickMotion();
+  }
+  if (st && mode !== from) {
+    if (WV.side.on) { WV.side.on = false; WV.side.anim = null; WV.side.sway = false; syncWaves(); }
+    if (!MO.follow && typeof st.flyTo === 'function') {
+      var ph = AR_PHI[mode], o2 = st.orbit, k = { x: o2.target.x, y: o2.target.y, z: o2.target.z, d: o2.dist, ph: o2.phi };
+      o2.phi = ph;
+      me.fit();
+      var f = st.getPose();
+      o2.target.x = k.x; o2.target.y = k.y; o2.target.z = k.z; o2.dist = k.d; o2.phi = k.ph;
+      st._applyOrbit();
+      st.flyTo({ target: f.target, dist: f.dist, phi: ph }, animOn() ? 1300 : 0);
+    }
+    st.requestRender();
+  }
+  floorDirty();
+  if (!quiet && mode !== from) {
+    var x = AR_LIST.filter(function (r) { return r.id === mode; })[0], extra = '';
+    if (mode === 'access' && !D.accKnown) extra = ' This map was built before Atlas read access: rebuild the map (⋯ menu) once.';
+    else if (mode === 'recent' && AR.edits && AR.edits.err) extra = ' The edit journal could not be read: ' + AR.edits.err + '.';
+    else if (WV.floor && mode !== 'map' && mode !== 'layers') extra = ' On the floor, each ring sits in its own valley.';
+    wvNote(x.name + '. ' + x.d + extra, 6500);
+  }
+  return true;
+}
+function syncArrange() {
+  var x = AR_LIST.filter(function (r) { return r.id === AR.mode; })[0];
+  q('.atlas-arr-cur').text(x ? x.name : 'Map');
+  q('.atlas-arr-btn').toggleClass('on', arOn());
+  q('.atlas-arr-menu [data-arr]').each(function () { this.setAttribute('aria-checked', String(this.getAttribute('data-arr') === AR.mode)); });
+}
+function openArrange(on) {
+  var m = q('.atlas-arr-menu')[0], b = q('.atlas-arr-btn')[0];
+  if (!m || !b) return;
+  m.classList.toggle('open', on);
+  b.setAttribute('aria-expanded', String(on));
+  if (on) {
+    closeMenu(); openLensMenu(false);
+    var v = q('.atlas-view')[0];
+    m.style.maxHeight = Math.max(160, (v ? v.clientHeight : 400) - 72) + 'px';
+  }
+}
+function arrangeReady() {
+  var m = q('.atlas-arr-menu')[0];
+  if (!m) return;
+  m.textContent = '';
+  m.appendChild(el('div', 'atlas-arr-sect', 'ARRANGE THE MAP BY'));
+  AR_LIST.forEach(function (x) {
+    var b = el('button', 'atlas-lm-item');
+    b.type = 'button';
+    b.setAttribute('role', 'menuitemradio');
+    b.setAttribute('data-arr', x.id);
+    b.appendChild(el('b', '', x.name));
+    b.appendChild(el('span', '', x.d));
+    b.addEventListener('click', function () { openArrange(false); arrange(x.id); });
+    m.appendChild(b);
+  });
+  q('.atlas-arr-btn').on('click', function (e) { e.stopPropagation(); openArrange(!q('.atlas-arr-menu').hasClass('open')); });
+  q('.atlas-arr-menu').on('click', function (e) { e.stopPropagation(); });
+  $(document).on('click.atlasarr', function () { openArrange(false); });
+  syncArrange();
+}
+
+// Details, with nothing picked: what is in each ring
+function arrangeReport(body) {
+  var m = AR.mode, B = AR_BAND[m], x = AR_LIST.filter(function (r) { return r.id === m; })[0], L = AR.lay;
+  reportHead(body, 'Arranged by', x.name, x.d);
+  if (m === 'recent' && !AR.edits) { body.appendChild(el('p', 'atlas-help', 'Reading the edit journal…')); return; }
+  if (m === 'recent' && AR.edits.err) warnEl(body, 'The edit journal could not be read: ' + AR.edits.err);
+  if (m === 'access' && !D.accKnown) { warnEl(body, 'This map was built before Atlas read access. Rebuild the map (⋯ menu) once.'); return; }
+  var groups = B.names.map(function () { return []; });
+  Object.keys(AR.band).forEach(function (a) { var b = AR.band[a]; if (b >= 0 && groups[b] && !arHide(G.by[a])) groups[b].push(a); });
+  groups.forEach(function (list, i) {
+    if (!list.length) return;
+    if (m === 'weight') list.sort(function (p, q2) { return arWeight(q2) - arWeight(p); });
+    else if (m === 'recent') list.sort(function (p, q2) { return (arEdit(q2) || 0) - (arEdit(p) || 0); });
+    else list.sort(function (p, q2) { return G.by[p].l < G.by[q2].l ? -1 : G.by[p].l > G.by[q2].l ? 1 : 0; });
+    var s = sectionEl(body, B.names[i], list.length), show = m === 'access' && i === 2 ? 12 : 5;
+    list.slice(0, show).forEach(function (a) {
+      s.appendChild(erow(a, m === 'weight' ? String(arWeight(a)) : (m === 'recent' && arEdit(a)) ? ago(arEdit(a)) : ''));
+    });
+    if (list.length > show) s.appendChild(el('div', 'c-more', '+ ' + (list.length - show) + ' more'));
+  });
+  if (L && L.hidden) body.appendChild(el('div', 'c-more', L.hidden + (m === 'layers' ? ' things with no call links are not shown.' : ' are not shown.')));
+  if (m === 'recent' && AR.edits && AR.edits.truncated) body.appendChild(el('div', 'c-more', 'Only the newest 5000 edits were read.'));
+}
+
+// me.arrange(mode): 'map' | 'layers' | 'weight' | 'access' | 'recent'
+me.arrange = function (mode) { return arrange(String(mode || 'map')); };
+me.arrangeState = function () {
+  var L = AR.lay;
+  return { mode: AR.mode, rings: L ? L.rings.map(function (g) { return { name: g.name, n: g.n, r0: g.r0, r1: g.r1, y: g.y }; }) : [],
+    slices: L ? L.slices.length : 0, hidden: L ? L.hidden : 0, labels: AR.glabs.length,
+    shown: AR.glabs.filter(function (g) { return g.el.style.display !== 'none'; }).length };
+};
+
+// ── open in Development: the card's button opens the thing in the Development
+// app, in a new tab. A library opens its shelf; a control its workbench; a
+// command or facet its control's workbench with that command or tab open
+// (Development's #/bench/<lib>/<id>/cmd/<name> address). Development wants the
+// control's id, so it is read first from the library's controls record
+// (app.read; dev.editcontrol.lookup_id reads the same list, but not over http).
+function devHref(path) { return new URL('../dev/index.html#/' + path, location.href).href; }
+function openInDev(n) {
+  // the tab is opened now, while the click still counts, so no pop-up blocker stops it
+  var w = window.open('', '_blank');
+  if (w) w.opener = null;
+  function go(path) { var u = devHref(path); if (w) w.location.href = u; else window.open(u, '_blank', 'noopener'); }
+  var lib = encodeURIComponent(n.lib);
+  if (n.k === 'library') { go('shelf/' + lib); return; }
+  var ctl = n.k === 'control' ? n.l : n.ctl;
+  json('../app/read', 'lib=' + lib + '&id=controls', function (r) {
+    var list = (r && r.data && r.data.list) || [], id = '';
+    for (var i = 0; i < list.length; i++) if (list[i] && list[i].name === ctl) { id = list[i].id; break; }
+    if (!id) { if (w) w.close(); wvNote('Development could not find ' + n.lib + ' › ' + ctl + '.', 5000); return; }
+    var tail = n.k === 'command' ? '/cmd/' + encodeURIComponent(n.l) : n.k === 'facet' ? '/facet/' + encodeURIComponent(n.l) : '';
+    go('bench/' + lib + '/' + encodeURIComponent(id) + tail);
+  });
+}
+me.openInDev = function (addr) { var n = G.by[addr]; if (!n || n.via) return false; openInDev(n); return true; };
+
 // ── the camera: zoom to a node, the whole map, in and out ───────────────────
 function stage() { return host && host.stage; }
 function wpos(a) { var p = POS[a]; return p ? { x: p.x * WS, y: p.y * WS, z: p.z * WS } : null; }
@@ -2166,6 +3481,13 @@ function zoomTo(a, ms) {
   var s = stage(), c = wpos(a), n = G.by[a];
   if (!s || !c || !n || typeof s.flyTo !== 'function') return false;
   if (n.k === 'instance' && !n.via) { me.fit(); return true; }
+  if (followStart(a)) return true;
+  s.flyTo({ target: c, dist: zoomDist(a) }, ms === undefined ? 700 : ms);
+  return true;
+}
+function zoomDist(a) {
+  var c = wpos(a), n = G.by[a];
+  if (!c || !n) return 10;
   // frame the node with its NEAR neighbours: a few far callers must not push
   // the camera back out to the whole map
   var ds = [];
@@ -2177,13 +3499,12 @@ function zoomTo(a, ms) {
   ds.sort(function (x, y) { return x - y; });
   var r = radius(n) * WS * 4;
   if (ds.length) r = Math.max(r, (n.k === 'library' || n.k === 'control' || n.k === 'peer') ? ds[Math.min(ds.length - 1, Math.floor(ds.length * 0.9))] : ds[Math.min(ds.length - 1, 4)]);
-  var dist = Math.max(radius(n) * WS * 16, Math.min(60, r * 2.8 + 0.8));
-  s.flyTo({ target: c, dist: dist }, ms === undefined ? 700 : ms);
-  return true;
+  return Math.max(radius(n) * WS * 16, Math.min(60, r * 2.8 + 0.8));
 }
 function zoomBy(f) {
   var s = stage();
   if (!s || !s.orbit) return;
+  if (MO.follow) { MO.follow.d = Math.max(1.2, Math.min(90, MO.follow.d * f)); kickMotion(); return; }
   s.flyTo({ dist: Math.max(1.2, Math.min(90, s.orbit.dist * f)) }, 220);
 }
 function syncCam() { q('.atlas-zoom-sel').prop('disabled', !sel); }
@@ -2515,6 +3836,7 @@ var REPORT = {
   }
 };
 function emptyCard(box) {
+  if (arOn()) { arrangeReport(box); return; }
   var cur = lensName();
   if (REPORT[cur]) { REPORT[cur](box); return; }
   var e = el('div', 'empty');
@@ -2522,7 +3844,7 @@ function emptyCard(box) {
   e.appendChild(el('h3', '', 'Pick anything on the map'));
   e.appendChild(el('p', 'atlas-help', 'Or search for it. Its details, links and possible paths show here.'));
   var keys = el('div', 'keys');
-  [['Click', 'Select'], ['Double-click', 'Zoom to it'], ['Drag', 'Turn the map'], ['Scroll', 'Zoom in and out'], ['/', 'Search'], ['Esc', 'Clear, then whole map']].forEach(function (k) {
+  [['Click', 'Select it and fly to it'], ['Drag what you picked', 'Pull it: what depends on it comes along'], ['Drag', 'Turn the map'], ['Scroll', 'Zoom in and out'], ['/', 'Search'], ['V', 'Side view: the map edge-on'], ['Esc', 'Back to your view, then whole map']].forEach(function (k) {
     keys.appendChild(el('kbd', 'k', k[0]));
     keys.appendChild(el('span', '', k[1]));
   });
@@ -2633,6 +3955,7 @@ me.ready = function () {
   $(document).on('keydown.atlas', function (e) {
     var t = e.target, typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable);
     if (e.key === 'Escape') {
+      if (q('.atlas-arr-menu').hasClass('open')) { openArrange(false); return; }
       if (q('.atlas-menu').hasClass('open') || q('.atlas-lens-menu').hasClass('open')) { closeMenu(); openLensMenu(false); return; }
       if (typing) return;
       if (paths) { stopPaths(); return; }
@@ -2644,7 +3967,10 @@ me.ready = function () {
     if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === '/') { e.preventDefault(); q('.atlas-searchbox').addClass('open'); q('.atlas-search').focus(); }
     else if ((e.key === 'f' || e.key === 'F') && sel) zoomTo(sel);
+    else if (e.key === 'v' || e.key === 'V') sideView();
   });
+  wavesReady();
+  arrangeReady();
   buildLegend();
   syncLensBar();
   // a small map starts with the legend folded, so the shapes stay visible
