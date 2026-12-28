@@ -25,6 +25,9 @@ All have empty readers, so all are admin only.
 | `view(op, name, view)` | `list`, `load`, `save`, `delete` for saved views |
 | `peers()` | One node per peer from `peer.peer.peers`, address `peer~<uuid>` |
 | `peer_graph(uuid, focus, depth, kinds)` | Another peer's graph through `peer.service.exec(uuid, "atlas", "graph", …)`, every address prefixed `peer~<uuid>~` |
+| `context_text(focus, stack, budget, audience)` | The context pack for one focus as Markdown text, for AI tools and people. See [Context packs](#context-packs) |
+| `context(focus, stack, budget, audience)` | The same pack as JSON, for programs and screens |
+| `test_context_budget()`, `test_context_stable()`, `test_context_secrets(canaries)`, `test_context_readers(groups)` | The context pack's checks. Each returns `{status, all_ok, checks}` |
 
 ### Nodes and links
 
@@ -84,6 +87,40 @@ Each button is one call to a command that already exists and journals its own wr
 | **Open in Development** | `app.read` of the library's `controls` record for the control id, then `/dev/index.html#/shelf/<lib>` or `#/bench/<lib>/<id>[/cmd/<name> or /facet/<name>]` in a new tab |
 
 **link to…**, **file work** and **what follows?** appear on every library, control, command, facet, timer, event and asset card, whether or not the `agent` library is installed. The claim buttons appear only on claim nodes, which only the Agent provides.
+
+## Context packs
+
+`atlas.context_text` answers one question: what matters around this one thing? It takes an address (`focus`), walks the same graph the map draws, and returns a short Markdown text that fits a character budget. An AI tool reads it before it explains or changes that thing; a person can read the same text. No model is called, and the same inputs give the same text, byte for byte. `atlas.context` returns the same pack as JSON.
+
+Inputs, all required:
+
+- `focus`: one address (see [Nodes and links](#nodes-and-links)).
+- `stack`: earlier focuses, newest first, comma-separated, at most 5. Their neighbors go in a last section, so they're the first thing cut.
+- `budget`: characters of Markdown. 0 = 6,000 (about 1,500 tokens). Clamped to 800 to 60,000. The text never goes over it.
+- `audience`: `technical` (addresses, and the first 1,200 characters of source for admins) or `plain` (names and words). It changes the wording, never the ranking.
+
+Sections, in the order they're filled, with their soft share of the budget (a share a section doesn't use rolls forward):
+
+| Section | Share | Holds |
+|---|---|---|
+| Card | 25% | What it is, who can run or see it, what it needs and returns. Never dropped |
+| Actions | 15% | The focus, what it calls, then its control's or library's commands, only those the caller may run. 8 in full, then one line for the rest |
+| Memory | 10% | Claims and plan items from providers (`agent.archivist` when the Agent is installed). Admins only |
+| Related | 25% | Nodes up to 3 links away, best first, each with the path that links it |
+| Docs | 10% | The top 2 sections of the library's `docs/*.md` that name the focus; a table row counts as one section |
+| Changes | 5% | The newest 8 journal entries in 30 days for the focus and its 10 closest neighbors |
+| History | rest | What was related to the earlier focuses in `stack` |
+
+Ranking: each link has a pull, by kind and direction (`calls` out 1.0, `contains` in 0.9, `fires` 0.9, `calls` in 0.8, `mounts` 0.8, `contains` out 0.7, `uses` out 0.7, `uses` in 0.6, others 0.5). A path's score is the product of its pulls, times 0.6 per step after the first. When many nodes are reached the same way, each counts less (at most 4 at full weight), and 4 or more look-alikes become one group line ("29 commands also call flush"). A control edited in the last few days scores up to 1.5 times higher.
+
+Safety:
+
+- The walk only enters nodes the caller may see, by the same records core checks: library readers, command readers, control readers. A hidden focus answers like a missing one: `no node at '…'`.
+- Every string is masked: secret-looking keys show `(set)`, long token-shaped runs show `(withheld)`, and `user:password@` leaves URLs.
+- Over MCP the caller is the machine's owner, so the pack shows everything.
+- It's read-only.
+
+JSON fields (`atlas.context`): `status`, `focus`, `stack`, `audience`, `budget`, `used` (characters of `md`), `card`, `actions`, `notes`, `related`, `docs`, `changes`, `history`, `cut` (items left out, per section) and `md`. `md` holds exactly the listed items, in order. An item that only fit in its one-line form carries `short: true`.
 
 ## Data
 
@@ -157,7 +194,7 @@ The address also takes: `?view=<name>` (open a saved view), `?view=list` (start 
 
 ## Feature checks
 
-Setup for every check unless it says otherwise: a Newbound instance, A, with Atlas, signed in as admin, in a browser with WebGL. For the peer checks: a second instance, B, connected to A, with Atlas, where A is an admin. There are no automated tests in this repo yet.
+Setup for every check unless it says otherwise: a Newbound instance, A, with Atlas, signed in as admin, in a browser with WebGL. For the peer checks: a second instance, B, connected to A, with Atlas, where A is an admin. The context pack has automated checks (the `test_context_*` commands); the map doesn't yet.
 
 | ID | Steps | Expected | Test |
 |---|---|---|---|
@@ -196,3 +233,8 @@ Setup for every check unless it says otherwise: a Newbound instance, A, with Atl
 | `ATLAS-33` | Open `/atlas/index.html?view=list` | The outline, with "Outline view." | *none* |
 | `ATLAS-34` | Open `/atlas/index.html#focus=peer.service.exec` | That command is selected | *none* |
 | `ATLAS-35` | Add a command in Development; wait 2 s; reload Atlas | It is on the map without **Rebuild map** | *none* |
+| `ATLAS-36` | Build the pack for every node at budgets 800, 2,000 and 6,000, both audiences, with and without a 5-deep stack | Never over budget; `context`'s `md` and its items agree | `test_context_budget` |
+| `ATLAS-37` | Build every pack twice from two separate loads of the graph | Byte-identical | `test_context_stable` |
+| `ATLAS-38` | Plant secret values; call every pack at 60,000 | None of them appears; masking checks pass | `test_context_secrets` |
+| `ATLAS-39` | Call every pack as a user in the given groups | Nothing they can't see is named; hidden focuses answer "no node" | `test_context_readers` |
+| `ATLAS-40` | Ask an MCP client to list tools | `atlas-atlas-context_text` is listed with its when-to-call description | *none* |
