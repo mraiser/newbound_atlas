@@ -215,6 +215,7 @@
     "status": "tested",
     "refs": [
      "browser: atlas.mjs › search",
+     "browser: atlas.mjs › panel",
      "browser: atlas.mjs › narrow"
     ],
     "note": "*none*"
@@ -629,10 +630,11 @@
     "docs"
    ],
    "test": {
-    "status": "needs",
-    "refs": [],
-    "note": "*none*",
-    "why": "opening History turned on side view"
+    "status": "tested",
+    "refs": [
+     "browser: atlas.mjs › history"
+    ],
+    "note": "*none*"
    },
    "code": [
     "atlas.atlas command atlas.history(dynamic)",
@@ -866,8 +868,10 @@
     "code"
    ],
    "test": {
-    "status": "needs",
-    "refs": [],
+    "status": "tested",
+    "refs": [
+     "browser: atlas.mjs › help"
+    ],
     "note": "*none*"
    },
    "code": [
@@ -902,8 +906,10 @@
     "code"
    ],
    "test": {
-    "status": "needs",
-    "refs": [],
+    "status": "tested",
+    "refs": [
+     "browser: atlas.mjs › frame-meter"
+    ],
     "note": "*none*"
    },
    "code": [
@@ -918,8 +924,10 @@
     "code"
    ],
    "test": {
-    "status": "needs",
-    "refs": [],
+    "status": "tested",
+    "refs": [
+     "browser: atlas.mjs › panel"
+    ],
     "note": "*none*"
    },
    "code": [
