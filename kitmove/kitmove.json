@@ -1,0 +1,28 @@
+{
+ "about": "This repo's app for Newbound's kit-move suite (mraiser/newbound tools/kitmove). Run from a Newbound checkout with KITMOVE_APP_DIRS=<this folder>; see README.md here.",
+ "apps": {
+  "atlas": {
+   "root": "atlas.atlas",
+   "follow": [
+    "atlas.field"
+   ],
+   "guide": "docs/guide.md",
+   "how": "docs/how-it-works.md",
+   "libs": [
+    "atlas"
+   ],
+   "crates": {
+    "atlas": "atlas"
+   },
+   "safe_args": {
+    "atlas.atlas.graph": {},
+    "atlas.atlas.peers": {}
+   },
+   "manual": {
+    "ATLAS-07": "dragging a picked shape on the canvas: aimed with a pointer at a shape WebGL drew; by hand",
+    "ATLAS-21": "Knowledge and Plans need the Agent app; the sandboxes run without the Agent overlay (Newbound works without AI); by hand on a device with the Agent app",
+    "ATLAS-L02": "the card's Agent gestures need the Agent app (see ATLAS-21); by hand"
+   }
+  }
+ }
+}

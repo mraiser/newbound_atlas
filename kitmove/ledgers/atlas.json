@@ -1,0 +1,1709 @@
+{
+ "app": "atlas",
+ "root": "atlas.atlas",
+ "follow": [
+  "atlas.field"
+ ],
+ "sources": {
+  "guide": "docs/guide.md",
+  "how": "docs/how-it-works.md",
+  "parity": null
+ },
+ "features": [
+  {
+   "id": "ATLAS-01",
+   "text": "The map shows this device in the middle, its libraries on a ring, each library's controls on a ring of their own, and their commands, facets and timers above them.",
+   "sources": [
+    "docs"
+   ],
+   "test": {
+    "status": "tested",
+    "refs": [
+     "browser: atlas.mjs › map",
+     "browser: atlas.mjs › narrow"
+    ],
+    "note": "*none*"
+   },
+   "code": [
+    "atlas.atlas command atlas.graph(dynamic)",
+    "atlas.atlas timer requestAnimationFrame  in tidyLabels"
+   ],
+   "parity": []
+  },
+  {
+   "id": "ATLAS-02",
+   "text": "Each kind of thing has its own color and shape. **LEGEND** lists them with a count, and clicking a row with an eye shows or hides that kind.",
+   "sources": [
+    "docs"
+   ],
+   "test": {
+    "status": "tested",
+    "refs": [
+     "browser: atlas.mjs › map",
+     "browser: atlas.mjs › kinds",
+     "browser: atlas.mjs › layers-fold"
+    ],
+    "note": "*none*"
+   },
+   "code": [
+    "atlas.atlas command atlas.graph(dynamic)",
+    "atlas.atlas element button.atlas-legend-head “LEGEND”",
+    "atlas.atlas handler click (b)",
+    "atlas.atlas handler click (c)",
+    "atlas.atlas handler click (r)",
+    "atlas.atlas handler click (r2)",
+    "atlas.atlas handler click (row)"
+   ],
+   "parity": []
+  },
+  {
+   "id": "ATLAS-03",
+   "text": "Under **LINES** in the legend, **Calls**, **Mounts**, **Uses**, **Knowledge**, **Plans** and **Live** lines can be turned on. **Contains** lines are always drawn.",
+   "sources": [
+    "docs"
+   ],
+   "test": {
+    "status": "tested",
+    "refs": [
+     "browser: atlas.mjs › kinds"
+    ],
+    "note": "*none*"
+   },
+   "code": [
+    "atlas.atlas handler click (b)",
+    "atlas.atlas handler click (c)",
+    "atlas.atlas handler click (r)",
+    "atlas.atlas handler click (r2)",
+    "atlas.atlas handler click (row)"
+   ],
+   "parity": []
+  },
+  {
+   "id": "ATLAS-04",
+   "text": "Clicking a shape selects it. With **Go to it** on, the camera moves to it and follows it. Esc or a click on empty space returns to the view you had.",
+   "sources": [
+    "docs"
+   ],
+   "test": {
+    "status": "tested",
+    "refs": [
+     "browser: atlas.mjs › search",
+     "browser: atlas.mjs › camera"
+    ],
+    "note": "*none*"
+   },
+   "code": [
+    "atlas.atlas element input.atlas-wv-fly",
+    "atlas.atlas element input.atlas-wv-room",
+    "atlas.atlas handler click (l)",
+    "atlas.atlas shortcut Escape",
+    "atlas.atlas timer requestAnimationFrame  in kickMotion",
+    "atlas.atlas timer requestAnimationFrame  in motionStep",
+    "atlas.atlas timer requestAnimationFrame  in tick"
+   ],
+   "parity": []
+  },
+  {
+   "id": "ATLAS-05",
+   "text": "**Zoom in**, **Zoom out**, **Zoom to selected** (F), **Whole map** (Esc) and **Side view** (V) move the camera.",
+   "sources": [
+    "docs"
+   ],
+   "test": {
+    "status": "tested",
+    "refs": [
+     "browser: atlas.mjs › camera",
+     "browser: atlas.mjs › keyboard"
+    ],
+    "note": "*none*"
+   },
+   "code": [
+    "atlas.atlas element button.atlas-menu-item “Side view V”",
+    "atlas.atlas element button.atlas-side “Side view”",
+    "atlas.atlas element button.atlas-zoom-all “Whole map”",
+    "atlas.atlas element button.atlas-zoom-in “Zoom in”",
+    "atlas.atlas element button.atlas-zoom-out “Zoom out”",
+    "atlas.atlas element button.atlas-zoom-sel “Zoom to selected”",
+    "atlas.atlas shortcut Escape",
+    "atlas.atlas shortcut V",
+    "atlas.atlas shortcut alt+ctrl+meta+F",
+    "atlas.atlas shortcut alt+ctrl+meta+f",
+    "atlas.atlas shortcut v"
+   ],
+   "parity": []
+  },
+  {
+   "id": "ATLAS-06",
+   "text": "**Search the map** (or /) lists up to 50 matches. Enter opens the first one.",
+   "sources": [
+    "docs"
+   ],
+   "test": {
+    "status": "tested",
+    "refs": [
+     "browser: atlas.mjs › search",
+     "browser: atlas.mjs › no-match",
+     "browser: atlas.mjs › keyboard",
+     "browser: atlas.mjs › narrow"
+    ],
+    "note": "*none*"
+   },
+   "code": [
+    "atlas.atlas element button.atlas-round “Search”",
+    "atlas.atlas element input.atlas-search “Search the map”",
+    "atlas.atlas handler click (it)",
+    "atlas.atlas handler click (s)",
+    "atlas.atlas handler click (u)",
+    "atlas.atlas shortcut  ",
+    "atlas.atlas shortcut Enter",
+    "atlas.atlas shortcut alt+ctrl+meta+/",
+    "atlas.atlas shortcut field"
+   ],
+   "parity": []
+  },
+  {
+   "id": "ATLAS-07",
+   "text": "Dragging the selected shape pulls it, and what depends on it follows. When you release the mouse button, everything returns to its place.",
+   "sources": [
+    "docs"
+   ],
+   "test": {
+    "status": "manual",
+    "refs": [],
+    "note": "*none*",
+    "why": "dragging a picked shape on the canvas: aimed with a pointer at a shape WebGL drew; by hand"
+   },
+   "code": [
+    "atlas.atlas handler pointercancel (window)",
+    "atlas.atlas handler pointerdown (st.canvas)",
+    "atlas.atlas handler pointerup (window)",
+    "atlas.atlas timer requestAnimationFrame  in kickMotion",
+    "atlas.atlas timer requestAnimationFrame  in motionStep",
+    "atlas.atlas timer requestAnimationFrame  in tick",
+    "atlas.atlas timer setTimeout 1400 in onFieldDrag"
+   ],
+   "parity": []
+  },
+  {
+   "id": "ATLAS-08",
+   "text": "With **Motion** on, the map grows out of this device when Atlas opens. **Replay the opening** does it again.",
+   "sources": [
+    "docs"
+   ],
+   "test": {
+    "status": "tested",
+    "refs": [
+     "browser: atlas.mjs › settings"
+    ],
+    "note": "*none*"
+   },
+   "code": [
+    "atlas.atlas element button.atlas-menu-item “Replay the opening”",
+    "atlas.atlas timer requestAnimationFrame  in wavesKick",
+    "atlas.atlas timer requestAnimationFrame  in wavesStep"
+   ],
+   "parity": []
+  },
+  {
+   "id": "ATLAS-09",
+   "text": "The card shows the kind, name, description and facts, links out and in, and for a command its parameters, **WHO CAN RUN IT** and the first lines of its code.",
+   "sources": [
+    "docs"
+   ],
+   "test": {
+    "status": "tested",
+    "refs": [
+     "browser: atlas.mjs › search",
+     "browser: atlas.mjs › narrow"
+    ],
+    "note": "*none*"
+   },
+   "code": [
+    "atlas.atlas command atlas.node(dynamic)",
+    "atlas.atlas element button.atlas-tab “Details”",
+    "atlas.atlas element button.atlas-tab “History”",
+    "atlas.atlas element button.atlas-tab “Views”",
+    "atlas.atlas handler click (b)",
+    "atlas.atlas handler click (c)",
+    "atlas.atlas handler click (l)",
+    "atlas.atlas handler click (r)",
+    "atlas.atlas handler click (r2)",
+    "atlas.atlas handler click (row)"
+   ],
+   "parity": []
+  },
+  {
+   "id": "ATLAS-10",
+   "text": "**Open in Development** opens a library, control, command, facet or timer in Development, in a new tab.",
+   "sources": [
+    "docs"
+   ],
+   "test": {
+    "status": "tested",
+    "refs": [
+     "browser: atlas.mjs › open-in-dev"
+    ],
+    "note": "*none*"
+   },
+   "code": [
+    "atlas.atlas command app.read(lib,id)"
+   ],
+   "parity": []
+  },
+  {
+   "id": "ATLAS-11",
+   "text": "**edit description** and **edit tags** on a library, control or command save the change through Development, and the map is rebuilt.",
+   "sources": [
+    "docs"
+   ],
+   "test": {
+    "status": "tested",
+    "refs": [
+     "browser: atlas.mjs › edit"
+    ],
+    "note": "*none*"
+   },
+   "code": [
+    "atlas.atlas command atlas.index(dynamic)",
+    "atlas.atlas dynamic_call invokeCommand(lib, ctl, cmd)",
+    "atlas.atlas handler click (b)",
+    "atlas.atlas handler click (c)",
+    "atlas.atlas handler click (r)",
+    "atlas.atlas handler click (r2)",
+    "atlas.atlas handler click (row)",
+    "atlas.atlas timer setTimeout 0 in acts"
+   ],
+   "parity": []
+  },
+  {
+   "id": "ATLAS-12",
+   "text": "**pin** keeps a shape at the position you type, and what it contains moves with it. **unpin** lets the layout place it again.",
+   "sources": [
+    "docs"
+   ],
+   "test": {
+    "status": "tested",
+    "refs": [
+     "browser: atlas.mjs › edit"
+    ],
+    "note": "*none*"
+   },
+   "code": [
+    "atlas.atlas dynamic_call invokeCommand(lib, ctl, cmd)",
+    "atlas.atlas handler click (b)",
+    "atlas.atlas handler click (c)",
+    "atlas.atlas handler click (r)",
+    "atlas.atlas handler click (r2)",
+    "atlas.atlas handler click (row)"
+   ],
+   "parity": []
+  },
+  {
+   "id": "ATLAS-13",
+   "text": "**Show details** adds each thing's address and the help lines in the legend. Your browser remembers it.",
+   "sources": [
+    "docs"
+   ],
+   "test": {
+    "status": "tested",
+    "refs": [
+     "browser: atlas.mjs › details-switch"
+    ],
+    "note": "*none*"
+   },
+   "code": [
+    "atlas.atlas element button.atlas-round “More”",
+    "atlas.atlas element input.atlas-details-sw",
+    "atlas.atlas storage localStorage atlas.details"
+   ],
+   "parity": []
+  },
+  {
+   "id": "ATLAS-14",
+   "text": "**Live** lights what is running on this device now. Values that look secret read \"(set)\".",
+   "sources": [
+    "docs"
+   ],
+   "test": {
+    "status": "tested",
+    "refs": [
+     "browser: atlas.mjs › lenses"
+    ],
+    "note": "*none*"
+   },
+   "code": [
+    "atlas.atlas element button.atlas-lens-btn “Blast radius”",
+    "atlas.atlas element button.atlas-lens-btn “Knowledge”",
+    "atlas.atlas element button.atlas-lens-btn “Live”",
+    "atlas.atlas element button.atlas-lens-btn “More”",
+    "atlas.atlas element button.atlas-lens-btn “Plans”",
+    "atlas.atlas element button.atlas-lens-btn “Structure”",
+    "atlas.atlas handler click (it)",
+    "atlas.atlas handler click (s)",
+    "atlas.atlas handler click (u)"
+   ],
+   "parity": []
+  },
+  {
+   "id": "ATLAS-15",
+   "text": "**Blast radius** lights everything that calls, mounts or uses the selected shape, and what calls, mounts or uses those. Without a selection, Atlas asks you to select one first.",
+   "sources": [
+    "docs"
+   ],
+   "test": {
+    "status": "tested",
+    "refs": [
+     "browser: atlas.mjs › lenses"
+    ],
+    "note": "*none*"
+   },
+   "code": [
+    "atlas.atlas element button.atlas-lens-btn “Blast radius”",
+    "atlas.atlas element button.atlas-lens-btn “Knowledge”",
+    "atlas.atlas element button.atlas-lens-btn “Live”",
+    "atlas.atlas element button.atlas-lens-btn “More”",
+    "atlas.atlas element button.atlas-lens-btn “Plans”",
+    "atlas.atlas element button.atlas-lens-btn “Structure”"
+   ],
+   "parity": []
+  },
+  {
+   "id": "ATLAS-16",
+   "text": "**Possible paths** sends beads along the calls, mounts and uses, and from timers and events to their commands, 1 to 4 **STEPS** in either direction.",
+   "sources": [
+    "docs"
+   ],
+   "test": {
+    "status": "tested",
+    "refs": [
+     "browser: atlas.mjs › paths"
+    ],
+    "note": "*none*"
+   },
+   "code": [
+    "atlas.atlas element button “1”",
+    "atlas.atlas element button “2”",
+    "atlas.atlas element button “3”",
+    "atlas.atlas element button “4”",
+    "atlas.atlas element button “What it calls ▸”",
+    "atlas.atlas element button “◂ What calls it”",
+    "atlas.atlas element button.atlas-iconbtn “Close possible paths”",
+    "atlas.atlas element button.atlas-iconbtn “Pause”"
+   ],
+   "parity": []
+  },
+  {
+   "id": "ATLAS-17",
+   "text": "**Access** shows anyone (red), a group (full color) and admins only (gray), and **Details** lists them.",
+   "sources": [
+    "docs"
+   ],
+   "test": {
+    "status": "tested",
+    "refs": [
+     "browser: atlas.mjs › lenses"
+    ],
+    "note": "*none*"
+   },
+   "code": [
+    "atlas.atlas element button.atlas-lens-btn “Blast radius”",
+    "atlas.atlas element button.atlas-lens-btn “Knowledge”",
+    "atlas.atlas element button.atlas-lens-btn “Live”",
+    "atlas.atlas element button.atlas-lens-btn “More”",
+    "atlas.atlas element button.atlas-lens-btn “Plans”",
+    "atlas.atlas element button.atlas-lens-btn “Structure”"
+   ],
+   "parity": []
+  },
+  {
+   "id": "ATLAS-18",
+   "text": "**Changes** lights what was edited in the **Last day**, **7 days** or **30 days**.",
+   "sources": [
+    "docs"
+   ],
+   "test": {
+    "status": "tested",
+    "refs": [
+     "browser: atlas.mjs › lenses"
+    ],
+    "note": "*none*"
+   },
+   "code": [
+    "atlas.atlas command atlas.history(dynamic)",
+    "atlas.atlas element button.atlas-lens-btn “Blast radius”",
+    "atlas.atlas element button.atlas-lens-btn “Knowledge”",
+    "atlas.atlas element button.atlas-lens-btn “Live”",
+    "atlas.atlas element button.atlas-lens-btn “More”",
+    "atlas.atlas element button.atlas-lens-btn “Plans”",
+    "atlas.atlas element button.atlas-lens-btn “Structure”"
+   ],
+   "parity": []
+  },
+  {
+   "id": "ATLAS-19",
+   "text": "**House rules** checks three rules each time the map loads. Clicking a rule in **Details** lights what breaks it.",
+   "sources": [
+    "docs"
+   ],
+   "test": {
+    "status": "tested",
+    "refs": [
+     "browser: atlas.mjs › lenses"
+    ],
+    "note": "*none*"
+   },
+   "code": [
+    "atlas.atlas element button.atlas-lens-btn “Blast radius”",
+    "atlas.atlas element button.atlas-lens-btn “Knowledge”",
+    "atlas.atlas element button.atlas-lens-btn “Live”",
+    "atlas.atlas element button.atlas-lens-btn “More”",
+    "atlas.atlas element button.atlas-lens-btn “Plans”",
+    "atlas.atlas element button.atlas-lens-btn “Structure”",
+    "atlas.atlas handler click (b)",
+    "atlas.atlas handler click (c)",
+    "atlas.atlas handler click (r)",
+    "atlas.atlas handler click (r2)",
+    "atlas.atlas handler click (row)"
+   ],
+   "parity": []
+  },
+  {
+   "id": "ATLAS-20",
+   "text": "**Possibly unused** lights commands that nothing on this device calls. **Gaps** lights what has no description.",
+   "sources": [
+    "docs"
+   ],
+   "test": {
+    "status": "tested",
+    "refs": [
+     "browser: atlas.mjs › lenses"
+    ],
+    "note": "*none*"
+   },
+   "code": [
+    "atlas.atlas element button.atlas-lens-btn “Blast radius”",
+    "atlas.atlas element button.atlas-lens-btn “Knowledge”",
+    "atlas.atlas element button.atlas-lens-btn “Live”",
+    "atlas.atlas element button.atlas-lens-btn “More”",
+    "atlas.atlas element button.atlas-lens-btn “Plans”",
+    "atlas.atlas element button.atlas-lens-btn “Structure”"
+   ],
+   "parity": []
+  },
+  {
+   "id": "ATLAS-21",
+   "text": "**Knowledge** and **Plans** show the Agent's claims and plan items on the code they are about, when the Agent app is installed.",
+   "sources": [
+    "docs"
+   ],
+   "test": {
+    "status": "manual",
+    "refs": [],
+    "note": "*none*",
+    "why": "Knowledge and Plans need the Agent app; the sandboxes run without the Agent overlay (Newbound works without AI); by hand on a device with the Agent app"
+   },
+   "code": [
+    "atlas.atlas element button.atlas-lens-btn “Blast radius”",
+    "atlas.atlas element button.atlas-lens-btn “Knowledge”",
+    "atlas.atlas element button.atlas-lens-btn “Live”",
+    "atlas.atlas element button.atlas-lens-btn “More”",
+    "atlas.atlas element button.atlas-lens-btn “Plans”",
+    "atlas.atlas element button.atlas-lens-btn “Structure”"
+   ],
+   "parity": []
+  },
+  {
+   "id": "ATLAS-22",
+   "text": "**ARRANGE** arranges the map as **Map**, **Layers**, **Weight**, **Who can reach it** or **Recent**, and **Details** lists what is in each ring.",
+   "sources": [
+    "docs"
+   ],
+   "test": {
+    "status": "tested",
+    "refs": [
+     "browser: atlas.mjs › arrange"
+    ],
+    "note": "*none*"
+   },
+   "code": [
+    "atlas.atlas element button.atlas-arr-btn “ARRANGE Map”",
+    "atlas.atlas handler click (b)",
+    "atlas.atlas handler click (c)",
+    "atlas.atlas handler click (it)",
+    "atlas.atlas handler click (r)",
+    "atlas.atlas handler click (r2)",
+    "atlas.atlas handler click (row)",
+    "atlas.atlas handler click (s)",
+    "atlas.atlas handler click (u)",
+    "atlas.atlas timer setTimeout ms in wvNote"
+   ],
+   "parity": []
+  },
+  {
+   "id": "ATLAS-23",
+   "text": "**Floor** dents under what many things rely on. Turning it on shows a note that names the deepest dents.",
+   "sources": [
+    "docs"
+   ],
+   "test": {
+    "status": "tested",
+    "refs": [
+     "browser: atlas.mjs › settings"
+    ],
+    "note": "*none*"
+   },
+   "code": [
+    "atlas.atlas element input.atlas-wv-floor",
+    "atlas.atlas storage localStorage atlas.",
+    "atlas.atlas timer requestAnimationFrame  in wavesKick",
+    "atlas.atlas timer requestAnimationFrame  in wavesStep",
+    "atlas.atlas timer setTimeout ms in wvNote"
+   ],
+   "parity": []
+  },
+  {
+   "id": "ATLAS-24",
+   "text": "**Motion** starts on for desktops and laptops and off for phones, tablets and small boards, and stays off when the system asks for less motion. **Turn slowly**, **Speed** and **Ripple** work only with Motion on.",
+   "sources": [
+    "docs"
+   ],
+   "test": {
+    "status": "tested",
+    "refs": [
+     "browser: atlas.mjs › settings"
+    ],
+    "note": "*none*"
+   },
+   "code": [
+    "atlas.atlas element button.atlas-round “More”",
+    "atlas.atlas element input.atlas-wv-motion",
+    "atlas.atlas element input.atlas-wv-ripple",
+    "atlas.atlas element input.atlas-wv-speed-in “Turn speed, 1 to 10”",
+    "atlas.atlas element input.atlas-wv-spin",
+    "atlas.atlas storage localStorage atlas.",
+    "atlas.atlas timer requestAnimationFrame  in wavesKick",
+    "atlas.atlas timer requestAnimationFrame  in wavesStep",
+    "atlas.atlas timer setTimeout wait in wavesPick"
+   ],
+   "parity": []
+  },
+  {
+   "id": "ATLAS-25",
+   "text": "**Make room** spreads what calls the selected shape above it and what it calls below it.",
+   "sources": [
+    "docs"
+   ],
+   "test": {
+    "status": "tested",
+    "refs": [
+     "browser: atlas.mjs › settings"
+    ],
+    "note": "*none*"
+   },
+   "code": [
+    "atlas.atlas element input.atlas-wv-fly",
+    "atlas.atlas element input.atlas-wv-room",
+    "atlas.atlas storage localStorage atlas.",
+    "atlas.atlas timer requestAnimationFrame  in kickMotion",
+    "atlas.atlas timer requestAnimationFrame  in motionStep",
+    "atlas.atlas timer requestAnimationFrame  in tick"
+   ],
+   "parity": []
+  },
+  {
+   "id": "ATLAS-26",
+   "text": "**Light up what was edited** replays the edit history with a slider, a **Window** and **Play**.",
+   "sources": [
+    "docs"
+   ],
+   "test": {
+    "status": "needs",
+    "refs": [],
+    "note": "*none*",
+    "why": "opening History turned on side view"
+   },
+   "code": [
+    "atlas.atlas command atlas.history(dynamic)",
+    "atlas.atlas element button.atlas-btn “Play”",
+    "atlas.atlas element button.atlas-tab “Details”",
+    "atlas.atlas element button.atlas-tab “History”",
+    "atlas.atlas element button.atlas-tab “Views”",
+    "atlas.atlas element input.atlas-range “Point in time”",
+    "atlas.atlas element input.atlas-scrub-on “Replay edits”",
+    "atlas.atlas element select.atlas-input “How far back an edit stays lit”",
+    "atlas.atlas timer setInterval ms > 0 ? ms : 700 in play"
+   ],
+   "parity": []
+  },
+  {
+   "id": "ATLAS-27",
+   "text": "**Tours** has up to three tours. A tour appears only when this device has at least two of its stops.",
+   "sources": [
+    "docs"
+   ],
+   "test": {
+    "status": "tested",
+    "refs": [
+     "browser: atlas.mjs › tour",
+     "browser: atlas.mjs › views"
+    ],
+    "note": "*none*"
+   },
+   "code": [
+    "atlas.atlas element button.atlas-btn “Back”",
+    "atlas.atlas element button.atlas-btn “Next”",
+    "atlas.atlas element button.atlas-iconbtn “End tour”",
+    "atlas.atlas element button.atlas-tab “Details”",
+    "atlas.atlas element button.atlas-tab “History”",
+    "atlas.atlas element button.atlas-tab “Views”",
+    "atlas.atlas handler click (b)",
+    "atlas.atlas handler click (c)",
+    "atlas.atlas handler click (r)",
+    "atlas.atlas handler click (r2)",
+    "atlas.atlas handler click (row)"
+   ],
+   "parity": []
+  },
+  {
+   "id": "ATLAS-28",
+   "text": "**Save** keeps the view on this device under a name. Clicking a saved view opens it, ✕ twice deletes it, and opening Atlas shows the last view.",
+   "sources": [
+    "docs"
+   ],
+   "test": {
+    "status": "tested",
+    "refs": [
+     "browser: atlas.mjs › views",
+     "browser: atlas.mjs › view-kept"
+    ],
+    "note": "*none*"
+   },
+   "code": [
+    "atlas.atlas command atlas.view(dynamic)",
+    "atlas.atlas element button.atlas-btn “Save”",
+    "atlas.atlas element button.atlas-tab “Details”",
+    "atlas.atlas element button.atlas-tab “History”",
+    "atlas.atlas element button.atlas-tab “Views”",
+    "atlas.atlas element input#atlas-view-name “Save what is on screen”",
+    "atlas.atlas handler click (b)",
+    "atlas.atlas handler click (c)",
+    "atlas.atlas handler click (r)",
+    "atlas.atlas handler click (r2)",
+    "atlas.atlas handler click (row)",
+    "atlas.atlas handler click (x)",
+    "atlas.atlas handler keydown (c)",
+    "atlas.atlas shortcut  ",
+    "atlas.atlas shortcut Enter",
+    "atlas.atlas shortcut field"
+   ],
+   "parity": []
+  },
+  {
+   "id": "ATLAS-29",
+   "text": "**Publish view** writes a fixed 3D copy of the map on screen as a new control in a library you choose.",
+   "sources": [
+    "docs"
+   ],
+   "test": {
+    "status": "tested",
+    "refs": [
+     "browser: atlas.mjs › publish"
+    ],
+    "note": "*none*"
+   },
+   "code": [
+    "atlas.atlas command atlas.view(dynamic)",
+    "atlas.atlas dynamic_call invokeCommand(lib, ctl, cmd)",
+    "atlas.atlas element button.atlas-btn “Publish view”",
+    "atlas.atlas element input.atlas-input “Library”",
+    "atlas.atlas element input.atlas-input “New control”"
+   ],
+   "parity": []
+  },
+  {
+   "id": "ATLAS-30",
+   "text": "Each peer is a shape on the outer ring, gray when not connected. Its card lists the connection facts.",
+   "sources": [
+    "docs"
+   ],
+   "test": {
+    "status": "tested",
+    "refs": [
+     "browser: atlas.mjs › peers"
+    ],
+    "note": "*none*"
+   },
+   "code": [
+    "atlas.atlas command atlas.graph(dynamic)"
+   ],
+   "parity": []
+  },
+  {
+   "id": "ATLAS-31",
+   "text": "**open this peer's atlas** draws the peer's libraries and controls small, beyond its shape. **close its atlas** removes them.",
+   "sources": [
+    "docs"
+   ],
+   "test": {
+    "status": "tested",
+    "refs": [
+     "browser: atlas.mjs › peers"
+    ],
+    "note": "*none*"
+   },
+   "code": [
+    "atlas.atlas command atlas.peer_graph(dynamic)"
+   ],
+   "parity": []
+  },
+  {
+   "id": "ATLAS-32",
+   "text": "**Compare apps** lists the apps that are newer, older or only on one of the two devices. It works only while the peer is connected.",
+   "sources": [
+    "docs"
+   ],
+   "test": {
+    "status": "tested",
+    "refs": [
+     "browser: atlas.mjs › peers"
+    ],
+    "note": "*none*"
+   },
+   "code": [
+    "atlas.atlas command app.apps()",
+    "atlas.atlas handler click (it)",
+    "atlas.atlas handler click (s)",
+    "atlas.atlas handler click (u)",
+    "atlas.atlas link ../peer/index.html",
+    "atlas.atlas link ../peer/remote/"
+   ],
+   "parity": []
+  },
+  {
+   "id": "ATLAS-33",
+   "text": "Without WebGL, or after **Show as a list**, Atlas shows the map as an outline: libraries, controls, their parts and the peers.",
+   "sources": [
+    "docs"
+   ],
+   "test": {
+    "status": "tested",
+    "refs": [
+     "browser: atlas.mjs › outline",
+     "browser: atlas.mjs › list-address"
+    ],
+    "note": "*none*"
+   },
+   "code": [
+    "atlas.atlas element button.atlas-menu-item “Show as a list”",
+    "atlas.atlas timer setTimeout 8000 in boot"
+   ],
+   "parity": []
+  },
+  {
+   "id": "ATLAS-34",
+   "text": "The address `/atlas/index.html#focus=<address>` opens Atlas with that thing selected.",
+   "sources": [
+    "docs"
+   ],
+   "test": {
+    "status": "tested",
+    "refs": [
+     "browser: atlas.mjs › focus-address"
+    ],
+    "note": "*none*"
+   },
+   "code": [
+    "atlas.atlas route #hash"
+   ],
+   "parity": []
+  },
+  {
+   "id": "ATLAS-35",
+   "text": "**Rebuild map** reads every library again. Atlas also rebuilds a library by itself when its files change.",
+   "sources": [
+    "docs"
+   ],
+   "test": {
+    "status": "tested",
+    "refs": [
+     "browser: atlas.mjs › rebuild"
+    ],
+    "note": "*none*"
+   },
+   "code": [
+    "atlas.atlas command atlas.index(dynamic)",
+    "atlas.atlas element button.atlas-menu-item “Rebuild map”"
+   ],
+   "parity": []
+  },
+  {
+   "id": "ATLAS-L01",
+   "text": "? opens Atlas help on the right (work in progress until the guide ships with the library).",
+   "sources": [
+    "code"
+   ],
+   "test": {
+    "status": "needs",
+    "refs": [],
+    "note": "*none*"
+   },
+   "code": [],
+   "parity": []
+  },
+  {
+   "id": "ATLAS-L02",
+   "text": "With the Agent app installed, any card offers link to…, file work and what follows?, and a claim's card still true, re-verify, correct, keep and forget.",
+   "sources": [
+    "code"
+   ],
+   "test": {
+    "status": "manual",
+    "refs": [],
+    "note": "*none*",
+    "why": "the card's Agent gestures need the Agent app (see ATLAS-21); by hand"
+   },
+   "code": [
+    "atlas.atlas dynamic_call invokeCommand(lib, ctl, cmd)",
+    "atlas.atlas handler change (pickKind)",
+    "atlas.atlas timer setTimeout 0 in acts"
+   ],
+   "parity": []
+  },
+  {
+   "id": "ATLAS-L03",
+   "text": "The frame meter: ?fps in the address shows frames per second over the map.",
+   "sources": [
+    "code"
+   ],
+   "test": {
+    "status": "needs",
+    "refs": [],
+    "note": "*none*"
+   },
+   "code": [
+    "atlas.atlas timer setInterval 1000 in fpsBoot"
+   ],
+   "parity": []
+  },
+  {
+   "id": "ATLAS-L04",
+   "text": "The panel (Details, History, Views) can be hidden; picking something brings it back.",
+   "sources": [
+    "code"
+   ],
+   "test": {
+    "status": "needs",
+    "refs": [],
+    "note": "*none*"
+   },
+   "code": [],
+   "parity": []
+  }
+ ],
+ "parity_rows": [],
+ "parity_notes": [],
+ "code_review": {
+  "atlas.atlas command atlas.history(dynamic)": [
+   "ATLAS-26",
+   "ATLAS-18"
+  ],
+  "atlas.atlas command atlas.graph(dynamic)": [
+   "ATLAS-01",
+   "ATLAS-02",
+   "ATLAS-30"
+  ],
+  "atlas.atlas command atlas.node(dynamic)": [
+   "ATLAS-09"
+  ],
+  "atlas.atlas command atlas.index(dynamic)": [
+   "ATLAS-35",
+   "ATLAS-11"
+  ],
+  "atlas.atlas command atlas.view(dynamic)": [
+   "ATLAS-28",
+   "ATLAS-29"
+  ],
+  "atlas.atlas command atlas.peer_graph(dynamic)": [
+   "ATLAS-31"
+  ],
+  "atlas.atlas command app.read(lib,id)": [
+   "ATLAS-10"
+  ],
+  "atlas.atlas command app.apps()": [
+   "ATLAS-32"
+  ],
+  "atlas.atlas dynamic_call invokeCommand(lib, ctl, cmd)": [
+   "ATLAS-11",
+   "ATLAS-12",
+   "ATLAS-29",
+   "ATLAS-L02"
+  ],
+  "atlas.atlas link ../peer/remote/": [
+   "ATLAS-32"
+  ],
+  "atlas.atlas link ../peer/index.html": [
+   "ATLAS-32"
+  ],
+  "atlas.atlas handler click (l)": [
+   "ATLAS-09",
+   "ATLAS-04"
+  ],
+  "atlas.atlas handler click (b)": [
+   "ATLAS-02",
+   "ATLAS-03",
+   "ATLAS-09",
+   "ATLAS-11",
+   "ATLAS-12",
+   "ATLAS-19",
+   "ATLAS-22",
+   "ATLAS-27",
+   "ATLAS-28"
+  ],
+  "atlas.atlas handler change (pickKind)": [
+   "ATLAS-L02"
+  ],
+  "atlas.atlas handler click (row)": [
+   "ATLAS-02",
+   "ATLAS-03",
+   "ATLAS-09",
+   "ATLAS-11",
+   "ATLAS-12",
+   "ATLAS-19",
+   "ATLAS-22",
+   "ATLAS-27",
+   "ATLAS-28"
+  ],
+  "atlas.atlas handler click (x)": [
+   "ATLAS-28"
+  ],
+  "atlas.atlas handler click (c)": [
+   "ATLAS-02",
+   "ATLAS-03",
+   "ATLAS-09",
+   "ATLAS-11",
+   "ATLAS-12",
+   "ATLAS-19",
+   "ATLAS-22",
+   "ATLAS-27",
+   "ATLAS-28"
+  ],
+  "atlas.atlas handler keydown (c)": [
+   "ATLAS-28"
+  ],
+  "atlas.atlas handler click (s)": [
+   "ATLAS-06",
+   "ATLAS-14",
+   "ATLAS-22",
+   "ATLAS-32"
+  ],
+  "atlas.atlas handler click (r2)": [
+   "ATLAS-02",
+   "ATLAS-03",
+   "ATLAS-09",
+   "ATLAS-11",
+   "ATLAS-12",
+   "ATLAS-19",
+   "ATLAS-22",
+   "ATLAS-27",
+   "ATLAS-28"
+  ],
+  "atlas.atlas handler click (r)": [
+   "ATLAS-02",
+   "ATLAS-03",
+   "ATLAS-09",
+   "ATLAS-11",
+   "ATLAS-12",
+   "ATLAS-19",
+   "ATLAS-22",
+   "ATLAS-27",
+   "ATLAS-28"
+  ],
+  "atlas.atlas handler click (it)": [
+   "ATLAS-06",
+   "ATLAS-14",
+   "ATLAS-22",
+   "ATLAS-32"
+  ],
+  "atlas.atlas handler pointerdown (st.canvas)": [
+   "ATLAS-07"
+  ],
+  "atlas.atlas handler pointerup (window)": [
+   "ATLAS-07"
+  ],
+  "atlas.atlas handler pointercancel (window)": [
+   "ATLAS-07"
+  ],
+  "atlas.atlas handler click (u)": [
+   "ATLAS-06",
+   "ATLAS-14",
+   "ATLAS-22",
+   "ATLAS-32"
+  ],
+  "atlas.atlas shortcut Enter": [
+   "ATLAS-06",
+   "ATLAS-28"
+  ],
+  "atlas.atlas shortcut field": [
+   "ATLAS-06",
+   "ATLAS-28"
+  ],
+  "atlas.atlas shortcut  ": [
+   "ATLAS-06",
+   "ATLAS-28"
+  ],
+  "atlas.atlas shortcut Escape": [
+   "ATLAS-04",
+   "ATLAS-05"
+  ],
+  "atlas.atlas shortcut alt+ctrl+meta+/": [
+   "ATLAS-06"
+  ],
+  "atlas.atlas shortcut alt+ctrl+meta+f": [
+   "ATLAS-05"
+  ],
+  "atlas.atlas shortcut alt+ctrl+meta+F": [
+   "ATLAS-05"
+  ],
+  "atlas.atlas shortcut v": [
+   "ATLAS-05"
+  ],
+  "atlas.atlas shortcut V": [
+   "ATLAS-05"
+  ],
+  "atlas.atlas timer setTimeout 0 in acts": [
+   "ATLAS-11",
+   "ATLAS-L02"
+  ],
+  "atlas.atlas timer setInterval ms > 0 ? ms : 700 in play": [
+   "ATLAS-26"
+  ],
+  "atlas.atlas timer requestAnimationFrame  in tidyLabels": [
+   "ATLAS-01"
+  ],
+  "atlas.atlas timer setTimeout 8000 in boot": [
+   "ATLAS-33"
+  ],
+  "atlas.atlas timer requestAnimationFrame  in kickMotion": [
+   "ATLAS-04",
+   "ATLAS-07",
+   "ATLAS-25"
+  ],
+  "atlas.atlas timer requestAnimationFrame  in motionStep": [
+   "ATLAS-04",
+   "ATLAS-07",
+   "ATLAS-25"
+  ],
+  "atlas.atlas timer setTimeout 1400 in onFieldDrag": [
+   "ATLAS-07"
+  ],
+  "atlas.atlas timer setTimeout ms in wvNote": [
+   "ATLAS-23",
+   "ATLAS-22"
+  ],
+  "atlas.atlas timer setTimeout wait in wavesPick": [
+   "ATLAS-24"
+  ],
+  "atlas.atlas timer requestAnimationFrame  in wavesKick": [
+   "ATLAS-08",
+   "ATLAS-23",
+   "ATLAS-24"
+  ],
+  "atlas.atlas timer requestAnimationFrame  in wavesStep": [
+   "ATLAS-08",
+   "ATLAS-23",
+   "ATLAS-24"
+  ],
+  "atlas.atlas timer setInterval 1000 in fpsBoot": [
+   "ATLAS-L03"
+  ],
+  "atlas.atlas timer requestAnimationFrame  in tick": [
+   "ATLAS-04",
+   "ATLAS-07",
+   "ATLAS-25"
+  ],
+  "atlas.atlas storage localStorage atlas.": [
+   "ATLAS-23",
+   "ATLAS-24",
+   "ATLAS-25"
+  ],
+  "atlas.atlas storage localStorage atlas.details": [
+   "ATLAS-13"
+  ],
+  "atlas.atlas route #hash": [
+   "ATLAS-34"
+  ],
+  "atlas.atlas element input.atlas-search “Search the map”": [
+   "ATLAS-06"
+  ],
+  "atlas.atlas element button.atlas-round “Search”": [
+   "ATLAS-06"
+  ],
+  "atlas.atlas element button.atlas-round “More”": [
+   "ATLAS-24",
+   "ATLAS-13"
+  ],
+  "atlas.atlas element input.atlas-details-sw": [
+   "ATLAS-13"
+  ],
+  "atlas.atlas element input.atlas-wv-floor": [
+   "ATLAS-23"
+  ],
+  "atlas.atlas element input.atlas-wv-motion": [
+   "ATLAS-24"
+  ],
+  "atlas.atlas element input.atlas-wv-spin": [
+   "ATLAS-24"
+  ],
+  "atlas.atlas element input.atlas-wv-speed-in “Turn speed, 1 to 10”": [
+   "ATLAS-24"
+  ],
+  "atlas.atlas element input.atlas-wv-fly": [
+   "ATLAS-04",
+   "ATLAS-25"
+  ],
+  "atlas.atlas element input.atlas-wv-room": [
+   "ATLAS-04",
+   "ATLAS-25"
+  ],
+  "atlas.atlas element input.atlas-wv-ripple": [
+   "ATLAS-24"
+  ],
+  "atlas.atlas element button.atlas-menu-item “Side view V”": [
+   "ATLAS-05"
+  ],
+  "atlas.atlas element button.atlas-menu-item “Replay the opening”": [
+   "ATLAS-08"
+  ],
+  "atlas.atlas element button.atlas-menu-item “Rebuild map”": [
+   "ATLAS-35"
+  ],
+  "atlas.atlas element button.atlas-menu-item “Show as a list”": [
+   "ATLAS-33"
+  ],
+  "atlas.atlas element button.atlas-lens-btn “Structure”": [
+   "ATLAS-14",
+   "ATLAS-15",
+   "ATLAS-17",
+   "ATLAS-18",
+   "ATLAS-19",
+   "ATLAS-20",
+   "ATLAS-21"
+  ],
+  "atlas.atlas element button.atlas-lens-btn “Knowledge”": [
+   "ATLAS-14",
+   "ATLAS-15",
+   "ATLAS-17",
+   "ATLAS-18",
+   "ATLAS-19",
+   "ATLAS-20",
+   "ATLAS-21"
+  ],
+  "atlas.atlas element button.atlas-lens-btn “Plans”": [
+   "ATLAS-14",
+   "ATLAS-15",
+   "ATLAS-17",
+   "ATLAS-18",
+   "ATLAS-19",
+   "ATLAS-20",
+   "ATLAS-21"
+  ],
+  "atlas.atlas element button.atlas-lens-btn “Live”": [
+   "ATLAS-14",
+   "ATLAS-15",
+   "ATLAS-17",
+   "ATLAS-18",
+   "ATLAS-19",
+   "ATLAS-20",
+   "ATLAS-21"
+  ],
+  "atlas.atlas element button.atlas-lens-btn “Blast radius”": [
+   "ATLAS-14",
+   "ATLAS-15",
+   "ATLAS-17",
+   "ATLAS-18",
+   "ATLAS-19",
+   "ATLAS-20",
+   "ATLAS-21"
+  ],
+  "atlas.atlas element button.atlas-lens-btn “More”": [
+   "ATLAS-14",
+   "ATLAS-15",
+   "ATLAS-17",
+   "ATLAS-18",
+   "ATLAS-19",
+   "ATLAS-20",
+   "ATLAS-21"
+  ],
+  "atlas.atlas element button.atlas-iconbtn “Pause”": [
+   "ATLAS-16"
+  ],
+  "atlas.atlas element button.atlas-iconbtn “Close possible paths”": [
+   "ATLAS-16"
+  ],
+  "atlas.atlas element button “What it calls ▸”": [
+   "ATLAS-16"
+  ],
+  "atlas.atlas element button “◂ What calls it”": [
+   "ATLAS-16"
+  ],
+  "atlas.atlas element button “1”": [
+   "ATLAS-16"
+  ],
+  "atlas.atlas element button “2”": [
+   "ATLAS-16"
+  ],
+  "atlas.atlas element button “3”": [
+   "ATLAS-16"
+  ],
+  "atlas.atlas element button “4”": [
+   "ATLAS-16"
+  ],
+  "atlas.atlas element button.atlas-iconbtn “End tour”": [
+   "ATLAS-27"
+  ],
+  "atlas.atlas element button.atlas-btn “Back”": [
+   "ATLAS-27"
+  ],
+  "atlas.atlas element button.atlas-btn “Next”": [
+   "ATLAS-27"
+  ],
+  "atlas.atlas element button.atlas-zoom-in “Zoom in”": [
+   "ATLAS-05"
+  ],
+  "atlas.atlas element button.atlas-zoom-out “Zoom out”": [
+   "ATLAS-05"
+  ],
+  "atlas.atlas element button.atlas-zoom-sel “Zoom to selected”": [
+   "ATLAS-05"
+  ],
+  "atlas.atlas element button.atlas-zoom-all “Whole map”": [
+   "ATLAS-05"
+  ],
+  "atlas.atlas element button.atlas-side “Side view”": [
+   "ATLAS-05"
+  ],
+  "atlas.atlas element button.atlas-legend-head “LEGEND”": [
+   "ATLAS-02"
+  ],
+  "atlas.atlas element button.atlas-arr-btn “ARRANGE Map”": [
+   "ATLAS-22"
+  ],
+  "atlas.atlas element button.atlas-tab “Details”": [
+   "ATLAS-09",
+   "ATLAS-26",
+   "ATLAS-27",
+   "ATLAS-28"
+  ],
+  "atlas.atlas element button.atlas-tab “History”": [
+   "ATLAS-09",
+   "ATLAS-26",
+   "ATLAS-27",
+   "ATLAS-28"
+  ],
+  "atlas.atlas element button.atlas-tab “Views”": [
+   "ATLAS-09",
+   "ATLAS-26",
+   "ATLAS-27",
+   "ATLAS-28"
+  ],
+  "atlas.atlas element input.atlas-scrub-on “Replay edits”": [
+   "ATLAS-26"
+  ],
+  "atlas.atlas element input.atlas-range “Point in time”": [
+   "ATLAS-26"
+  ],
+  "atlas.atlas element select.atlas-input “How far back an edit stays lit”": [
+   "ATLAS-26"
+  ],
+  "atlas.atlas element button.atlas-btn “Play”": [
+   "ATLAS-26"
+  ],
+  "atlas.atlas element input#atlas-view-name “Save what is on screen”": [
+   "ATLAS-28"
+  ],
+  "atlas.atlas element button.atlas-btn “Save”": [
+   "ATLAS-28"
+  ],
+  "atlas.atlas element input.atlas-input “Library”": [
+   "ATLAS-29"
+  ],
+  "atlas.atlas element input.atlas-input “New control”": [
+   "ATLAS-29"
+  ],
+  "atlas.atlas element button.atlas-btn “Publish view”": [
+   "ATLAS-29"
+  ],
+  "app.home command app.read(lib,id)": "kit: a shared kit control (⌂, the bell, the secure-address card), tested by the kit and parts tasks",
+  "app.home command app.newlib(lib,readers,writers)": "kit: a shared kit control (⌂, the bell, the secure-address card), tested by the kit and parts tasks",
+  "app.home link ../app/index.html": "kit: a shared kit control (⌂, the bell, the secure-address card), tested by the kit and parts tasks",
+  "app.home storage runtime record tasklists": "kit: a shared kit control (⌂, the bell, the secure-address card), tested by the kit and parts tasks",
+  "app.home element a.nb-home “All apps”": "kit: a shared kit control (⌂, the bell, the secure-address card), tested by the kit and parts tasks",
+  "app.scenehost dynamic_control installControl(homeEl, lib, ctl)": "internal: the 3D scene host (Marc's), unchanged by the move",
+  "app.scenehost dynamic_call json(c2, ...)": "internal: the 3D scene host (Marc's), unchanged by the move",
+  "app.scenehost link ../app/asset/app/vendor/nb_three/scenestage.js": "internal: the 3D scene host (Marc's), unchanged by the move",
+  "app.scenehost command app.read()": "internal: the 3D scene host (Marc's), unchanged by the move",
+  "app.scenehost handler change (stillMq)": "internal: the 3D scene host (Marc's), unchanged by the move",
+  "app.scenehost shortcut string": "internal: the 3D scene host (Marc's), unchanged by the move",
+  "app.scenehost timer requestAnimationFrame  in frame": "internal: the 3D scene host (Marc's), unchanged by the move",
+  "app.scenehost timer setTimeout  in inst_boot": "internal: the 3D scene host (Marc's), unchanged by the move",
+  "app.alerts command app.exec(lib,id,args)": "kit: a shared kit control (⌂, the bell, the secure-address card), tested by the kit and parts tasks",
+  "app.alerts command app.read(lib,id)": "kit: a shared kit control (⌂, the bell, the secure-address card), tested by the kit and parts tasks",
+  "app.alerts link ../app/asset/app/alerts-sw.js": "kit: a shared kit control (⌂, the bell, the secure-address card), tested by the kit and parts tasks",
+  "app.alerts link ../app/asset/app/icons/": "kit: a shared kit control (⌂, the bell, the secure-address card), tested by the kit and parts tasks",
+  "app.alerts command app.exec()": "kit: a shared kit control (⌂, the bell, the secure-address card), tested by the kit and parts tasks",
+  "app.alerts server_event window.NBAlerts": "kit: a shared kit control (⌂, the bell, the secure-address card), tested by the kit and parts tasks",
+  "app.alerts handler statechange (w)": "kit: a shared kit control (⌂, the bell, the secure-address card), tested by the kit and parts tasks",
+  "app.alerts handler message (navigator.serviceWorker)": "kit: a shared kit control (⌂, the bell, the secure-address card), tested by the kit and parts tasks",
+  "app.alerts handler nb-slot (document)": "kit: a shared kit control (⌂, the bell, the secure-address card), tested by the kit and parts tasks",
+  "app.alerts handler pointerdown (document)": "kit: a shared kit control (⌂, the bell, the secure-address card), tested by the kit and parts tasks",
+  "app.alerts handler keydown (document)": "kit: a shared kit control (⌂, the bell, the secure-address card), tested by the kit and parts tasks",
+  "app.alerts handler click (document)": "kit: a shared kit control (⌂, the bell, the secure-address card), tested by the kit and parts tasks",
+  "app.alerts handler nb-ui-ready (document)": "kit: a shared kit control (⌂, the bell, the secure-address card), tested by the kit and parts tasks",
+  "app.alerts handler storage (window)": "kit: a shared kit control (⌂, the bell, the secure-address card), tested by the kit and parts tasks",
+  "app.alerts handler nb-socket (document)": "kit: a shared kit control (⌂, the bell, the secure-address card), tested by the kit and parts tasks",
+  "app.alerts handler visibilitychange (document)": "kit: a shared kit control (⌂, the bell, the secure-address card), tested by the kit and parts tasks",
+  "app.alerts handler click (btn)": "kit: a shared kit control (⌂, the bell, the secure-address card), tested by the kit and parts tasks",
+  "app.alerts handler scroll .nba-chips": "kit: a shared kit control (⌂, the bell, the secure-address card), tested by the kit and parts tasks",
+  "app.alerts handler pagehide (window)": "kit: a shared kit control (⌂, the bell, the secure-address card), tested by the kit and parts tasks",
+  "app.alerts handler click [data-k=\"p:close\"]": "kit: a shared kit control (⌂, the bell, the secure-address card), tested by the kit and parts tasks",
+  "app.alerts handler keydown [data-k=\"p:close\"]": "kit: a shared kit control (⌂, the bell, the secure-address card), tested by the kit and parts tasks",
+  "app.alerts handler input [data-k=\"p:close\"]": "kit: a shared kit control (⌂, the bell, the secure-address card), tested by the kit and parts tasks",
+  "app.alerts handler change [data-k=\"p:close\"]": "kit: a shared kit control (⌂, the bell, the secure-address card), tested by the kit and parts tasks",
+  "app.alerts handler focusin [data-k=\"p:close\"]": "kit: a shared kit control (⌂, the bell, the secure-address card), tested by the kit and parts tasks",
+  "app.alerts handler focusout [data-k=\"p:close\"]": "kit: a shared kit control (⌂, the bell, the secure-address card), tested by the kit and parts tasks",
+  "app.alerts handler mousedown (SCRIM)": "kit: a shared kit control (⌂, the bell, the secure-address card), tested by the kit and parts tasks",
+  "app.alerts handler resize (window)": "kit: a shared kit control (⌂, the bell, the secure-address card), tested by the kit and parts tasks",
+  "app.alerts handler change (PHONE)": "kit: a shared kit control (⌂, the bell, the secure-address card), tested by the kit and parts tasks",
+  "app.alerts storage_event storage event nb.alerts.opened": "kit: a shared kit control (⌂, the bell, the secure-address card), tested by the kit and parts tasks",
+  "app.alerts shortcut Tab": "kit: a shared kit control (⌂, the bell, the secure-address card), tested by the kit and parts tasks",
+  "app.alerts shortcut Enter": "kit: a shared kit control (⌂, the bell, the secure-address card), tested by the kit and parts tasks",
+  "app.alerts shortcut  ": "kit: a shared kit control (⌂, the bell, the secure-address card), tested by the kit and parts tasks",
+  "app.alerts shortcut Delete": "kit: a shared kit control (⌂, the bell, the secure-address card), tested by the kit and parts tasks",
+  "app.alerts shortcut Backspace": "kit: a shared kit control (⌂, the bell, the secure-address card), tested by the kit and parts tasks",
+  "app.alerts shortcut ArrowDown": "kit: a shared kit control (⌂, the bell, the secure-address card), tested by the kit and parts tasks",
+  "app.alerts shortcut ArrowUp": "kit: a shared kit control (⌂, the bell, the secure-address card), tested by the kit and parts tasks",
+  "app.alerts shortcut Home": "kit: a shared kit control (⌂, the bell, the secure-address card), tested by the kit and parts tasks",
+  "app.alerts shortcut End": "kit: a shared kit control (⌂, the bell, the secure-address card), tested by the kit and parts tasks",
+  "app.alerts shortcut shift+Escape": "kit: a shared kit control (⌂, the bell, the secure-address card), tested by the kit and parts tasks",
+  "app.alerts shortcut shift+Tab": "kit: a shared kit control (⌂, the bell, the secure-address card), tested by the kit and parts tasks",
+  "app.alerts timer setTimeout FADE_MS in toast": "kit: a shared kit control (⌂, the bell, the secure-address card), tested by the kit and parts tasks",
+  "app.alerts timer setTimeout 2000 in fade": "kit: a shared kit control (⌂, the bell, the secure-address card), tested by the kit and parts tasks",
+  "app.alerts timer setTimeout FADE_MS in test": "kit: a shared kit control (⌂, the bell, the secure-address card), tested by the kit and parts tasks",
+  "app.alerts timer setInterval POLL_MS in start": "kit: a shared kit control (⌂, the bell, the secure-address card), tested by the kit and parts tasks",
+  "app.alerts timer setInterval PRESENCE_MS in start": "kit: a shared kit control (⌂, the bell, the secure-address card), tested by the kit and parts tasks",
+  "app.alerts timer setTimeout 150 in list": "kit: a shared kit control (⌂, the bell, the secure-address card), tested by the kit and parts tasks",
+  "app.alerts timer setTimeout 6000 in removeRows": "kit: a shared kit control (⌂, the bell, the secure-address card), tested by the kit and parts tasks",
+  "app.alerts timer setInterval 30000 in openPanel": "kit: a shared kit control (⌂, the bell, the secure-address card), tested by the kit and parts tasks",
+  "app.alerts timer setTimeout 400 in closePanel": "kit: a shared kit control (⌂, the bell, the secure-address card), tested by the kit and parts tasks",
+  "app.alerts storage localStorage nb.alerts.": "kit: a shared kit control (⌂, the bell, the secure-address card), tested by the kit and parts tasks",
+  "app.https command app.secure_url(host)": "kit: a shared kit control (⌂, the bell, the secure-address card), tested by the kit and parts tasks",
+  "app.https server_event window.NBSecure": "kit: a shared kit control (⌂, the bell, the secure-address card), tested by the kit and parts tasks",
+  "app.https handler click (document)": "kit: a shared kit control (⌂, the bell, the secure-address card), tested by the kit and parts tasks",
+  "app.https timer setTimeout 5000 in reachable": "kit: a shared kit control (⌂, the bell, the secure-address card), tested by the kit and parts tasks",
+  "app.https timer setTimeout 1400 in go": "kit: a shared kit control (⌂, the bell, the secure-address card), tested by the kit and parts tasks",
+  "app.https storage localStorage nbs.": "kit: a shared kit control (⌂, the bell, the secure-address card), tested by the kit and parts tasks",
+  "app.https route #hash": "kit: a shared kit control (⌂, the bell, the secure-address card), tested by the kit and parts tasks",
+  "app.scenedoc dynamic_call json(an array)`);\n        if (entry.key !== undefined && !/^[A-Za-z_][A-Za-z0-9_]*$/.test(entry.key)) push(DIAG.SD11, ...)": "internal: the 3D scene host (Marc's), unchanged by the move"
+ },
+ "contracts": [
+  {
+   "cmd": "app.alerts.away",
+   "sends": [],
+   "params": [
+    "seq"
+   ],
+   "groups": "",
+   "invoke": null,
+   "why": "not on the read-only list (SAFE_ARGS): it changes the device or needs set-up; the browser suite runs it on a disposable sandbox"
+  },
+  {
+   "cmd": "app.alerts.kinds",
+   "sends": [],
+   "params": [],
+   "groups": "",
+   "invoke": {
+    "args": {},
+    "admin": "ok",
+    "tester": "err",
+    "anonymous": "err"
+   }
+  },
+  {
+   "cmd": "app.alerts.read",
+   "sends": [],
+   "params": [
+    "seqs"
+   ],
+   "groups": "",
+   "invoke": null,
+   "why": "not on the read-only list (SAFE_ARGS): it changes the device or needs set-up; the browser suite runs it on a disposable sandbox"
+  },
+  {
+   "cmd": "app.alerts.since",
+   "sends": [],
+   "params": [
+    "seq"
+   ],
+   "groups": "",
+   "invoke": null,
+   "why": "not on the read-only list (SAFE_ARGS): it changes the device or needs set-up; the browser suite runs it on a disposable sandbox"
+  },
+  {
+   "cmd": "app.app.apps",
+   "sends": [],
+   "params": [],
+   "groups": "anonymous",
+   "invoke": {
+    "args": {},
+    "admin": "ok",
+    "tester": "ok",
+    "anonymous": "ok"
+   }
+  },
+  {
+   "cmd": "app.app.exec",
+   "sends": [
+    "args",
+    "id",
+    "lib"
+   ],
+   "params": [
+    "lib",
+    "id",
+    "args",
+    "nn_sessionid"
+   ],
+   "groups": "anonymous",
+   "invoke": null,
+   "why": "not on the read-only list (SAFE_ARGS): it changes the device or needs set-up; the browser suite runs it on a disposable sandbox"
+  },
+  {
+   "cmd": "app.app.newlib",
+   "sends": [
+    "lib",
+    "readers",
+    "writers"
+   ],
+   "params": [
+    "lib",
+    "readers",
+    "writers"
+   ],
+   "groups": "",
+   "invoke": null,
+   "why": "not on the read-only list (SAFE_ARGS): it changes the device or needs set-up; the browser suite runs it on a disposable sandbox"
+  },
+  {
+   "cmd": "app.app.read",
+   "sends": [
+    "id",
+    "lib"
+   ],
+   "params": [
+    "lib",
+    "id",
+    "nn_sessionid"
+   ],
+   "groups": "anonymous",
+   "invoke": {
+    "args": {
+     "lib": "runtime",
+     "id": "metabot_applist_filters"
+    },
+    "admin": "err",
+    "tester": "err",
+    "anonymous": "err"
+   }
+  },
+  {
+   "cmd": "app.app.set_theme",
+   "sends": [],
+   "params": [
+    "theme",
+    "nn_sessionid"
+   ],
+   "groups": "anonymous",
+   "invoke": null,
+   "why": "not on the read-only list (SAFE_ARGS): it changes the device or needs set-up; the browser suite runs it on a disposable sandbox"
+  },
+  {
+   "cmd": "app.app.theme",
+   "sends": [],
+   "params": [
+    "nn_sessionid"
+   ],
+   "groups": "anonymous",
+   "invoke": null,
+   "why": "not on the read-only list (SAFE_ARGS): it changes the device or needs set-up; the browser suite runs it on a disposable sandbox"
+  },
+  {
+   "cmd": "app.https.secure_url",
+   "sends": [
+    "host"
+   ],
+   "params": [
+    "host"
+   ],
+   "groups": "anonymous",
+   "invoke": {
+    "args": {
+     "host": "127.0.0.1"
+    },
+    "admin": "ok",
+    "tester": "ok",
+    "anonymous": "ok"
+   }
+  },
+  {
+   "cmd": "atlas.atlas.graph",
+   "sends": [],
+   "params": [
+    "focus",
+    "depth",
+    "kinds"
+   ],
+   "groups": "",
+   "invoke": {
+    "args": {},
+    "admin": "err",
+    "tester": "err",
+    "anonymous": "err"
+   }
+  },
+  {
+   "cmd": "atlas.atlas.history",
+   "sends": [],
+   "params": [
+    "lib",
+    "since",
+    "limit"
+   ],
+   "groups": "",
+   "invoke": null,
+   "why": "not on the read-only list (SAFE_ARGS): it changes the device or needs set-up; the browser suite runs it on a disposable sandbox"
+  },
+  {
+   "cmd": "atlas.atlas.index",
+   "sends": [],
+   "params": [
+    "lib"
+   ],
+   "groups": "",
+   "invoke": null,
+   "why": "not on the read-only list (SAFE_ARGS): it changes the device or needs set-up; the browser suite runs it on a disposable sandbox"
+  },
+  {
+   "cmd": "atlas.atlas.node",
+   "sends": [],
+   "params": [
+    "addr"
+   ],
+   "groups": "",
+   "invoke": null,
+   "why": "not on the read-only list (SAFE_ARGS): it changes the device or needs set-up; the browser suite runs it on a disposable sandbox"
+  },
+  {
+   "cmd": "atlas.atlas.peer_graph",
+   "sends": [],
+   "params": [
+    "uuid",
+    "focus",
+    "depth",
+    "kinds"
+   ],
+   "groups": "",
+   "invoke": null,
+   "why": "not on the read-only list (SAFE_ARGS): it changes the device or needs set-up; the browser suite runs it on a disposable sandbox"
+  },
+  {
+   "cmd": "atlas.atlas.view",
+   "sends": [],
+   "params": [
+    "op",
+    "name",
+    "view"
+   ],
+   "groups": "",
+   "invoke": null,
+   "why": "not on the read-only list (SAFE_ARGS): it changes the device or needs set-up; the browser suite runs it on a disposable sandbox"
+  },
+  {
+   "cmd": "dev.code.create_control",
+   "sends": [],
+   "params": [
+    "lib",
+    "name",
+    "desc",
+    "author",
+    "nn_sessionid"
+   ],
+   "groups": "admin",
+   "invoke": null,
+   "why": "not on the read-only list (SAFE_ARGS): it changes the device or needs set-up; the browser suite runs it on a disposable sandbox"
+  },
+  {
+   "cmd": "dev.code.read_control_scene",
+   "sends": [],
+   "params": [
+    "lib",
+    "ctl"
+   ],
+   "groups": "",
+   "invoke": null,
+   "why": "not on the read-only list (SAFE_ARGS): it changes the device or needs set-up; the browser suite runs it on a disposable sandbox"
+  },
+  {
+   "cmd": "dev.code.set_control_meta",
+   "sends": [],
+   "params": [
+    "lib",
+    "ctl",
+    "desc",
+    "groups"
+   ],
+   "groups": "",
+   "invoke": null,
+   "why": "not on the read-only list (SAFE_ARGS): it changes the device or needs set-up; the browser suite runs it on a disposable sandbox"
+  },
+  {
+   "cmd": "dev.code.set_library_meta",
+   "sends": [],
+   "params": [
+    "lib",
+    "desc",
+    "groups"
+   ],
+   "groups": "",
+   "invoke": null,
+   "why": "not on the read-only list (SAFE_ARGS): it changes the device or needs set-up; the browser suite runs it on a disposable sandbox"
+  },
+  {
+   "cmd": "dev.code.write_control_scene",
+   "sends": [],
+   "params": [
+    "lib",
+    "ctl",
+    "scene",
+    "base",
+    "label",
+    "author",
+    "nn_sessionid"
+   ],
+   "groups": "",
+   "invoke": null,
+   "why": "not on the read-only list (SAFE_ARGS): it changes the device or needs set-up; the browser suite runs it on a disposable sandbox"
+  },
+  {
+   "cmd": "dev.plugins.list_plugins",
+   "sends": [],
+   "params": [],
+   "groups": "",
+   "invoke": {
+    "args": {},
+    "admin": "ok",
+    "tester": "err",
+    "anonymous": "err"
+   }
+  }
+ ]
+}
