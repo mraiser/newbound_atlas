@@ -3945,6 +3945,7 @@ function phone() { var ui = document.body.ui; return !!(ui && ui.phone && ui.pho
 function panel(on) {
   var a = q('.atlas')[0];
   if (!a) return;
+  if (on && helpDrawer) { var h = helpDrawer; helpDrawer = null; h.close(); }   // one drawer at a time
   a.classList.toggle('panel-off', !on);
   q('.atlas-panel-open').prop('hidden', !!on);
   a.classList.toggle('sheet-open', !!on && phone());
@@ -4018,10 +4019,14 @@ function openHelp() {
   if (helpDrawer || !ui || !ui.drawer) return;
   var body = document.createElement('p');
   body.textContent = 'Product and technical documentation will show here. It\u2019s a work in progress.';
+  // one drawer at a time: Atlas's panel steps aside while help is open, and comes back after
+  var a = q('.atlas')[0], was = !!a && !a.classList.contains('panel-off');
   var d = ui.drawer({ title: 'Atlas help', body: body, from: document.querySelector('.atlas .nb-hdr a[aria-label="Help"]'), onClose: function () {
     if (helpDrawer === d) helpDrawer = null;
     if (location.hash == '#help') history.replaceState(null, '', location.pathname + location.search);
+    if (was && !phone()) panel(true);
   } });
+  if (d) panel(false);
   if (!d) return;
   helpDrawer = d;
   if (location.hash != '#help') history.replaceState(null, '', location.pathname + location.search + '#help');

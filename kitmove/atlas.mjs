@@ -585,6 +585,10 @@ export const tasks = [
       await pick(t, 'app.app.libs');
       await t.until(async () => /Who can run it/i.test(await text(t)), 'the card', 15000);
       await t.shot('phone-card');
+      // with the card up, the map's search is still at hand
+      await searchFor(t, 'security.security');
+      await t.press('Enter');
+      await t.until(async () => (await api(t, 'a.viewState().selection')) === 'security.security', 'the second pick', 15000);
     },
   },
   {

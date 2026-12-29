@@ -126,10 +126,10 @@
     "atlas.atlas element button.atlas-zoom-out “Zoom out”",
     "atlas.atlas element button.atlas-zoom-sel “Zoom to selected”",
     "atlas.atlas shortcut Escape",
-    "atlas.atlas shortcut alt+ctrl+meta+F",
+    "atlas.atlas shortcut V",
+    "atlas.atlas shortcut alt+F",
     "atlas.atlas shortcut alt+ctrl+meta+f",
-    "atlas.atlas shortcut alt+ctrl+meta+v",
-    "atlas.atlas shortcut alt+meta+V"
+    "atlas.atlas shortcut v"
    ],
    "parity": []
   },
@@ -151,10 +151,10 @@
    },
    "code": [
     "atlas.atlas element button.atlas-plate “Search the map”",
-    "atlas.atlas element input.atlas-search “Search the map”",
     "atlas.atlas handler click (it)",
     "atlas.atlas handler click (s)",
     "atlas.atlas handler click (u)",
+    "atlas.atlas kit_api ui.pagefind",
     "atlas.atlas shortcut  ",
     "atlas.atlas shortcut Enter",
     "atlas.atlas shortcut alt+ctrl+meta+/",
@@ -1590,6 +1590,12 @@
   ],
   "atlas.atlas element button.nb-info “About Rebuild map”": [
    "ATLAS-13"
+  ],
+  "atlas.atlas shortcut alt+F": [
+   "ATLAS-05"
+  ],
+  "atlas.atlas kit_api ui.pagefind": [
+   "ATLAS-06"
   ]
  },
  "contracts": [

@@ -143,7 +143,6 @@ Each item is linked to a feature, or says why it isn't one.
 | `atlas.atlas` | element | input#atlas-pub-ctl “Control name” | `ATLAS-29` |
 | `atlas.atlas` | element | input#atlas-view-name “Name” | `ATLAS-28` |
 | `atlas.atlas` | element | input.atlas-range “Point in time” | `ATLAS-26` |
-| `atlas.atlas` | element | input.atlas-search “Search the map” | `ATLAS-06` |
 | `atlas.atlas` | element | input.atlas-wv-speed-in “Turn speed, 1 to 10” | `ATLAS-24` |
 | `atlas.atlas` | element | select#atlas-pub-lib “Library” | `ATLAS-29` |
 | `atlas.atlas` | element | select#atlas-scrub-win “Window” | `ATLAS-26` |
@@ -168,6 +167,7 @@ Each item is linked to a feature, or says why it isn't one.
 | `atlas.atlas` | handler | pointerup (window) | `ATLAS-07` |
 | `atlas.atlas` | kit_api | ui.confirmDelete | `ATLAS-28` |
 | `atlas.atlas` | kit_api | ui.drawer | `ATLAS-L01` |
+| `atlas.atlas` | kit_api | ui.pagefind | `ATLAS-06` |
 | `atlas.atlas` | kit_api | ui.route | `ATLAS-34` |
 | `atlas.atlas` | link | ../app/index.html | internal: the older-Newbound message links All apps (docs/kit.md) |
 | `atlas.atlas` | link | ../peer/index.html | `ATLAS-32` |
@@ -180,12 +180,12 @@ Each item is linked to a feature, or says why it isn't one.
 | `atlas.atlas` | shortcut | Enter | `ATLAS-06`, `ATLAS-28` |
 | `atlas.atlas` | shortcut | Escape | `ATLAS-04`, `ATLAS-05` |
 | `atlas.atlas` | shortcut | Home | `ATLAS-09`, `ATLAS-26`, `ATLAS-28` |
+| `atlas.atlas` | shortcut | V | `ATLAS-05` |
+| `atlas.atlas` | shortcut | alt+F | `ATLAS-05` |
 | `atlas.atlas` | shortcut | alt+ctrl+meta+/ | `ATLAS-06` |
-| `atlas.atlas` | shortcut | alt+ctrl+meta+F | `ATLAS-05` |
 | `atlas.atlas` | shortcut | alt+ctrl+meta+f | `ATLAS-05` |
-| `atlas.atlas` | shortcut | alt+ctrl+meta+v | `ATLAS-05` |
-| `atlas.atlas` | shortcut | alt+meta+V | `ATLAS-05` |
 | `atlas.atlas` | shortcut | field | `ATLAS-06`, `ATLAS-28` |
+| `atlas.atlas` | shortcut | v | `ATLAS-05` |
 | `atlas.atlas` | storage | localStorage atlas. | `ATLAS-23`, `ATLAS-24`, `ATLAS-25` |
 | `atlas.atlas` | timer | requestAnimationFrame  in kickMotion | `ATLAS-04`, `ATLAS-07`, `ATLAS-25` |
 | `atlas.atlas` | timer | requestAnimationFrame  in motionStep | `ATLAS-04`, `ATLAS-07`, `ATLAS-25` |
