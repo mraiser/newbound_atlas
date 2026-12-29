@@ -47,7 +47,9 @@
    },
    "code": [
     "atlas.atlas command atlas.graph(dynamic)",
-    "atlas.atlas element button.atlas-legend-head “LEGEND”",
+    "atlas.atlas element button.atlas-legend-head “LAYERS”",
+    "atlas.atlas element button.atlas-plate “Layers”",
+    "atlas.atlas element button.nb-ib “Close layers”",
     "atlas.atlas handler click (b)",
     "atlas.atlas handler click (c)",
     "atlas.atlas handler click (r)",
@@ -93,8 +95,7 @@
     "note": "*none*"
    },
    "code": [
-    "atlas.atlas element input.atlas-wv-fly",
-    "atlas.atlas element input.atlas-wv-room",
+    "atlas.atlas element button.nb-sw",
     "atlas.atlas handler click (l)",
     "atlas.atlas shortcut Escape",
     "atlas.atlas timer requestAnimationFrame  in kickMotion",
@@ -118,17 +119,17 @@
     "note": "*none*"
    },
    "code": [
-    "atlas.atlas element button.atlas-menu-item “Side view V”",
-    "atlas.atlas element button.atlas-side “Side view”",
+    "atlas.atlas element button.atlas-cam-side “Side view”",
+    "atlas.atlas element button.atlas-lens-btn “Side view V”",
     "atlas.atlas element button.atlas-zoom-all “Whole map”",
     "atlas.atlas element button.atlas-zoom-in “Zoom in”",
     "atlas.atlas element button.atlas-zoom-out “Zoom out”",
     "atlas.atlas element button.atlas-zoom-sel “Zoom to selected”",
     "atlas.atlas shortcut Escape",
-    "atlas.atlas shortcut V",
     "atlas.atlas shortcut alt+ctrl+meta+F",
     "atlas.atlas shortcut alt+ctrl+meta+f",
-    "atlas.atlas shortcut v"
+    "atlas.atlas shortcut alt+ctrl+meta+v",
+    "atlas.atlas shortcut alt+meta+V"
    ],
    "parity": []
   },
@@ -149,7 +150,7 @@
     "note": "*none*"
    },
    "code": [
-    "atlas.atlas element button.atlas-round “Search”",
+    "atlas.atlas element button.atlas-plate “Search the map”",
     "atlas.atlas element input.atlas-search “Search the map”",
     "atlas.atlas handler click (it)",
     "atlas.atlas handler click (s)",
@@ -198,7 +199,7 @@
     "note": "*none*"
    },
    "code": [
-    "atlas.atlas element button.atlas-menu-item “Replay the opening”",
+    "atlas.atlas element button.nb-btn “Replay the opening”",
     "atlas.atlas timer requestAnimationFrame  in wavesKick",
     "atlas.atlas timer requestAnimationFrame  in wavesStep"
    ],
@@ -228,7 +229,11 @@
     "atlas.atlas handler click (l)",
     "atlas.atlas handler click (r)",
     "atlas.atlas handler click (r2)",
-    "atlas.atlas handler click (row)"
+    "atlas.atlas handler click (row)",
+    "atlas.atlas shortcut ArrowLeft",
+    "atlas.atlas shortcut ArrowRight",
+    "atlas.atlas shortcut End",
+    "atlas.atlas shortcut Home"
    ],
    "parity": []
   },
@@ -312,9 +317,16 @@
     "note": "*none*"
    },
    "code": [
-    "atlas.atlas element button.atlas-round “More”",
-    "atlas.atlas element input.atlas-details-sw",
-    "atlas.atlas storage localStorage atlas.details"
+    "atlas.atlas element button.nb-info “About Floor”",
+    "atlas.atlas element button.nb-info “About Go to it”",
+    "atlas.atlas element button.nb-info “About Light up what was edited”",
+    "atlas.atlas element button.nb-info “About Make room”",
+    "atlas.atlas element button.nb-info “About Motion”",
+    "atlas.atlas element button.nb-info “About Rebuild map”",
+    "atlas.atlas element button.nb-info “About Replay the opening”",
+    "atlas.atlas element button.nb-info “About Ripple”",
+    "atlas.atlas element button.nb-info “About Turn slowly”",
+    "atlas.atlas handler nb-details (document)"
    ],
    "parity": []
   },
@@ -387,8 +399,8 @@
     "atlas.atlas element button “4”",
     "atlas.atlas element button “What it calls ▸”",
     "atlas.atlas element button “◂ What calls it”",
-    "atlas.atlas element button.atlas-iconbtn “Close possible paths”",
-    "atlas.atlas element button.atlas-iconbtn “Pause”"
+    "atlas.atlas element button.nb-ib “Close possible paths”",
+    "atlas.atlas element button.nb-ib “Pause”"
    ],
    "parity": []
   },
@@ -553,7 +565,9 @@
     "note": "*none*"
    },
    "code": [
-    "atlas.atlas element input.atlas-wv-floor",
+    "atlas.atlas element button.nb-ib “Close Atlas settings”",
+    "atlas.atlas element button.nb-sw",
+    "atlas.atlas handler nb-header-settings (document)",
     "atlas.atlas storage localStorage atlas.",
     "atlas.atlas timer requestAnimationFrame  in wavesKick",
     "atlas.atlas timer requestAnimationFrame  in wavesStep",
@@ -575,11 +589,10 @@
     "note": "*none*"
    },
    "code": [
-    "atlas.atlas element button.atlas-round “More”",
-    "atlas.atlas element input.atlas-wv-motion",
-    "atlas.atlas element input.atlas-wv-ripple",
+    "atlas.atlas element button.nb-ib “Close Atlas settings”",
+    "atlas.atlas element button.nb-sw",
     "atlas.atlas element input.atlas-wv-speed-in “Turn speed, 1 to 10”",
-    "atlas.atlas element input.atlas-wv-spin",
+    "atlas.atlas handler nb-header-settings (document)",
     "atlas.atlas storage localStorage atlas.",
     "atlas.atlas timer requestAnimationFrame  in wavesKick",
     "atlas.atlas timer requestAnimationFrame  in wavesStep",
@@ -601,8 +614,7 @@
     "note": "*none*"
    },
    "code": [
-    "atlas.atlas element input.atlas-wv-fly",
-    "atlas.atlas element input.atlas-wv-room",
+    "atlas.atlas element button.nb-sw",
     "atlas.atlas storage localStorage atlas.",
     "atlas.atlas timer requestAnimationFrame  in kickMotion",
     "atlas.atlas timer requestAnimationFrame  in motionStep",
@@ -624,13 +636,17 @@
    },
    "code": [
     "atlas.atlas command atlas.history(dynamic)",
-    "atlas.atlas element button.atlas-btn “Play”",
     "atlas.atlas element button.atlas-tab “Details”",
     "atlas.atlas element button.atlas-tab “History”",
     "atlas.atlas element button.atlas-tab “Views”",
+    "atlas.atlas element button.nb-btn “Play”",
+    "atlas.atlas element button.nb-sw",
     "atlas.atlas element input.atlas-range “Point in time”",
-    "atlas.atlas element input.atlas-scrub-on “Replay edits”",
-    "atlas.atlas element select.atlas-input “How far back an edit stays lit”",
+    "atlas.atlas element select#atlas-scrub-win “Window”",
+    "atlas.atlas shortcut ArrowLeft",
+    "atlas.atlas shortcut ArrowRight",
+    "atlas.atlas shortcut End",
+    "atlas.atlas shortcut Home",
     "atlas.atlas timer setInterval ms > 0 ? ms : 700 in play"
    ],
    "parity": []
@@ -650,12 +666,12 @@
     "note": "*none*"
    },
    "code": [
-    "atlas.atlas element button.atlas-btn “Back”",
-    "atlas.atlas element button.atlas-btn “Next”",
-    "atlas.atlas element button.atlas-iconbtn “End tour”",
     "atlas.atlas element button.atlas-tab “Details”",
     "atlas.atlas element button.atlas-tab “History”",
     "atlas.atlas element button.atlas-tab “Views”",
+    "atlas.atlas element button.nb-btn “Back”",
+    "atlas.atlas element button.nb-btn “Next”",
+    "atlas.atlas element button.nb-ib “End tour”",
     "atlas.atlas handler click (b)",
     "atlas.atlas handler click (c)",
     "atlas.atlas handler click (r)",
@@ -680,11 +696,11 @@
    },
    "code": [
     "atlas.atlas command atlas.view(dynamic)",
-    "atlas.atlas element button.atlas-btn “Save”",
     "atlas.atlas element button.atlas-tab “Details”",
     "atlas.atlas element button.atlas-tab “History”",
     "atlas.atlas element button.atlas-tab “Views”",
-    "atlas.atlas element input#atlas-view-name “Save what is on screen”",
+    "atlas.atlas element button.nb-btn “Save view”",
+    "atlas.atlas element input#atlas-view-name “Name”",
     "atlas.atlas handler click (b)",
     "atlas.atlas handler click (c)",
     "atlas.atlas handler click (r)",
@@ -692,8 +708,13 @@
     "atlas.atlas handler click (row)",
     "atlas.atlas handler click (x)",
     "atlas.atlas handler keydown (c)",
+    "atlas.atlas kit_api ui.confirmDelete",
     "atlas.atlas shortcut  ",
+    "atlas.atlas shortcut ArrowLeft",
+    "atlas.atlas shortcut ArrowRight",
+    "atlas.atlas shortcut End",
     "atlas.atlas shortcut Enter",
+    "atlas.atlas shortcut Home",
     "atlas.atlas shortcut field"
    ],
    "parity": []
@@ -714,9 +735,9 @@
    "code": [
     "atlas.atlas command atlas.view(dynamic)",
     "atlas.atlas dynamic_call invokeCommand(lib, ctl, cmd)",
-    "atlas.atlas element button.atlas-btn “Publish view”",
-    "atlas.atlas element input.atlas-input “Library”",
-    "atlas.atlas element input.atlas-input “New control”"
+    "atlas.atlas element button.nb-btn “Publish view”",
+    "atlas.atlas element input#atlas-pub-ctl “Control name”",
+    "atlas.atlas element select#atlas-pub-lib “Library”"
    ],
    "parity": []
   },
@@ -794,7 +815,8 @@
     "note": "*none*"
    },
    "code": [
-    "atlas.atlas element button.atlas-menu-item “Show as a list”",
+    "atlas.atlas element button.atlas-cam-list “Show as a list”",
+    "atlas.atlas element button.atlas-lens-btn “Show as a list”",
     "atlas.atlas timer setTimeout 8000 in boot"
    ],
    "parity": []
@@ -813,6 +835,7 @@
     "note": "*none*"
    },
    "code": [
+    "atlas.atlas kit_api ui.route",
     "atlas.atlas route #hash"
    ],
    "parity": []
@@ -832,7 +855,7 @@
    },
    "code": [
     "atlas.atlas command atlas.index(dynamic)",
-    "atlas.atlas element button.atlas-menu-item “Rebuild map”"
+    "atlas.atlas element button.nb-btn “Rebuild map”"
    ],
    "parity": []
   },
@@ -847,7 +870,10 @@
     "refs": [],
     "note": "*none*"
    },
-   "code": [],
+   "code": [
+    "atlas.atlas handler click (ME)",
+    "atlas.atlas kit_api ui.drawer"
+   ],
    "parity": []
   },
   {
@@ -896,7 +922,10 @@
     "refs": [],
     "note": "*none*"
    },
-   "code": [],
+   "code": [
+    "atlas.atlas element button.atlas-plate “Panel”",
+    "atlas.atlas element button.nb-ib “Hide the panel”"
+   ],
    "parity": []
   }
  ],
@@ -1403,7 +1432,165 @@
   "app.https timer setTimeout 1400 in go": "kit: a shared kit control (⌂, the bell, the secure-address card), tested by the kit and parts tasks",
   "app.https storage localStorage nbs.": "kit: a shared kit control (⌂, the bell, the secure-address card), tested by the kit and parts tasks",
   "app.https route #hash": "kit: a shared kit control (⌂, the bell, the secure-address card), tested by the kit and parts tasks",
-  "app.scenedoc dynamic_call json(an array)`);\n        if (entry.key !== undefined && !/^[A-Za-z_][A-Za-z0-9_]*$/.test(entry.key)) push(DIAG.SD11, ...)": "internal: the 3D scene host (Marc's), unchanged by the move"
+  "app.scenedoc dynamic_call json(an array)`);\n        if (entry.key !== undefined && !/^[A-Za-z_][A-Za-z0-9_]*$/.test(entry.key)) push(DIAG.SD11, ...)": "internal: the 3D scene host (Marc's), unchanged by the move",
+  "atlas.atlas link ../app/index.html": "internal: the older-Newbound message links All apps (docs/kit.md)",
+  "atlas.atlas handler nb-details (document)": [
+   "ATLAS-13"
+  ],
+  "atlas.atlas handler nb-header-settings (document)": [
+   "ATLAS-24",
+   "ATLAS-23"
+  ],
+  "atlas.atlas handler nb-refresh (document)": "kit: back online after the connection bar, the page reloads",
+  "atlas.atlas handler click (ME)": [
+   "ATLAS-L01"
+  ],
+  "atlas.atlas shortcut ArrowRight": [
+   "ATLAS-09",
+   "ATLAS-26",
+   "ATLAS-28"
+  ],
+  "atlas.atlas shortcut ArrowLeft": [
+   "ATLAS-09",
+   "ATLAS-26",
+   "ATLAS-28"
+  ],
+  "atlas.atlas shortcut Home": [
+   "ATLAS-09",
+   "ATLAS-26",
+   "ATLAS-28"
+  ],
+  "atlas.atlas shortcut End": [
+   "ATLAS-09",
+   "ATLAS-26",
+   "ATLAS-28"
+  ],
+  "atlas.atlas shortcut alt+ctrl+meta+v": [
+   "ATLAS-05"
+  ],
+  "atlas.atlas shortcut alt+meta+V": [
+   "ATLAS-05"
+  ],
+  "atlas.atlas timer setTimeout 8000 in ready": "internal: the older-Newbound fallback when uiReady never comes (docs/kit.md)",
+  "atlas.atlas kit_api ui.confirmDelete": [
+   "ATLAS-28"
+  ],
+  "atlas.atlas kit_api ui.drawer": [
+   "ATLAS-L01"
+  ],
+  "atlas.atlas kit_api ui.route": [
+   "ATLAS-34"
+  ],
+  "atlas.atlas element button.atlas-lens-btn “Side view V”": [
+   "ATLAS-05"
+  ],
+  "atlas.atlas element button.atlas-lens-btn “Show as a list”": [
+   "ATLAS-33"
+  ],
+  "atlas.atlas element button.nb-ib “Pause”": [
+   "ATLAS-16"
+  ],
+  "atlas.atlas element button.nb-ib “Close possible paths”": [
+   "ATLAS-16"
+  ],
+  "atlas.atlas element button.nb-ib “End tour”": [
+   "ATLAS-27"
+  ],
+  "atlas.atlas element button.nb-btn “Back”": [
+   "ATLAS-27"
+  ],
+  "atlas.atlas element button.nb-btn “Next”": [
+   "ATLAS-27"
+  ],
+  "atlas.atlas element button.atlas-cam-side “Side view”": [
+   "ATLAS-05"
+  ],
+  "atlas.atlas element button.atlas-cam-list “Show as a list”": [
+   "ATLAS-33"
+  ],
+  "atlas.atlas element button.atlas-plate “Layers”": [
+   "ATLAS-02"
+  ],
+  "atlas.atlas element button.atlas-plate “Search the map”": [
+   "ATLAS-06"
+  ],
+  "atlas.atlas element button.atlas-legend-head “LAYERS”": [
+   "ATLAS-02"
+  ],
+  "atlas.atlas element button.nb-ib “Close layers”": [
+   "ATLAS-02"
+  ],
+  "atlas.atlas element button.atlas-plate “Panel”": [
+   "ATLAS-L04"
+  ],
+  "atlas.atlas element button.nb-ib “Hide the panel”": [
+   "ATLAS-L04"
+  ],
+  "atlas.atlas element button.nb-ib “Close Atlas settings”": [
+   "ATLAS-24",
+   "ATLAS-23"
+  ],
+  "atlas.atlas element button.nb-info “About Light up what was edited”": [
+   "ATLAS-13"
+  ],
+  "atlas.atlas element button.nb-sw": [
+   "ATLAS-04",
+   "ATLAS-23",
+   "ATLAS-24",
+   "ATLAS-25",
+   "ATLAS-26"
+  ],
+  "atlas.atlas element select#atlas-scrub-win “Window”": [
+   "ATLAS-26"
+  ],
+  "atlas.atlas element button.nb-btn “Play”": [
+   "ATLAS-26"
+  ],
+  "atlas.atlas element input#atlas-view-name “Name”": [
+   "ATLAS-28"
+  ],
+  "atlas.atlas element button.nb-btn “Save view”": [
+   "ATLAS-28"
+  ],
+  "atlas.atlas element select#atlas-pub-lib “Library”": [
+   "ATLAS-29"
+  ],
+  "atlas.atlas element input#atlas-pub-ctl “Control name”": [
+   "ATLAS-29"
+  ],
+  "atlas.atlas element button.nb-btn “Publish view”": [
+   "ATLAS-29"
+  ],
+  "atlas.atlas element button.nb-info “About Floor”": [
+   "ATLAS-13"
+  ],
+  "atlas.atlas element button.nb-info “About Motion”": [
+   "ATLAS-13"
+  ],
+  "atlas.atlas element button.nb-info “About Turn slowly”": [
+   "ATLAS-13"
+  ],
+  "atlas.atlas element button.nb-info “About Go to it”": [
+   "ATLAS-13"
+  ],
+  "atlas.atlas element button.nb-info “About Make room”": [
+   "ATLAS-13"
+  ],
+  "atlas.atlas element button.nb-info “About Ripple”": [
+   "ATLAS-13"
+  ],
+  "atlas.atlas element button.nb-btn “Replay the opening”": [
+   "ATLAS-08"
+  ],
+  "atlas.atlas element button.nb-info “About Replay the opening”": [
+   "ATLAS-13"
+  ],
+  "atlas.atlas element button.nb-btn “Rebuild map”": [
+   "ATLAS-35"
+  ],
+  "atlas.atlas element button.nb-info “About Rebuild map”": [
+   "ATLAS-13"
+  ]
  },
  "contracts": [
   {

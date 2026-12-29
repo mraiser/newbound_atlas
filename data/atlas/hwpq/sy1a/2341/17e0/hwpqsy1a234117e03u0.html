@@ -1,83 +1,49 @@
+<div class='data-control' data-control='app:tokens' hidden></div>
 <div class='data-control' data-control='app:ui:{}'></div>
 <div class='atlas'>
-  <header class='titlebar atlas-titlebar'>
-    <div class='data-control' data-control='app:home:{}' style='display:contents'></div>
-    <span class='nb-title'>Atlas</span>
-    <div class='atlas-tb-right'>
-      <div class='atlas-searchbox'>
-        <svg class='atlas-s-ic' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' aria-hidden='true'><circle cx='11' cy='11' r='7'/><path d='m20 20-3.5-3.5'/></svg>
-        <input class='atlas-search' type='search' placeholder='Search the map' autocomplete='off' aria-label='Search the map'>
-        <kbd>/</kbd>
-        <div class='atlas-results' role='listbox' hidden></div>
-      </div>
-      <button class='atlas-round atlas-search-toggle' type='button' aria-label='Search'><svg width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round'><circle cx='11' cy='11' r='7'/><path d='m20 20-3.5-3.5'/></svg></button>
-      <button class='atlas-round atlas-menu-btn' type='button' aria-expanded='false' aria-haspopup='true' aria-label='More'><svg width='22' height='22' viewBox='0 0 24 24' fill='currentColor'><circle cx='12' cy='5.5' r='1.8'/><circle cx='12' cy='12' r='1.8'/><circle cx='12' cy='18.5' r='1.8'/></svg></button>
-    </div>
-    <div class='atlas-pop atlas-menu' role='menu'>
-      <label class='atlas-menu-item'>
-        <span class='atlas-switch'><input type='checkbox' class='atlas-details-sw'><span></span></span>
-        <span>Show details</span>
-      </label>
-      <div class='atlas-menu-help'>Technical names and help text throughout.</div>
-      <div class='atlas-menu-sep'></div>
-      <div class='atlas-menu-sect'>THE FLOOR</div>
-      <label class='atlas-menu-item'><span class='atlas-switch'><input type='checkbox' class='atlas-wv-floor'><span></span></span><span>Floor</span></label>
-      <div class='atlas-menu-help'>A faint sheet under the map. It dents under what many things rely on: the deeper the dent, the more rely on it.</div>
-      <div class='atlas-menu-sect'>MOTION</div>
-      <label class='atlas-menu-item'><span class='atlas-switch'><input type='checkbox' class='atlas-wv-motion'><span></span></span><span>Motion</span></label>
-      <div class='atlas-menu-help'>The map turns, the floor waves and warps, the dents breathe, a pick ripples, and the camera and shapes glide into place. Off, they jump. While something is picked it all slows almost to a stop. <span class='atlas-wv-why' hidden></span></div>
-      <label class='atlas-menu-item atlas-wv-spin-row'><span class='atlas-switch'><input type='checkbox' class='atlas-wv-spin'><span></span></span><span>Turn slowly</span></label>
-      <div class='atlas-menu-help'>The whole map goes round clockwise, like a galaxy. It pauses while you drag.</div>
-      <div class='atlas-wv-speed'><span>Speed</span><input type='range' class='atlas-wv-speed-in' min='1' max='10' step='0.5' value='4' aria-label='Turn speed, 1 to 10'><span class='atlas-wv-speed-v'>4</span></div>
-      <div class='atlas-menu-sect sub'>WHEN YOU PICK SOMETHING</div>
-      <label class='atlas-menu-item'><span class='atlas-switch'><input type='checkbox' class='atlas-wv-fly'><span></span></span><span>Go to it</span></label>
-      <div class='atlas-menu-help'>The camera moves to it and follows it. Esc or a tap on empty space takes you back.</div>
-      <label class='atlas-menu-item'><span class='atlas-switch'><input type='checkbox' class='atlas-wv-room'><span></span></span><span>Make room</span></label>
-      <div class='atlas-menu-help'>What calls it spreads out above, what it calls spreads out below. Anything else nearby moves aside.</div>
-      <label class='atlas-menu-item atlas-wv-ripple-row'><span class='atlas-switch'><input type='checkbox' class='atlas-wv-ripple'><span></span></span><span>Ripple</span></label>
-      <div class='atlas-menu-help'>What depends on it bobs in turn: one step away first, then two, then three. Each bob drops a ring on the floor.</div>
-      <button class='atlas-menu-item atlas-wv-side' type='button'><svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M3 9h4c2 0 2.5 6 5 6s3-6 5-6h4'/></svg><span class='atlas-wv-side-label'>Side view</span><kbd>V</kbd></button>
-      <button class='atlas-menu-item atlas-wv-replay' type='button'><svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M4 12a8 8 0 1 0 2.4-5.7'/><path d='M4 4v5h5'/></svg><span>Replay the opening</span></button>
-      <div class='atlas-menu-help atlas-wv-replay-help'>The map grows out of this device again, as when Atlas opens.</div>
-      <div class='atlas-menu-sep'></div>
-      <button class='atlas-menu-item atlas-reindex' type='button'><svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round'><path d='M20 11a8 8 0 1 0-2.3 5.7'/><path d='M20 4v7h-7'/></svg>Rebuild map</button>
-      <button class='atlas-menu-item atlas-outline-btn' type='button'><svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round'><path d='M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01'/></svg><span class='atlas-outline-label'>Show as a list</span></button>
-      <div class='atlas-menu-sep'></div>
-      <div class='atlas-counts'></div>
-    </div>
-  </header>
-
+  <!-- DESIGN.md §X.6: the map fills the window; the shared header, the layers
+       list and the panel float over it as glass. -->
+  <div class='atlas-top'>
+    <div class='data-control atlas-hdr' data-control='app:header:{"title":"Atlas","help":"#help","settings":true}'></div>
+  </div>
+  <div class='nb-frame'><main data-region='center' class='atlas-main'>
   <div class='atlas-body'>
-    <section class='atlas-view'>
+    <section class='atlas-view' aria-label='The map'>
       <div class='atlas-viewer'></div>
       <div class='atlas-outline' hidden></div>
 
+      <!-- the lens bar, and the two view controls next to it (§X.2: what changes the view sits on the view) -->
       <div class='atlas-ov atlas-lensbar'>
-        <div class='atlas-seg' role='group' aria-label='Lens'>
-          <span class='atlas-seg-lab'>LENS</span>
+        <div class='atlas-seg atlas-plate' role='group' aria-label='Lens'>
+          <span class='atlas-seg-lab nb-mlabel'>LENS</span>
           <button class='atlas-lens-btn' type='button' data-lens='structure' aria-pressed='true'>Structure</button>
           <button class='atlas-lens-btn' type='button' data-lens='knowledge' aria-pressed='false'>Knowledge</button>
           <button class='atlas-lens-btn' type='button' data-lens='intent' aria-pressed='false'>Plans</button>
           <button class='atlas-lens-btn' type='button' data-lens='runtime' aria-pressed='false'>Live</button>
           <button class='atlas-lens-btn' type='button' data-lens='blast' aria-pressed='false'>Blast radius</button>
-          <button class='atlas-lens-btn atlas-more-btn' type='button' aria-haspopup='true' aria-expanded='false' aria-pressed='false'><span class='atlas-more-label'>More</span><svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='m6 9 6 6 6-6'/></svg></button>
+          <button class='atlas-lens-btn atlas-more-btn' type='button' aria-haspopup='true' aria-expanded='false' aria-pressed='false'><span class='atlas-more-label'>More</span><svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='m6 9 6 6 6-6'/></svg></button>
         </div>
+        <div class='atlas-views atlas-plate' role='group' aria-label='View'>
+          <button class='atlas-lens-btn atlas-wv-side' type='button' aria-pressed='false'><svg width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M3 9h4c2 0 2.5 6 5 6s3-6 5-6h4'/></svg><span class='atlas-wv-side-label'>Side view</span><kbd>V</kbd></button>
+          <button class='atlas-lens-btn atlas-outline-btn' type='button'><svg width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.75' stroke-linecap='round' aria-hidden='true'><path d='M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01'/></svg><span class='atlas-outline-label'>Show as a list</span></button>
+        </div>
+        <!-- the lens's note, on its own line under the lens bar (and the view plate when it wraps) -->
+        <div class='atlas-note-row'><div class='atlas-note' hidden></div></div>
       </div>
-      <div class='atlas-lens-menu' role='menu'></div>
-      <div class='atlas-note' hidden></div>
+      <div class='atlas-lens-menu' role='menu' aria-label='More lenses'></div>
 
-      <div class='atlas-ov atlas-paths' role='region' aria-label='Possible paths' hidden>
+      <div class='atlas-ov atlas-paths atlas-plate' role='region' aria-label='Possible paths' hidden>
         <div class='atlas-paths-row1'>
-          <span class='atlas-paths-ttl'><span class='atlas-paths-lab'><span class='atlas-dot'></span>POSSIBLE PATHS</span><span class='atlas-paths-from'></span></span>
-          <button class='atlas-iconbtn atlas-paths-play' type='button' aria-label='Pause'></button>
-          <button class='atlas-iconbtn plain atlas-paths-close' type='button' aria-label='Close possible paths'><svg width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round'><path d='M18 6 6 18M6 6l12 12'/></svg></button>
+          <span class='atlas-paths-ttl'><span class='atlas-paths-lab nb-mlabel'><span class='atlas-dot'></span>POSSIBLE PATHS</span><span class='atlas-paths-from'></span></span>
+          <button class='nb-ib atlas-paths-play' type='button' aria-label='Pause'></button>
+          <button class='nb-ib atlas-paths-close' type='button' aria-label='Close possible paths'><svg width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.75' stroke-linecap='round' aria-hidden='true'><path d='M18 6 6 18M6 6l12 12'/></svg></button>
         </div>
         <div class='atlas-paths-row2'>
           <div class='atlas-mini-seg atlas-paths-dir'>
             <button type='button' data-dir='down' aria-pressed='true'>What it calls ▸</button>
             <button type='button' data-dir='up' aria-pressed='false'>◂ What calls it</button>
           </div>
-          <span class='atlas-mini-lab'>STEPS</span>
+          <span class='atlas-mini-lab nb-mlabel'>STEPS</span>
           <div class='atlas-mini-seg atlas-paths-depth'>
             <button type='button' data-d='1' aria-pressed='false'>1</button><button type='button' data-d='2' aria-pressed='false'>2</button><button type='button' data-d='3' aria-pressed='true'>3</button><button type='button' data-d='4' aria-pressed='false'>4</button>
           </div>
@@ -85,96 +51,178 @@
         <div class='atlas-paths-note'>Read from the code: what <i>could</i> run next. This is not live traffic.</div>
       </div>
 
-      <div class='atlas-ov atlas-tourbar' role='region' aria-label='Tour' hidden>
-        <div class='atlas-tb-top'><span class='atlas-tb-lab'>TOUR</span><span class='atlas-tb-name'></span><span class='atlas-tb-count'></span>
-          <button class='atlas-iconbtn plain atlas-tb-close' type='button' aria-label='End tour'><svg width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round'><path d='M18 6 6 18M6 6l12 12'/></svg></button></div>
+      <div class='atlas-ov atlas-tourbar atlas-plate' role='region' aria-label='Tour' hidden>
+        <div class='atlas-tb-top'><span class='atlas-tb-lab nb-mlabel'>TOUR</span><span class='atlas-tb-name'></span><span class='atlas-tb-count'></span>
+          <button class='nb-ib atlas-tb-close' type='button' aria-label='End tour'><svg width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.75' stroke-linecap='round' aria-hidden='true'><path d='M18 6 6 18M6 6l12 12'/></svg></button></div>
         <div class='atlas-tb-title'></div>
         <div class='atlas-tb-text'></div>
-        <div class='atlas-tb-btns'><button class='atlas-btn atlas-tb-back' type='button'>Back</button><button class='atlas-btn primary atlas-tb-next' type='button'>Next</button></div>
+        <div class='atlas-tb-btns'><button class='nb-btn secondary atlas-tb-back' type='button'>Back</button><button class='nb-btn main atlas-tb-next' type='button'>Next</button></div>
       </div>
 
-      <div class='atlas-ov atlas-cam'>
-        <button type='button' class='atlas-zoom-in' data-tip='Zoom in' aria-label='Zoom in'><svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round'><path d='M12 5v14M5 12h14'/></svg></button>
-        <button type='button' class='atlas-zoom-out' data-tip='Zoom out' aria-label='Zoom out'><svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round'><path d='M5 12h14'/></svg></button>
+      <div class='atlas-ov atlas-cam atlas-plate' role='group' aria-label='Camera'>
+        <button type='button' class='atlas-zoom-in' data-tip='Zoom in' aria-label='Zoom in'><svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.75' stroke-linecap='round' aria-hidden='true'><path d='M12 5v14M5 12h14'/></svg></button>
+        <button type='button' class='atlas-zoom-out' data-tip='Zoom out' aria-label='Zoom out'><svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.75' stroke-linecap='round' aria-hidden='true'><path d='M5 12h14'/></svg></button>
         <span class='atlas-cam-sep'></span>
-        <button type='button' class='atlas-zoom-sel' data-tip='Zoom to selected  (F)' aria-label='Zoom to selected' disabled><svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round'><circle cx='12' cy='12' r='3.2'/><path d='M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4'/></svg></button>
-        <button type='button' class='atlas-zoom-all' data-tip='Whole map  (Esc)' aria-label='Whole map'><svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'/></svg></button>
-        <button type='button' class='atlas-side' data-tip='Side view  (V)' aria-label='Side view' aria-pressed='false'><svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 9h4c2 0 2.5 6 5 6s3-6 5-6h4'/></svg></button>
-      </div>
-
-      <div class='atlas-ov atlas-legend'>
-        <button class='atlas-legend-head' type='button' aria-expanded='true'>
-          <span class='atlas-legend-t'>LEGEND</span>
-          <svg class='atlas-chev' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='m6 9 6 6 6-6'/></svg>
-        </button>
-        <div class='atlas-legend-body'></div>
+        <button type='button' class='atlas-zoom-sel' data-tip='Zoom to selected  (F)' aria-label='Zoom to selected' disabled><svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.75' stroke-linecap='round' aria-hidden='true'><circle cx='12' cy='12' r='3.2'/><path d='M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4'/></svg></button>
+        <button type='button' class='atlas-zoom-all' data-tip='Whole map  (Esc)' aria-label='Whole map'><svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'/></svg></button>
+        <!-- on phones the two view controls join the camera stack (no room beside the lens bar) -->
+        <button type='button' class='atlas-cam-side' data-tip='Side view  (V)' aria-label='Side view' aria-pressed='false'><svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M3 9h4c2 0 2.5 6 5 6s3-6 5-6h4'/></svg></button>
+        <button type='button' class='atlas-cam-list' data-tip='Show as a list' aria-label='Show as a list'><svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.75' stroke-linecap='round' aria-hidden='true'><path d='M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01'/></svg></button>
       </div>
 
       <div class='atlas-ov atlas-arrange'>
         <div class='atlas-arr-menu' role='menu' aria-label='Arrange the map by'></div>
-        <button class='atlas-arr-btn' type='button' aria-haspopup='true' aria-expanded='false'><svg width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='2.2'/><circle cx='12' cy='12' r='6'/><circle cx='12' cy='12' r='10'/><path d='M12 2v4'/></svg><span class='atlas-arr-lab'>ARRANGE</span><span class='atlas-arr-cur'>Map</span><svg class='atlas-arr-chev' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='m6 15 6-6 6 6'/></svg></button>
+        <button class='atlas-arr-btn atlas-plate' type='button' aria-haspopup='true' aria-expanded='false'><svg width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><circle cx='12' cy='12' r='2.2'/><circle cx='12' cy='12' r='6'/><circle cx='12' cy='12' r='10'/><path d='M12 2v4'/></svg><span class='atlas-arr-lab nb-mlabel'>ARRANGE</span><span class='atlas-arr-cur'>Map</span><svg class='atlas-arr-chev' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='m6 15 6-6 6 6'/></svg></button>
+      </div>
+
+      <!-- phones: Layers opens as a sheet from this button, the map's search from the other -->
+      <div class='atlas-ov atlas-phonebar'>
+        <button class='atlas-plate atlas-layers-btn' type='button' aria-expanded='false'><svg width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='m12 3 9 5-9 5-9-5 9-5z'/><path d='m3 13 9 5 9-5'/></svg><span>Layers</span></button>
+        <button class='atlas-plate atlas-search-toggle' type='button' aria-label='Search the map' aria-expanded='false'><svg width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.75' stroke-linecap='round' aria-hidden='true'><circle cx='11' cy='11' r='7'/><path d='m20 20-3.5-3.5'/></svg></button>
       </div>
     </section>
 
-    <aside class='atlas-side'>
-      <nav class='atlas-tabs' role='tablist'>
-        <button class='atlas-tab' type='button' role='tab' data-tab='details' aria-selected='true'>Details</button>
-        <button class='atlas-tab' type='button' role='tab' data-tab='history' aria-selected='false'>History</button>
-        <button class='atlas-tab' type='button' role='tab' data-tab='views' aria-selected='false'>Views</button>
-      </nav>
+    <!-- the layers list (§X.4, §X.6): see-through, 220 px, under the header.
+         The map's own search sits on top of it (§X.4). -->
+    <nav class='atlas-legend atlas-glass' aria-label='Layers'>
+      <div class='atlas-searchbox'>
+        <!-- the map's own search: the kit's page search (ui.pagefind), mounted in uiReady -->
+        <div class='atlas-results' role='listbox' aria-label='Matches' hidden></div>
+      </div>
+      <div class='atlas-legend-top'>
+        <button class='atlas-legend-head' type='button' aria-expanded='true'>
+          <span class='atlas-legend-t nb-mlabel'>LAYERS</span>
+          <svg class='atlas-chev' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='m6 9 6 6 6-6'/></svg>
+        </button>
+        <button class='nb-ib atlas-legend-x' type='button' aria-label='Close layers'><svg width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.75' stroke-linecap='round' aria-hidden='true'><path d='M18 6 6 18M6 6l12 12'/></svg></button>
+      </div>
+      <div class='atlas-legend-body'></div>
+    </nav>
+
+    <!-- the panel (§X.6, Alex's Dec 20 answers 1 A and 2 A): a 420 px glass drawer,
+         open when Atlas starts; ✕ hides it, picking something brings it back.
+         ⚙ shows Atlas settings in the same place: one drawer at a time. -->
+    <button class='atlas-plate atlas-panel-open' type='button' hidden><svg width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><rect x='3' y='4' width='18' height='16' rx='2'/><path d='M15 4v16'/></svg><span>Panel</span></button>
+    <aside class='atlas-panel atlas-glass' aria-label='Details, history and views'>
+      <div class='atlas-panel-h atlas-panel-tabs'>
+        <div class='atlas-tabs' role='tablist' aria-label='Panel'>
+          <button class='atlas-tab' type='button' role='tab' data-tab='details' aria-selected='true'>Details</button>
+          <button class='atlas-tab' type='button' role='tab' data-tab='history' aria-selected='false'>History</button>
+          <button class='atlas-tab' type='button' role='tab' data-tab='views' aria-selected='false'>Views</button>
+        </div>
+        <button class='nb-ib atlas-panel-x' type='button' aria-label='Hide the panel'><svg width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.75' stroke-linecap='round' aria-hidden='true'><path d='M18 6 6 18M6 6l12 12'/></svg></button>
+      </div>
+      <div class='atlas-panel-h atlas-panel-set' hidden>
+        <h2 class='atlas-set-h'>Atlas settings</h2>
+        <button class='nb-ib atlas-set-x' type='button' aria-label='Close Atlas settings'><svg width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.75' stroke-linecap='round' aria-hidden='true'><path d='M18 6 6 18M6 6l12 12'/></svg></button>
+      </div>
       <div class='atlas-panes'>
         <div class='atlas-pane on' data-pane='details'>
           <div class='atlas-card'></div>
         </div>
         <div class='atlas-pane' data-pane='history'>
-          <span class='atlas-label'>Replay edits</span>
-          <label class='atlas-toggle-row'>
-            <span class='atlas-switch'><input type='checkbox' class='atlas-scrub-on' aria-label='Replay edits'><span></span></span>
-            <span>Light up what was edited</span>
-          </label>
-          <p class='atlas-help'>Drag through the recorded edits. Only what was edited in the window before the handle stays lit. Nothing is reloaded.</p>
+          <span class='atlas-label nb-mlabel'>REPLAY EDITS</span>
+          <div class='nb-setrow atlas-setrow'>
+            <span class='nb-setrow-t' id='atlas-scrub-l'>Light up what was edited<button type='button' class='nb-info' aria-label='About Light up what was edited' data-info='{"text":["Drag through the recorded edits. Only what was edited in the window before the handle stays lit.","Nothing is reloaded."]}'></button></span>
+            <button type='button' class='nb-sw atlas-scrub-on' role='switch' aria-checked='false' aria-labelledby='atlas-scrub-l'><i aria-hidden='true'></i></button>
+          </div>
           <input type='range' class='atlas-range atlas-scrub-range' min='0' max='1' step='1000' value='1' disabled aria-label='Point in time'>
           <div class='atlas-scrub-label' hidden></div>
           <div class='atlas-sect'>
-            <span class='atlas-label'>Window</span>
-            <div class='atlas-field'>
-              <select class='atlas-input atlas-scrub-win' aria-label='How far back an edit stays lit'>
-                <option value='3600000'>Last hour before the handle</option>
-                <option value='86400000' selected>Last day before the handle</option>
-                <option value='604800000'>Last week before the handle</option>
-                <option value='0'>Everything before the handle</option>
-              </select>
-              <button class='atlas-btn atlas-scrub-play' type='button' disabled>Play</button>
+            <div class='nb-field'>
+              <label class='nb-label' for='atlas-scrub-win'>Window</label>
+              <div class='atlas-field'>
+                <select class='nb-input atlas-scrub-win' id='atlas-scrub-win' aria-describedby='atlas-scrub-win-h'>
+                  <option value='3600000'>Last hour before the handle</option>
+                  <option value='86400000' selected>Last day before the handle</option>
+                  <option value='604800000'>Last week before the handle</option>
+                  <option value='0'>Everything before the handle</option>
+                </select>
+                <button class='nb-btn secondary atlas-scrub-play' type='button' disabled>Play</button>
+              </div>
+              <p class='nb-help' id='atlas-scrub-win-h'>How far back an edit stays lit.</p>
             </div>
           </div>
         </div>
         <div class='atlas-pane' data-pane='views'>
-          <span class='atlas-label'>Tours</span>
+          <span class='atlas-label nb-mlabel'>TOURS</span>
           <div class='atlas-tour-list'></div>
           <div class='atlas-sect'>
-            <span class='atlas-label'>Saved on this device</span>
+            <span class='atlas-label nb-mlabel'>SAVED ON THIS DEVICE</span>
             <div class='atlas-view-list'></div>
           </div>
           <div class='atlas-sect'>
-            <label class='atlas-label' for='atlas-view-name'>Save what is on screen</label>
-            <div class='atlas-field'>
-              <input class='atlas-input atlas-view-name' id='atlas-view-name' type='text' maxlength='64' placeholder='Name'>
-              <button class='atlas-btn atlas-view-save' type='button'>Save</button>
+            <span class='atlas-label nb-mlabel'>SAVE WHAT IS ON SCREEN</span>
+            <div class='nb-field'>
+              <label class='nb-label' for='atlas-view-name'>Name</label>
+              <div class='atlas-field'>
+                <input class='nb-input atlas-view-name' id='atlas-view-name' type='text' maxlength='64' autocomplete='off' aria-describedby='atlas-view-help'>
+                <button class='nb-btn secondary atlas-view-save' type='button'>Save view</button>
+              </div>
+              <p class='nb-help' id='atlas-view-help'>Keeps the lens, filters, selection, search and pins. Stays on this device only.</p>
             </div>
-            <p class='atlas-help'>Keeps the lens, filters, selection, search and pins. Stays on this device only.</p>
           </div>
           <div class='atlas-sect'>
-            <span class='atlas-label'>Publish as a control</span>
-            <div class='atlas-field' style='margin-bottom:8px'>
-              <input class='atlas-input atlas-pub-lib' type='text' placeholder='Library' aria-label='Library'>
-              <input class='atlas-input atlas-pub-ctl' type='text' placeholder='New control' aria-label='New control'>
+            <span class='atlas-label nb-mlabel'>PUBLISH AS A CONTROL</span>
+            <div class='nb-field'>
+              <label class='nb-label' for='atlas-pub-lib'>Library</label>
+              <select class='nb-input atlas-pub-lib' id='atlas-pub-lib'></select>
             </div>
-            <button class='atlas-btn atlas-pub-go' type='button'>Publish view</button>
-            <p class='atlas-help'>Writes a static 3D copy of this view as a new control. Only admins can open it until you share it.</p>
+            <div class='nb-field'>
+              <label class='nb-label' for='atlas-pub-ctl'>Control name</label>
+              <input class='nb-input atlas-pub-ctl' id='atlas-pub-ctl' type='text' autocomplete='off' aria-describedby='atlas-pub-rule'>
+              <p class='nb-help' id='atlas-pub-rule'>Letters, digits, - and _.</p>
+            </div>
+            <div class='atlas-btnrow'><button class='nb-btn secondary atlas-pub-go' type='button'>Publish view</button></div>
+            <p class='nb-help'>Writes a static 3D copy of this view as a new control. Only admins can open it until you share it.</p>
           </div>
-          <div class='atlas-view-say' hidden></div>
+          <div class='atlas-view-say' role='status' hidden></div>
+        </div>
+        <!-- ⚙ Atlas settings (was the ⋮ menu): they apply at once, so no footer.
+             Each one's explanation is in its ⓘ (Show details), Alex's Dec 22 answer. -->
+        <div class='atlas-pane atlas-settings' data-pane='settings'>
+          <span class='atlas-label nb-mlabel'>THE FLOOR</span>
+          <div class='nb-setrow atlas-setrow'>
+            <span class='nb-setrow-t' id='atlas-l-floor'>Floor<button type='button' class='nb-info' aria-label='About Floor' data-info='{"text":"A faint sheet under the map. It dents under what many things rely on: the deeper the dent, the more rely on it."}'></button></span>
+            <button type='button' class='nb-sw atlas-wv-floor' role='switch' aria-checked='false' aria-labelledby='atlas-l-floor'><i aria-hidden='true'></i></button>
+          </div>
+          <span class='atlas-label nb-mlabel'>MOTION</span>
+          <div class='nb-setrow atlas-setrow'>
+            <span class='nb-setrow-t' id='atlas-l-motion'>Motion<button type='button' class='nb-info' aria-label='About Motion' data-info='{"text":["The map turns, the floor waves and warps, the dents breathe, a pick ripples, and the camera and shapes glide into place. Off, they jump.","While something is picked it all slows almost to a stop."]}'></button></span>
+            <button type='button' class='nb-sw atlas-wv-motion' role='switch' aria-checked='false' aria-labelledby='atlas-l-motion'><i aria-hidden='true'></i></button>
+          </div>
+          <p class='nb-help atlas-wv-why' hidden></p>
+          <div class='nb-setrow atlas-setrow atlas-wv-spin-row'>
+            <span class='nb-setrow-t' id='atlas-l-spin'>Turn slowly<button type='button' class='nb-info' aria-label='About Turn slowly' data-info='{"text":"The whole map goes round clockwise, like a galaxy. It pauses while you drag."}'></button></span>
+            <button type='button' class='nb-sw atlas-wv-spin' role='switch' aria-checked='false' aria-labelledby='atlas-l-spin'><i aria-hidden='true'></i></button>
+          </div>
+          <div class='atlas-wv-speed'><span aria-hidden='true'>Speed</span><input type='range' class='atlas-wv-speed-in' min='1' max='10' step='0.5' value='4' aria-label='Turn speed, 1 to 10'><span class='atlas-wv-speed-v'>4</span></div>
+          <span class='atlas-label nb-mlabel'>WHEN YOU PICK SOMETHING</span>
+          <div class='nb-setrow atlas-setrow'>
+            <span class='nb-setrow-t' id='atlas-l-fly'>Go to it<button type='button' class='nb-info' aria-label='About Go to it' data-info='{"text":"The camera moves to it and follows it. Esc or a tap on empty space takes you back."}'></button></span>
+            <button type='button' class='nb-sw atlas-wv-fly' role='switch' aria-checked='false' aria-labelledby='atlas-l-fly'><i aria-hidden='true'></i></button>
+          </div>
+          <div class='nb-setrow atlas-setrow'>
+            <span class='nb-setrow-t' id='atlas-l-room'>Make room<button type='button' class='nb-info' aria-label='About Make room' data-info='{"text":"What calls it spreads out above, what it calls spreads out below. Anything else nearby moves aside."}'></button></span>
+            <button type='button' class='nb-sw atlas-wv-room' role='switch' aria-checked='false' aria-labelledby='atlas-l-room'><i aria-hidden='true'></i></button>
+          </div>
+          <div class='nb-setrow atlas-setrow atlas-wv-ripple-row'>
+            <span class='nb-setrow-t' id='atlas-l-ripple'>Ripple<button type='button' class='nb-info' aria-label='About Ripple' data-info='{"text":"What depends on it bobs in turn: one step away first, then two, then three. Each bob drops a ring on the floor."}'></button></span>
+            <button type='button' class='nb-sw atlas-wv-ripple' role='switch' aria-checked='false' aria-labelledby='atlas-l-ripple'><i aria-hidden='true'></i></button>
+          </div>
+          <span class='atlas-label nb-mlabel'>MAP</span>
+          <div class='atlas-btnrow'>
+            <button class='nb-btn secondary atlas-wv-replay' type='button'>Replay the opening</button>
+            <button type='button' class='nb-info' aria-label='About Replay the opening' data-info='{"text":"The map grows out of this device again, as when Atlas opens."}'></button>
+          </div>
+          <div class='atlas-btnrow'>
+            <button class='nb-btn secondary atlas-reindex' type='button'>Rebuild map</button>
+            <button type='button' class='nb-info' aria-label='About Rebuild map' data-info='{"text":"Reads every library again. Atlas also rebuilds a library by itself when its files change."}'></button>
+          </div>
+          <div class='atlas-counts'></div>
         </div>
       </div>
     </aside>
   </div>
+  </main></div>
 </div>
