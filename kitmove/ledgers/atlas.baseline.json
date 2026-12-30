@@ -1,0 +1,2474 @@
+{
+ "source": "this checkout (00b4175f73)",
+ "taken": "2026-12-29 22:58:00",
+ "tasks": {
+  "map": "pass",
+  "kinds": "pass",
+  "layers-fold": "pass",
+  "search": "pass",
+  "no-match": "pass",
+  "camera": "pass",
+  "lenses": "pass",
+  "paths": "pass",
+  "details-switch": "pass",
+  "arrange": "pass",
+  "history": "fail",
+  "tour": "pass",
+  "open-in-dev": "pass",
+  "focus-address": "pass",
+  "outline": "pass",
+  "list-address": "pass",
+  "signed-out": "pass",
+  "non-admin": "pass",
+  "old-newbound": "pass",
+  "no-ui-ready": "pass",
+  "theme-tabs": "pass",
+  "settings": "pass",
+  "rebuild": "pass",
+  "views": "pass",
+  "view-kept": "pass",
+  "publish": "pass",
+  "edit": "pass",
+  "peers": "pass",
+  "keyboard": "pass",
+  "narrow": "pass",
+  "theme-follows-person": "fail"
+ },
+ "calls": {
+  "edit": [
+   "app.read(id=controls,lib=atlas)",
+   "app.read(id=<record id>,lib=atlas)",
+   "app.read(id=controls,lib=app)",
+   "app.read(id=<record id>,lib=app)",
+   "app.theme()",
+   "app.read(id=controls,lib=dev)",
+   "app.read(id=<record id>,lib=dev)",
+   "dev.list_plugins(@via=exec)",
+   "app.read(id=tasklists,lib=runtime)",
+   "app.newlib(lib=runtime,readers=[list],writers=[list])",
+   "app.sub:ALERT()",
+   "app.sub:ALERTS_CHANGED()",
+   "app.kinds(@via=exec)",
+   "atlas.graph(@via=exec,depth=0,focus=,kinds=all)",
+   "app.away(@via=exec,seq=0)",
+   "atlas.view(@via=exec,name=,op=list,view=dict)",
+   "atlas.view(@via=exec,name=,op=load,view=dict)",
+   "atlas.node(@via=exec,addr=security)",
+   "dev.set_library_meta(@via=exec,desc=Users, groups and who may run what (kitmove).,groups=,lib=security)",
+   "atlas.index(@via=exec,lib=security)",
+   "app.since(@via=exec,seq=0)"
+  ],
+  "keyboard": [
+   "app.read(id=controls,lib=atlas)",
+   "app.read(id=<record id>,lib=atlas)",
+   "app.read(id=controls,lib=app)",
+   "app.read(id=<record id>,lib=app)",
+   "app.theme()",
+   "app.read(id=controls,lib=dev)",
+   "app.read(id=<record id>,lib=dev)",
+   "dev.list_plugins(@via=exec)",
+   "app.read(id=tasklists,lib=runtime)",
+   "app.newlib(lib=runtime,readers=[list],writers=[list])",
+   "app.sub:ALERT()",
+   "app.sub:ALERTS_CHANGED()",
+   "app.kinds(@via=exec)",
+   "atlas.graph(@via=exec,depth=0,focus=,kinds=all)",
+   "app.away(@via=exec,seq=0)",
+   "atlas.view(@via=exec,name=,op=list,view=dict)",
+   "atlas.view(@via=exec,name=,op=load,view=dict)",
+   "atlas.node(@via=exec,addr=app.app)",
+   "app.since(@via=exec,seq=0)"
+  ],
+  "arrange": [
+   "app.read(id=controls,lib=atlas)",
+   "app.read(id=<record id>,lib=atlas)",
+   "app.read(id=controls,lib=app)",
+   "app.read(id=<record id>,lib=app)",
+   "app.theme()",
+   "app.read(id=controls,lib=dev)",
+   "app.read(id=<record id>,lib=dev)",
+   "dev.list_plugins(@via=exec)",
+   "app.read(id=tasklists,lib=runtime)",
+   "app.sub:ALERT()",
+   "app.sub:ALERTS_CHANGED()",
+   "app.kinds(@via=exec)",
+   "app.away(@via=exec,seq=0)",
+   "atlas.graph(@via=exec,depth=0,focus=,kinds=all)",
+   "atlas.view(@via=exec,name=,op=list,view=dict)",
+   "atlas.view(@via=exec,name=,op=load,view=dict)",
+   "app.since(@via=exec,seq=0)"
+  ],
+  "camera": [
+   "app.read(id=controls,lib=atlas)",
+   "app.read(id=<record id>,lib=atlas)",
+   "app.read(id=controls,lib=app)",
+   "app.read(id=<record id>,lib=app)",
+   "app.theme()",
+   "app.read(id=controls,lib=dev)",
+   "app.read(id=<record id>,lib=dev)",
+   "dev.list_plugins(@via=exec)",
+   "app.read(id=tasklists,lib=runtime)",
+   "app.sub:ALERT()",
+   "app.sub:ALERTS_CHANGED()",
+   "app.kinds(@via=exec)",
+   "atlas.graph(@via=exec,depth=0,focus=,kinds=all)",
+   "app.away(@via=exec,seq=0)",
+   "atlas.view(@via=exec,name=,op=list,view=dict)",
+   "atlas.view(@via=exec,name=,op=load,view=dict)",
+   "atlas.node(@via=exec,addr=app.app)",
+   "app.since(@via=exec,seq=0)"
+  ],
+  "details-switch": [
+   "app.read(id=controls,lib=atlas)",
+   "app.read(id=<record id>,lib=atlas)",
+   "app.read(id=controls,lib=app)",
+   "app.read(id=<record id>,lib=app)",
+   "app.theme()",
+   "app.read(id=controls,lib=dev)",
+   "app.read(id=<record id>,lib=dev)",
+   "dev.list_plugins(@via=exec)",
+   "app.read(id=tasklists,lib=runtime)",
+   "app.sub:ALERT()",
+   "app.sub:ALERTS_CHANGED()",
+   "app.kinds(@via=exec)",
+   "atlas.graph(@via=exec,depth=0,focus=,kinds=all)",
+   "app.away(@via=exec,seq=0)",
+   "atlas.view(@via=exec,name=,op=list,view=dict)",
+   "atlas.view(@via=exec,name=,op=load,view=dict)",
+   "atlas.node(@via=exec,addr=app.app.libs)"
+  ],
+  "focus-address": [
+   "app.read(id=controls,lib=atlas)",
+   "app.read(id=<record id>,lib=atlas)",
+   "app.read(id=controls,lib=app)",
+   "app.read(id=<record id>,lib=app)",
+   "app.theme()",
+   "app.read(id=controls,lib=dev)",
+   "app.read(id=<record id>,lib=dev)",
+   "dev.list_plugins(@via=exec)",
+   "app.read(id=tasklists,lib=runtime)",
+   "app.sub:ALERT()",
+   "app.sub:ALERTS_CHANGED()",
+   "app.kinds(@via=exec)",
+   "atlas.graph(@via=exec,depth=0,focus=,kinds=all)",
+   "app.away(@via=exec,seq=0)",
+   "atlas.view(@via=exec,name=,op=list,view=dict)",
+   "atlas.view(@via=exec,name=,op=load,view=dict)",
+   "atlas.node(@via=exec,addr=security.security)"
+  ],
+  "history": [
+   "app.read(id=controls,lib=atlas)",
+   "app.read(id=<record id>,lib=atlas)",
+   "app.read(id=controls,lib=app)",
+   "app.read(id=<record id>,lib=app)",
+   "app.theme()",
+   "app.read(id=controls,lib=dev)",
+   "app.read(id=<record id>,lib=dev)",
+   "dev.list_plugins(@via=exec)",
+   "app.read(id=tasklists,lib=runtime)",
+   "app.sub:ALERT()",
+   "app.sub:ALERTS_CHANGED()",
+   "app.kinds(@via=exec)",
+   "atlas.graph(@via=exec,depth=0,focus=,kinds=all)",
+   "app.away(@via=exec,seq=0)",
+   "atlas.view(@via=exec,name=,op=list,view=dict)",
+   "atlas.view(@via=exec,name=,op=load,view=dict)"
+  ],
+  "kinds": [
+   "app.read(id=controls,lib=atlas)",
+   "app.read(id=<record id>,lib=atlas)",
+   "app.read(id=controls,lib=app)",
+   "app.read(id=<record id>,lib=app)",
+   "app.theme()",
+   "app.read(id=controls,lib=dev)",
+   "app.read(id=<record id>,lib=dev)",
+   "dev.list_plugins(@via=exec)",
+   "app.read(id=tasklists,lib=runtime)",
+   "app.sub:ALERT()",
+   "app.sub:ALERTS_CHANGED()",
+   "app.kinds(@via=exec)",
+   "atlas.graph(@via=exec,depth=0,focus=,kinds=all)",
+   "app.away(@via=exec,seq=0)",
+   "atlas.view(@via=exec,name=,op=list,view=dict)",
+   "atlas.view(@via=exec,name=,op=load,view=dict)"
+  ],
+  "layers-fold": [
+   "app.read(id=controls,lib=atlas)",
+   "app.read(id=<record id>,lib=atlas)",
+   "app.read(id=controls,lib=app)",
+   "app.read(id=<record id>,lib=app)",
+   "app.theme()",
+   "app.read(id=controls,lib=dev)",
+   "app.read(id=<record id>,lib=dev)",
+   "dev.list_plugins(@via=exec)",
+   "app.read(id=tasklists,lib=runtime)",
+   "app.sub:ALERT()",
+   "app.sub:ALERTS_CHANGED()",
+   "app.kinds(@via=exec)",
+   "atlas.graph(@via=exec,depth=0,focus=,kinds=all)",
+   "app.away(@via=exec,seq=0)",
+   "atlas.view(@via=exec,name=,op=list,view=dict)",
+   "atlas.view(@via=exec,name=,op=load,view=dict)"
+  ],
+  "lenses": [
+   "app.read(id=controls,lib=atlas)",
+   "app.read(id=<record id>,lib=atlas)",
+   "app.read(id=controls,lib=app)",
+   "app.read(id=<record id>,lib=app)",
+   "app.theme()",
+   "app.read(id=controls,lib=dev)",
+   "app.read(id=<record id>,lib=dev)",
+   "dev.list_plugins(@via=exec)",
+   "app.read(id=tasklists,lib=runtime)",
+   "app.sub:ALERT()",
+   "app.sub:ALERTS_CHANGED()",
+   "app.kinds(@via=exec)",
+   "atlas.graph(@via=exec,depth=0,focus=,kinds=all)",
+   "app.away(@via=exec,seq=0)",
+   "atlas.view(@via=exec,name=,op=list,view=dict)",
+   "atlas.view(@via=exec,name=,op=load,view=dict)",
+   "atlas.node(@via=exec,addr=app.app.libs)",
+   "app.since(@via=exec,seq=0)",
+   "atlas.history(@via=exec,lib=,limit=<number>,since=<time>)"
+  ],
+  "list-address": [
+   "app.read(id=controls,lib=atlas)",
+   "app.read(id=<record id>,lib=atlas)",
+   "app.read(id=controls,lib=app)",
+   "app.read(id=<record id>,lib=app)",
+   "app.theme()",
+   "app.read(id=controls,lib=dev)",
+   "app.read(id=<record id>,lib=dev)",
+   "dev.list_plugins(@via=exec)",
+   "app.read(id=tasklists,lib=runtime)",
+   "app.sub:ALERT()",
+   "app.sub:ALERTS_CHANGED()",
+   "app.kinds(@via=exec)",
+   "atlas.graph(@via=exec,depth=0,focus=,kinds=all)",
+   "app.away(@via=exec,seq=0)",
+   "atlas.view(@via=exec,name=,op=list,view=dict)",
+   "atlas.view(@via=exec,name=,op=load,view=dict)"
+  ],
+  "map": [
+   "app.read(id=controls,lib=atlas)",
+   "app.read(id=<record id>,lib=atlas)",
+   "app.read(id=controls,lib=app)",
+   "app.read(id=<record id>,lib=app)",
+   "app.theme()",
+   "app.read(id=controls,lib=dev)",
+   "app.read(id=<record id>,lib=dev)",
+   "dev.list_plugins(@via=exec)",
+   "app.read(id=tasklists,lib=runtime)",
+   "app.newlib(lib=runtime,readers=[list],writers=[list])",
+   "app.sub:ALERT()",
+   "app.sub:ALERTS_CHANGED()",
+   "app.kinds(@via=exec)",
+   "atlas.graph(@via=exec,depth=0,focus=,kinds=all)",
+   "app.away(@via=exec,seq=0)",
+   "atlas.view(@via=exec,name=,op=list,view=dict)",
+   "atlas.view(@via=exec,name=,op=load,view=dict)"
+  ],
+  "no-match": [
+   "app.read(id=controls,lib=atlas)",
+   "app.read(id=<record id>,lib=atlas)",
+   "app.read(id=controls,lib=app)",
+   "app.read(id=<record id>,lib=app)",
+   "app.theme()",
+   "app.read(id=controls,lib=dev)",
+   "app.read(id=<record id>,lib=dev)",
+   "dev.list_plugins(@via=exec)",
+   "app.read(id=tasklists,lib=runtime)",
+   "app.sub:ALERT()",
+   "app.sub:ALERTS_CHANGED()",
+   "app.kinds(@via=exec)",
+   "atlas.graph(@via=exec,depth=0,focus=,kinds=all)",
+   "app.away(@via=exec,seq=0)",
+   "atlas.view(@via=exec,name=,op=list,view=dict)",
+   "atlas.view(@via=exec,name=,op=load,view=dict)"
+  ],
+  "no-ui-ready": [
+   "app.read(id=controls,lib=atlas)",
+   "app.read(id=<record id>,lib=atlas)",
+   "app.read(id=controls,lib=app)",
+   "app.read(id=<record id>,lib=app)",
+   "app.theme()",
+   "app.read(id=controls,lib=dev)",
+   "app.read(id=<record id>,lib=dev)",
+   "dev.list_plugins(@via=exec)",
+   "app.read(id=tasklists,lib=runtime)",
+   "app.sub:ALERT()",
+   "app.sub:ALERTS_CHANGED()",
+   "app.kinds(@via=exec)",
+   "atlas.graph(@via=exec,depth=0,focus=,kinds=all)",
+   "app.away(@via=exec,seq=0)",
+   "atlas.view(@via=exec,name=,op=list,view=dict)",
+   "atlas.view(@via=exec,name=,op=load,view=dict)"
+  ],
+  "non-admin": [
+   "app.read(id=controls,lib=atlas)",
+   "app.read(id=<record id>,lib=atlas)"
+  ],
+  "old-newbound": [
+   "app.read(id=controls,lib=atlas)",
+   "app.read(id=<record id>,lib=atlas)",
+   "app.read(id=controls,lib=app)",
+   "app.read(id=<record id>,lib=app)",
+   "app.theme()",
+   "app.read(id=controls,lib=dev)",
+   "app.read(id=<record id>,lib=dev)",
+   "dev.list_plugins(@via=exec)",
+   "app.read(id=tasklists,lib=runtime)",
+   "app.sub:ALERT()",
+   "app.sub:ALERTS_CHANGED()",
+   "app.kinds(@via=exec)",
+   "atlas.graph(@via=exec,depth=0,focus=,kinds=all)",
+   "app.away(@via=exec,seq=0)",
+   "atlas.view(@via=exec,name=,op=list,view=dict)",
+   "atlas.view(@via=exec,name=,op=load,view=dict)"
+  ],
+  "open-in-dev": [
+   "app.read(id=controls,lib=atlas)",
+   "app.read(id=<record id>,lib=atlas)",
+   "app.read(id=controls,lib=app)",
+   "app.read(id=<record id>,lib=app)",
+   "app.theme()",
+   "app.read(id=controls,lib=dev)",
+   "app.read(id=<record id>,lib=dev)",
+   "dev.list_plugins(@via=exec)",
+   "app.read(id=tasklists,lib=runtime)",
+   "app.sub:ALERT()",
+   "app.sub:ALERTS_CHANGED()",
+   "app.kinds(@via=exec)",
+   "atlas.graph(@via=exec,depth=0,focus=,kinds=all)",
+   "app.away(@via=exec,seq=0)",
+   "atlas.view(@via=exec,name=,op=list,view=dict)",
+   "atlas.view(@via=exec,name=,op=load,view=dict)",
+   "atlas.node(@via=exec,addr=app.app.libs)"
+  ],
+  "outline": [
+   "app.read(id=controls,lib=atlas)",
+   "app.read(id=<record id>,lib=atlas)",
+   "app.read(id=controls,lib=app)",
+   "app.read(id=<record id>,lib=app)",
+   "app.theme()",
+   "app.read(id=controls,lib=dev)",
+   "app.read(id=<record id>,lib=dev)",
+   "dev.list_plugins(@via=exec)",
+   "app.read(id=tasklists,lib=runtime)",
+   "app.sub:ALERT()",
+   "app.sub:ALERTS_CHANGED()",
+   "app.kinds(@via=exec)",
+   "atlas.graph(@via=exec,depth=0,focus=,kinds=all)",
+   "app.away(@via=exec,seq=0)",
+   "atlas.view(@via=exec,name=,op=list,view=dict)",
+   "atlas.view(@via=exec,name=,op=load,view=dict)",
+   "app.since(@via=exec,seq=0)"
+  ],
+  "paths": [
+   "app.read(id=controls,lib=atlas)",
+   "app.read(id=<record id>,lib=atlas)",
+   "app.read(id=controls,lib=app)",
+   "app.read(id=<record id>,lib=app)",
+   "app.theme()",
+   "app.read(id=controls,lib=dev)",
+   "app.read(id=<record id>,lib=dev)",
+   "dev.list_plugins(@via=exec)",
+   "app.read(id=tasklists,lib=runtime)",
+   "app.sub:ALERT()",
+   "app.sub:ALERTS_CHANGED()",
+   "app.kinds(@via=exec)",
+   "atlas.graph(@via=exec,depth=0,focus=,kinds=all)",
+   "app.away(@via=exec,seq=0)",
+   "atlas.view(@via=exec,name=,op=list,view=dict)",
+   "atlas.view(@via=exec,name=,op=load,view=dict)",
+   "atlas.node(@via=exec,addr=app.app.libs)",
+   "app.since(@via=exec,seq=0)"
+  ],
+  "search": [
+   "app.read(id=controls,lib=atlas)",
+   "app.read(id=<record id>,lib=atlas)",
+   "app.read(id=controls,lib=app)",
+   "app.read(id=<record id>,lib=app)",
+   "app.theme()",
+   "app.read(id=controls,lib=dev)",
+   "app.read(id=<record id>,lib=dev)",
+   "dev.list_plugins(@via=exec)",
+   "app.read(id=tasklists,lib=runtime)",
+   "app.sub:ALERT()",
+   "app.sub:ALERTS_CHANGED()",
+   "app.kinds(@via=exec)",
+   "atlas.graph(@via=exec,depth=0,focus=,kinds=all)",
+   "app.away(@via=exec,seq=0)",
+   "atlas.view(@via=exec,name=,op=list,view=dict)",
+   "atlas.view(@via=exec,name=,op=load,view=dict)",
+   "atlas.node(@via=exec,addr=security.security.users)"
+  ],
+  "signed-out": [
+   "app.read(id=controls,lib=atlas)",
+   "app.read(id=<record id>,lib=atlas)"
+  ],
+  "theme-tabs": [
+   "app.read(id=controls,lib=atlas)",
+   "app.read(id=<record id>,lib=atlas)",
+   "app.read(id=controls,lib=app)",
+   "app.read(id=<record id>,lib=app)",
+   "app.theme()",
+   "app.read(id=controls,lib=dev)",
+   "app.read(id=<record id>,lib=dev)",
+   "dev.list_plugins(@via=exec)",
+   "app.read(id=tasklists,lib=runtime)",
+   "app.sub:ALERT()",
+   "app.sub:ALERTS_CHANGED()",
+   "app.kinds(@via=exec)",
+   "atlas.graph(@via=exec,depth=0,focus=,kinds=all)",
+   "app.away(@via=exec,seq=0)",
+   "atlas.view(@via=exec,name=,op=list,view=dict)",
+   "atlas.view(@via=exec,name=,op=load,view=dict)",
+   "app.apps()",
+   "app.set_theme(theme=half-light)",
+   "app.set_theme(theme=graphite)"
+  ],
+  "tour": [
+   "app.read(id=controls,lib=atlas)",
+   "app.read(id=<record id>,lib=atlas)",
+   "app.read(id=controls,lib=app)",
+   "app.read(id=<record id>,lib=app)",
+   "app.theme()",
+   "app.read(id=controls,lib=dev)",
+   "app.read(id=<record id>,lib=dev)",
+   "dev.list_plugins(@via=exec)",
+   "app.read(id=tasklists,lib=runtime)",
+   "app.sub:ALERT()",
+   "app.sub:ALERTS_CHANGED()",
+   "app.kinds(@via=exec)",
+   "atlas.graph(@via=exec,depth=0,focus=,kinds=all)",
+   "app.away(@via=exec,seq=0)",
+   "atlas.view(@via=exec,name=,op=list,view=dict)",
+   "atlas.view(@via=exec,name=,op=load,view=dict)",
+   "atlas.node(@via=exec,addr=peer)",
+   "atlas.node(@via=exec,addr=peer.service.exec)",
+   "app.since(@via=exec,seq=0)"
+  ],
+  "narrow": [
+   "app.read(id=controls,lib=atlas)",
+   "app.read(id=<record id>,lib=atlas)",
+   "app.read(id=controls,lib=app)",
+   "app.read(id=<record id>,lib=app)",
+   "app.theme()",
+   "app.read(id=controls,lib=dev)",
+   "app.read(id=<record id>,lib=dev)",
+   "dev.list_plugins(@via=exec)",
+   "app.read(id=tasklists,lib=runtime)",
+   "app.newlib(lib=runtime,readers=[list],writers=[list])",
+   "app.sub:ALERT()",
+   "app.sub:ALERTS_CHANGED()",
+   "app.kinds(@via=exec)",
+   "atlas.graph(@via=exec,depth=0,focus=,kinds=all)",
+   "app.away(@via=exec,seq=0)",
+   "atlas.view(@via=exec,name=,op=list,view=dict)",
+   "atlas.view(@via=exec,name=,op=load,view=dict)",
+   "atlas.node(@via=exec,addr=app.app.libs)"
+  ],
+  "peers": [
+   "app.read(id=controls,lib=atlas)",
+   "app.read(id=<record id>,lib=atlas)",
+   "app.read(id=controls,lib=app)",
+   "app.read(id=<record id>,lib=app)",
+   "app.theme()",
+   "app.read(id=controls,lib=dev)",
+   "app.read(id=<record id>,lib=dev)",
+   "dev.list_plugins(@via=exec)",
+   "app.read(id=tasklists,lib=runtime)",
+   "app.newlib(lib=runtime,readers=[list],writers=[list])",
+   "app.sub:ALERT()",
+   "app.sub:ALERTS_CHANGED()",
+   "app.kinds(@via=exec)",
+   "atlas.graph(@via=exec,depth=0,focus=,kinds=all)",
+   "app.away(@via=exec,seq=0)",
+   "atlas.view(@via=exec,name=,op=list,view=dict)",
+   "atlas.view(@via=exec,name=,op=load,view=dict)",
+   "atlas.node(@via=exec,addr=peer~b380eb95-30ad-4a8e-95fd-599e6d444975)",
+   "atlas.peer_graph(@via=exec,depth=0,focus=,kinds=instance,library,control,uuid=<uuid>)",
+   "app.since(@via=exec,seq=0)",
+   "app.apps()",
+   "app.apps(@peer=<peer>)"
+  ],
+  "publish": [
+   "app.read(id=controls,lib=atlas)",
+   "app.read(id=<record id>,lib=atlas)",
+   "app.read(id=controls,lib=app)",
+   "app.read(id=<record id>,lib=app)",
+   "app.theme()",
+   "app.read(id=controls,lib=dev)",
+   "app.read(id=<record id>,lib=dev)",
+   "dev.list_plugins(@via=exec)",
+   "app.read(id=tasklists,lib=runtime)",
+   "app.newlib(lib=runtime,readers=[list],writers=[list])",
+   "app.sub:ALERT()",
+   "app.sub:ALERTS_CHANGED()",
+   "app.kinds(@via=exec)",
+   "atlas.graph(@via=exec,depth=0,focus=,kinds=all)",
+   "app.away(@via=exec,seq=0)",
+   "atlas.view(@via=exec,name=,op=list,view=dict)",
+   "atlas.view(@via=exec,name=,op=load,view=dict)",
+   "dev.read_control_scene(@via=exec,ctl=field,lib=atlas)",
+   "dev.create_control(@via=exec,author=,desc=A view of the atlas map, published 2026-12-29: 538 nodes and,lib=security,name=km_view,nn_sessionid=)",
+   "dev.write_control_scene(@via=exec,author=,base=,ctl=km_view,label=Published from the atlas map: the view on screen as a static,lib=security,nn_sessionid=,scene=dict)",
+   "dev.set_control_meta(@via=exec,ctl=km_view,desc=A view of the atlas map, published 2026-12-29: 538 nodes and,groups=,lib=security)",
+   "atlas.index(@via=exec,lib=security)",
+   "app.since(@via=exec,seq=0)"
+  ],
+  "rebuild": [
+   "app.read(id=controls,lib=atlas)",
+   "app.read(id=<record id>,lib=atlas)",
+   "app.read(id=controls,lib=app)",
+   "app.read(id=<record id>,lib=app)",
+   "app.theme()",
+   "app.read(id=controls,lib=dev)",
+   "app.read(id=<record id>,lib=dev)",
+   "dev.list_plugins(@via=exec)",
+   "app.read(id=tasklists,lib=runtime)",
+   "app.sub:ALERT()",
+   "app.sub:ALERTS_CHANGED()",
+   "app.kinds(@via=exec)",
+   "atlas.graph(@via=exec,depth=0,focus=,kinds=all)",
+   "app.away(@via=exec,seq=0)",
+   "atlas.view(@via=exec,name=,op=list,view=dict)",
+   "atlas.view(@via=exec,name=,op=load,view=dict)",
+   "atlas.index(@via=exec,lib=)"
+  ],
+  "settings": [
+   "app.read(id=controls,lib=atlas)",
+   "app.read(id=<record id>,lib=atlas)",
+   "app.read(id=controls,lib=app)",
+   "app.read(id=<record id>,lib=app)",
+   "app.theme()",
+   "app.read(id=controls,lib=dev)",
+   "app.read(id=<record id>,lib=dev)",
+   "dev.list_plugins(@via=exec)",
+   "app.read(id=tasklists,lib=runtime)",
+   "app.newlib(lib=runtime,readers=[list],writers=[list])",
+   "app.sub:ALERT()",
+   "app.sub:ALERTS_CHANGED()",
+   "app.kinds(@via=exec)",
+   "atlas.graph(@via=exec,depth=0,focus=,kinds=all)",
+   "app.away(@via=exec,seq=0)",
+   "atlas.view(@via=exec,name=,op=list,view=dict)",
+   "atlas.view(@via=exec,name=,op=load,view=dict)",
+   "app.since(@via=exec,seq=0)"
+  ],
+  "theme-follows-person": [
+   "app.read(id=controls,lib=atlas)",
+   "app.read(id=<record id>,lib=atlas)",
+   "app.read(id=controls,lib=app)",
+   "app.read(id=<record id>,lib=app)",
+   "app.theme()",
+   "app.read(id=controls,lib=dev)",
+   "app.read(id=<record id>,lib=dev)",
+   "dev.list_plugins(@via=exec)",
+   "app.read(id=tasklists,lib=runtime)",
+   "app.newlib(lib=runtime,readers=[list],writers=[list])",
+   "app.sub:ALERT()",
+   "app.sub:ALERTS_CHANGED()",
+   "app.kinds(@via=exec)",
+   "atlas.graph(@via=exec,depth=0,focus=,kinds=all)",
+   "app.away(@via=exec,seq=0)",
+   "atlas.view(@via=exec,name=,op=list,view=dict)",
+   "atlas.view(@via=exec,name=,op=load,view=dict)",
+   "app.apps()",
+   "app.set_theme(theme=half-light)"
+  ],
+  "view-kept": [
+   "app.read(id=controls,lib=atlas)",
+   "app.read(id=<record id>,lib=atlas)",
+   "app.read(id=controls,lib=app)",
+   "app.read(id=<record id>,lib=app)",
+   "app.theme()",
+   "app.read(id=controls,lib=dev)",
+   "app.read(id=<record id>,lib=dev)",
+   "dev.list_plugins(@via=exec)",
+   "app.read(id=tasklists,lib=runtime)",
+   "app.sub:ALERT()",
+   "app.sub:ALERTS_CHANGED()",
+   "app.kinds(@via=exec)",
+   "atlas.graph(@via=exec,depth=0,focus=,kinds=all)",
+   "app.away(@via=exec,seq=0)",
+   "atlas.view(@via=exec,name=,op=list,view=dict)",
+   "atlas.view(@via=exec,name=,op=load,view=dict)",
+   "atlas.view(@via=exec,name=km last,op=save,view=dict)"
+  ],
+  "views": [
+   "app.read(id=controls,lib=atlas)",
+   "app.read(id=<record id>,lib=atlas)",
+   "app.read(id=controls,lib=app)",
+   "app.read(id=<record id>,lib=app)",
+   "app.theme()",
+   "app.read(id=controls,lib=dev)",
+   "app.read(id=<record id>,lib=dev)",
+   "dev.list_plugins(@via=exec)",
+   "app.read(id=tasklists,lib=runtime)",
+   "app.newlib(lib=runtime,readers=[list],writers=[list])",
+   "app.sub:ALERT()",
+   "app.sub:ALERTS_CHANGED()",
+   "app.kinds(@via=exec)",
+   "atlas.graph(@via=exec,depth=0,focus=,kinds=all)",
+   "app.away(@via=exec,seq=0)",
+   "atlas.view(@via=exec,name=,op=list,view=dict)",
+   "atlas.view(@via=exec,name=,op=load,view=dict)",
+   "atlas.view(@via=exec,name=km one,op=save,view=dict)",
+   "app.since(@via=exec,seq=0)",
+   "atlas.view(@via=exec,name=km one,op=load,view=dict)",
+   "atlas.view(@via=exec,name=km one,op=delete,view=dict)"
+  ]
+ },
+ "screens": {
+  "keyboard/keyboard": [
+   "link “All apps”",
+   "textbox “Search the map”",
+   "listbox “app.app control app.app#js facet app.app#css facet app.appcard control app.appinfo control app.app.apps command app.app.”",
+   "option “app.app control”",
+   "option “app.app#js facet”",
+   "option “app.app#css facet”",
+   "option “app.appcard control”",
+   "option “app.appinfo control”",
+   "option “app.app.apps command”",
+   "option “app.app.exec command”",
+   "option “app.app.libs command”",
+   "option “app.app.read command”",
+   "option “app.app#html facet”",
+   "option “app.app.asset command”",
+   "option “app.app.jsapi command”",
+   "option “app.app.login command”",
+   "option “app.app.spawn command”",
+   "option “app.app.write command”",
+   "option “app.app.theme command”",
+   "option “app.app.assets command”",
+   "option “app.app.delete command”",
+   "option “app.app.events command”",
+   "option “app.app.newlib command”",
+   "option “app.app.logout command”",
+   "option “app.app#memory facet”",
+   "option “app.appcard#js facet”",
+   "option “app.appinfo#js facet”",
+   "option “app.app.eventon command”",
+   "option “app.app.timeron command”",
+   "option “app.appcard#css facet”",
+   "option “app.appinfo#css facet”",
+   "option “app.app.deviceid command”",
+   "option “app.app.eventoff command”",
+   "option “app.app.settings command”",
+   "option “app.app.timeroff command”",
+   "option “app.appcard#html facet”",
+   "option “app.appinfo#html facet”",
+   "option “app.app.deletelib command”",
+   "option “app.app.uninstall command”",
+   "option “app.app.set_theme command”",
+   "option “app.app.alerts_moon command”",
+   "option “app.app.unique_session_id command”",
+   "option “app.login control”",
+   "option “dev.flowstep.run_flow command”",
+   "option “dev.code.delete_library command”",
+   "option “security.security.deleteuser command”",
+   "option “app.service.test_path_traversal command”",
+   "button “More”",
+   "group “Lens”",
+   "button “Structure”",
+   "button “Knowledge”",
+   "button “Plans”",
+   "button “Live”",
+   "button “Blast radius”",
+   "button “More”",
+   "button “Zoom in”",
+   "button “Zoom out”",
+   "button “Zoom to selected”",
+   "button “Whole map”",
+   "button “Side view”",
+   "button “LEGEND”",
+   "button “Command 249”",
+   "button “Facet 195”",
+   "button “Timer / event 13”",
+   "button “Asset (file) 212”",
+   "button “Claim 0”",
+   "button “Plan item 0”",
+   "button “Peer device 0”",
+   "button “Live now 24”",
+   "button “LINES”",
+   "button “MARKS”",
+   "button “ARRANGE Map”",
+   "tablist “Details History Views”",
+   "tab “Details”",
+   "tab “History”",
+   "tab “Views”",
+   "button “Zoom to”",
+   "button “Possible paths”",
+   "button “Blast radius”",
+   "button “Open in Development”",
+   "button “edit description”",
+   "button “edit tags”",
+   "button “link to…”",
+   "button “pin”",
+   "button “file work”",
+   "button “what follows?”"
+  ],
+  "arrange/arrange": [
+   "link “All apps”",
+   "textbox “Search the map”",
+   "button “More”",
+   "group “Lens”",
+   "button “Structure”",
+   "button “Knowledge”",
+   "button “Plans”",
+   "button “Live”",
+   "button “Blast radius”",
+   "button “More”",
+   "button “Zoom in”",
+   "button “Zoom out”",
+   "button “Zoom to selected” (disabled)",
+   "button “Whole map”",
+   "button “Side view”",
+   "button “LEGEND”",
+   "button “Command 249”",
+   "button “Facet 195”",
+   "button “Timer / event 13”",
+   "button “Asset (file) 212”",
+   "button “Claim 0”",
+   "button “Plan item 0”",
+   "button “Peer device 0”",
+   "button “Live now 24”",
+   "button “LINES”",
+   "button “MARKS”",
+   "button “ARRANGE Who can reach it”",
+   "tablist “Details History Views”",
+   "tab “Details”",
+   "tab “History”",
+   "tab “Views”",
+   "heading “Who can reach it”"
+  ],
+  "camera/side-view": [
+   "link “All apps”",
+   "textbox “Search the map”",
+   "button “More”",
+   "group “Lens”",
+   "button “Structure”",
+   "button “Knowledge”",
+   "button “Plans”",
+   "button “Live”",
+   "button “Blast radius”",
+   "button “More”",
+   "button “Zoom in”",
+   "button “Zoom out”",
+   "button “Zoom to selected”",
+   "button “Whole map”",
+   "button “Side view”",
+   "button “LEGEND”",
+   "button “Command 249”",
+   "button “Facet 195”",
+   "button “Timer / event 13”",
+   "button “Asset (file) 212”",
+   "button “Claim 0”",
+   "button “Plan item 0”",
+   "button “Peer device 0”",
+   "button “Live now 24”",
+   "button “LINES”",
+   "button “MARKS”",
+   "button “ARRANGE Map”",
+   "tablist “Details History Views”",
+   "tab “Details”",
+   "tab “History”",
+   "tab “Views”",
+   "button “Zoom to”",
+   "button “Possible paths”",
+   "button “Blast radius”",
+   "button “Open in Development”",
+   "button “edit description”",
+   "button “edit tags”",
+   "button “link to…”",
+   "button “pin”",
+   "button “file work”",
+   "button “what follows?”"
+  ],
+  "details-switch/details-on": [
+   "link “All apps”",
+   "textbox “Search the map”",
+   "button “More”",
+   "group “Lens”",
+   "button “Structure”",
+   "button “Knowledge”",
+   "button “Plans”",
+   "button “Live”",
+   "button “Blast radius”",
+   "button “More”",
+   "button “Zoom in”",
+   "button “Zoom out”",
+   "button “Zoom to selected”",
+   "button “Whole map”",
+   "button “Side view”",
+   "button “LEGEND”",
+   "button “Command 249”",
+   "button “Facet 195”",
+   "button “Timer / event 13”",
+   "button “Asset (file) 212”",
+   "button “Claim 0”",
+   "button “Plan item 0”",
+   "button “Peer device 0”",
+   "button “Live now 24”",
+   "button “LINES”",
+   "button “MARKS”",
+   "button “ARRANGE Map”",
+   "tablist “Details History Views”",
+   "tab “Details”",
+   "tab “History”",
+   "tab “Views”",
+   "button “Zoom to”",
+   "button “Possible paths”",
+   "button “Blast radius”",
+   "button “Open in Development”",
+   "button “edit description”",
+   "button “edit tags”",
+   "button “link to…”",
+   "button “pin”",
+   "button “file work”",
+   "button “what follows?”"
+  ],
+  "focus-address/focus": [
+   "link “All apps”",
+   "textbox “Search the map”",
+   "button “More”",
+   "group “Lens”",
+   "button “Structure”",
+   "button “Knowledge”",
+   "button “Plans”",
+   "button “Live”",
+   "button “Blast radius”",
+   "button “More”",
+   "button “Zoom in”",
+   "button “Zoom out”",
+   "button “Zoom to selected”",
+   "button “Whole map”",
+   "button “Side view”",
+   "button “LEGEND”",
+   "button “Command 249”",
+   "button “Facet 195”",
+   "button “Timer / event 13”",
+   "button “Asset (file) 212”",
+   "button “Claim 0”",
+   "button “Plan item 0”",
+   "button “Peer device 0”",
+   "button “Live now 24”",
+   "button “LINES”",
+   "button “MARKS”",
+   "button “ARRANGE Map”",
+   "tablist “Details History Views”",
+   "tab “Details”",
+   "tab “History”",
+   "tab “Views”",
+   "button “Zoom to”",
+   "button “Possible paths”",
+   "button “Blast radius”",
+   "button “Open in Development”",
+   "button “edit description”",
+   "button “edit tags”",
+   "button “link to…”",
+   "button “pin”",
+   "button “file work”",
+   "button “what follows?”"
+  ],
+  "kinds/lines": [
+   "link “All apps”",
+   "textbox “Search the map”",
+   "button “More”",
+   "group “Lens”",
+   "button “Structure”",
+   "button “Knowledge”",
+   "button “Plans”",
+   "button “Live”",
+   "button “Blast radius”",
+   "button “More”",
+   "button “Zoom in”",
+   "button “Zoom out”",
+   "button “Zoom to selected” (disabled)",
+   "button “Whole map”",
+   "button “Side view”",
+   "button “LEGEND”",
+   "button “Command 249”",
+   "button “Facet 195”",
+   "button “Timer / event 13”",
+   "button “Asset (file) 212”",
+   "button “Claim 0”",
+   "button “Plan item 0”",
+   "button “Peer device 0”",
+   "button “Live now 24”",
+   "button “LINES”",
+   "button “Calls”",
+   "button “Mounts”",
+   "button “Uses”",
+   "button “Knowledge”",
+   "button “Plans”",
+   "button “Live”",
+   "button “MARKS”",
+   "button “ARRANGE Map”",
+   "tablist “Details History Views”",
+   "tab “Details”",
+   "tab “History”",
+   "tab “Views”",
+   "heading “Pick anything on the map”"
+  ],
+  "layers-fold/folded": [
+   "link “All apps”",
+   "textbox “Search the map”",
+   "button “More”",
+   "group “Lens”",
+   "button “Structure”",
+   "button “Knowledge”",
+   "button “Plans”",
+   "button “Live”",
+   "button “Blast radius”",
+   "button “More”",
+   "button “Zoom in”",
+   "button “Zoom out”",
+   "button “Zoom to selected” (disabled)",
+   "button “Whole map”",
+   "button “Side view”",
+   "button “LEGEND”",
+   "button “ARRANGE Map”",
+   "tablist “Details History Views”",
+   "tab “Details”",
+   "tab “History”",
+   "tab “Views”",
+   "heading “Pick anything on the map”"
+  ],
+  "lenses/blast": [
+   "link “All apps”",
+   "textbox “Search the map”",
+   "button “More”",
+   "group “Lens”",
+   "button “Structure”",
+   "button “Knowledge”",
+   "button “Plans”",
+   "button “Live”",
+   "button “Blast radius”",
+   "button “More”",
+   "button “Zoom in”",
+   "button “Zoom out”",
+   "button “Zoom to selected” (disabled)",
+   "button “Whole map”",
+   "button “Side view”",
+   "button “LEGEND”",
+   "button “Command 249”",
+   "button “Facet 195”",
+   "button “Timer / event 13”",
+   "button “Asset (file) 212”",
+   "button “Claim 0”",
+   "button “Plan item 0”",
+   "button “Peer device 0”",
+   "button “Live now 24”",
+   "button “LINES”",
+   "button “MARKS”",
+   "button “ARRANGE Map”",
+   "tablist “Details History Views”",
+   "tab “Details”",
+   "tab “History”",
+   "tab “Views”",
+   "heading “Pick anything on the map”"
+  ],
+  "lenses/gaps": [
+   "link “All apps”",
+   "textbox “Search the map”",
+   "button “More”",
+   "group “Lens”",
+   "button “Structure”",
+   "button “Knowledge”",
+   "button “Plans”",
+   "button “Live”",
+   "button “Blast radius”",
+   "button “Gaps”",
+   "button “Zoom in”",
+   "button “Zoom out”",
+   "button “Zoom to selected” (disabled)",
+   "button “Whole map”",
+   "button “Side view”",
+   "button “LEGEND”",
+   "button “Command 249”",
+   "button “Facet 195”",
+   "button “Timer / event 13”",
+   "button “Asset (file) 212”",
+   "button “Claim 0”",
+   "button “Plan item 0”",
+   "button “Peer device 0”",
+   "button “Live now 24”",
+   "button “LINES”",
+   "button “MARKS”",
+   "button “ARRANGE Map”",
+   "tablist “Details History Views”",
+   "tab “Details”",
+   "tab “History”",
+   "tab “Views”",
+   "heading “8 things have no description”"
+  ],
+  "lenses/live": [
+   "link “All apps”",
+   "textbox “Search the map”",
+   "button “More”",
+   "group “Lens”",
+   "button “Structure”",
+   "button “Knowledge”",
+   "button “Plans”",
+   "button “Live”",
+   "button “Blast radius”",
+   "button “More”",
+   "button “Zoom in”",
+   "button “Zoom out”",
+   "button “Zoom to selected” (disabled)",
+   "button “Whole map”",
+   "button “Side view”",
+   "button “LEGEND”",
+   "button “Command 249”",
+   "button “Facet 195”",
+   "button “Timer / event 13”",
+   "button “Asset (file) 212”",
+   "button “Claim 0”",
+   "button “Plan item 0”",
+   "button “Peer device 0”",
+   "button “Live now 24”",
+   "button “LINES”",
+   "button “MARKS”",
+   "button “ARRANGE Map”",
+   "tablist “Details History Views”",
+   "tab “Details”",
+   "tab “History”",
+   "tab “Views”",
+   "heading “Pick anything on the map”"
+  ],
+  "list-address/list": [
+   "link “All apps”",
+   "textbox “Search the map”",
+   "button “More”",
+   "group “Lens”",
+   "button “Structure”",
+   "button “Knowledge”",
+   "button “Plans”",
+   "button “Live”",
+   "button “Blast radius”",
+   "button “More”",
+   "button “ARRANGE Map”",
+   "tablist “Details History Views”",
+   "tab “Details”",
+   "tab “History”",
+   "tab “Views”",
+   "heading “Pick anything on the map”"
+  ],
+  "map/map": [
+   "link “All apps”",
+   "textbox “Search the map”",
+   "button “More”",
+   "group “Lens”",
+   "button “Structure”",
+   "button “Knowledge”",
+   "button “Plans”",
+   "button “Live”",
+   "button “Blast radius”",
+   "button “More”",
+   "button “Zoom in”",
+   "button “Zoom out”",
+   "button “Zoom to selected” (disabled)",
+   "button “Whole map”",
+   "button “Side view”",
+   "button “LEGEND”",
+   "button “Command 249”",
+   "button “Facet 195”",
+   "button “Timer / event 13”",
+   "button “Asset (file) 212”",
+   "button “Claim 0”",
+   "button “Plan item 0”",
+   "button “Peer device 0”",
+   "button “Live now 24”",
+   "button “LINES”",
+   "button “MARKS”",
+   "button “ARRANGE Map”",
+   "tablist “Details History Views”",
+   "tab “Details”",
+   "tab “History”",
+   "tab “Views”",
+   "heading “Pick anything on the map”"
+  ],
+  "no-ui-ready/no-ui-ready": [
+   "link “All apps”",
+   "textbox “Search the map”",
+   "button “More”",
+   "group “Lens”",
+   "button “Structure”",
+   "button “Knowledge”",
+   "button “Plans”",
+   "button “Live”",
+   "button “Blast radius”",
+   "button “More”",
+   "button “Zoom in”",
+   "button “Zoom out”",
+   "button “Zoom to selected” (disabled)",
+   "button “Whole map”",
+   "button “Side view”",
+   "button “LEGEND”",
+   "button “Command 249”",
+   "button “Facet 195”",
+   "button “Timer / event 13”",
+   "button “Asset (file) 212”",
+   "button “Claim 0”",
+   "button “Plan item 0”",
+   "button “Peer device 0”",
+   "button “Live now 24”",
+   "button “LINES”",
+   "button “MARKS”",
+   "button “ARRANGE Map”",
+   "tablist “Details History Views”",
+   "tab “Details”",
+   "tab “History”",
+   "tab “Views”",
+   "heading “Pick anything on the map”",
+   "dialog “Turn on alerts”",
+   "button “Not now”",
+   "button “Turn on”"
+  ],
+  "non-admin/non-admin": [],
+  "old-newbound/old-newbound": [
+   "link “All apps”",
+   "textbox “Search the map”",
+   "button “More”",
+   "group “Lens”",
+   "button “Structure”",
+   "button “Knowledge”",
+   "button “Plans”",
+   "button “Live”",
+   "button “Blast radius”",
+   "button “More”",
+   "button “Zoom in”",
+   "button “Zoom out”",
+   "button “Zoom to selected” (disabled)",
+   "button “Whole map”",
+   "button “Side view”",
+   "button “LEGEND”",
+   "button “Command 249”",
+   "button “Facet 195”",
+   "button “Timer / event 13”",
+   "button “Asset (file) 212”",
+   "button “Claim 0”",
+   "button “Plan item 0”",
+   "button “Peer device 0”",
+   "button “Live now 24”",
+   "button “LINES”",
+   "button “MARKS”",
+   "button “ARRANGE Map”",
+   "tablist “Details History Views”",
+   "tab “Details”",
+   "tab “History”",
+   "tab “Views”",
+   "heading “Pick anything on the map”",
+   "dialog “Turn on alerts”",
+   "button “Not now”",
+   "button “Turn on”"
+  ],
+  "outline/outline": [
+   "link “All apps”",
+   "textbox “Search the map”",
+   "button “More”",
+   "group “Lens”",
+   "button “Structure”",
+   "button “Knowledge”",
+   "button “Plans”",
+   "button “Live”",
+   "button “Blast radius”",
+   "button “More”",
+   "button “ARRANGE Map”",
+   "tablist “Details History Views”",
+   "tab “Details”",
+   "tab “History”",
+   "tab “Views”",
+   "heading “Pick anything on the map”"
+  ],
+  "paths/paths": [
+   "link “All apps”",
+   "textbox “Search the map”",
+   "button “More”",
+   "region “Possible paths”",
+   "button “Pause”",
+   "button “Close possible paths”",
+   "button “What it calls ▸”",
+   "button “◂ What calls it”",
+   "button “1”",
+   "button “2”",
+   "button “3”",
+   "button “4”",
+   "button “Zoom in”",
+   "button “Zoom out”",
+   "button “Zoom to selected”",
+   "button “Whole map”",
+   "button “Side view”",
+   "button “LEGEND”",
+   "button “Command 249”",
+   "button “Facet 195”",
+   "button “Timer / event 13”",
+   "button “Asset (file) 212”",
+   "button “Claim 0”",
+   "button “Plan item 0”",
+   "button “Peer device 0”",
+   "button “Live now 24”",
+   "button “LINES”",
+   "button “MARKS”",
+   "button “ARRANGE Map”",
+   "tablist “Details History Views”",
+   "tab “Details”",
+   "tab “History”",
+   "tab “Views”",
+   "button “Zoom to”",
+   "button “Stop paths”",
+   "button “Blast radius”",
+   "button “Open in Development”",
+   "button “edit description”",
+   "button “edit tags”",
+   "button “link to…”",
+   "button “pin”",
+   "button “file work”",
+   "button “what follows?”"
+  ],
+  "search/card": [
+   "link “All apps”",
+   "textbox “Search the map”",
+   "button “More”",
+   "group “Lens”",
+   "button “Structure”",
+   "button “Knowledge”",
+   "button “Plans”",
+   "button “Live”",
+   "button “Blast radius”",
+   "button “More”",
+   "button “Zoom in”",
+   "button “Zoom out”",
+   "button “Zoom to selected”",
+   "button “Whole map”",
+   "button “Side view”",
+   "button “LEGEND”",
+   "button “Command 249”",
+   "button “Facet 195”",
+   "button “Timer / event 13”",
+   "button “Asset (file) 212”",
+   "button “Claim 0”",
+   "button “Plan item 0”",
+   "button “Peer device 0”",
+   "button “Live now 24”",
+   "button “LINES”",
+   "button “MARKS”",
+   "button “ARRANGE Map”",
+   "tablist “Details History Views”",
+   "tab “Details”",
+   "tab “History”",
+   "tab “Views”",
+   "button “Zoom to”",
+   "button “Possible paths”",
+   "button “Blast radius”",
+   "button “Open in Development”",
+   "button “edit description”",
+   "button “edit tags”",
+   "button “link to…”",
+   "button “pin”",
+   "button “file work”",
+   "button “what follows?”"
+  ],
+  "search/results": [
+   "link “All apps”",
+   "textbox “Search the map”",
+   "listbox “security.security.users command”",
+   "option “security.security.users command”",
+   "button “More”",
+   "group “Lens”",
+   "button “Structure”",
+   "button “Knowledge”",
+   "button “Plans”",
+   "button “Live”",
+   "button “Blast radius”",
+   "button “More”",
+   "button “Zoom in”",
+   "button “Zoom out”",
+   "button “Zoom to selected” (disabled)",
+   "button “Whole map”",
+   "button “Side view”",
+   "button “LEGEND”",
+   "button “Command 249”",
+   "button “Facet 195”",
+   "button “Timer / event 13”",
+   "button “Asset (file) 212”",
+   "button “Claim 0”",
+   "button “Plan item 0”",
+   "button “Peer device 0”",
+   "button “Live now 24”",
+   "button “LINES”",
+   "button “MARKS”",
+   "button “ARRANGE Map”",
+   "tablist “Details History Views”",
+   "tab “Details”",
+   "tab “History”",
+   "tab “Views”",
+   "heading “Pick anything on the map”"
+  ],
+  "signed-out/signed-out": [],
+  "tour/tour": [
+   "link “All apps”",
+   "textbox “Search the map”",
+   "button “More”",
+   "group “Lens”",
+   "button “Structure”",
+   "button “Knowledge”",
+   "button “Plans”",
+   "button “Live”",
+   "button “Blast radius”",
+   "button “More”",
+   "region “Tour”",
+   "button “End tour”",
+   "button “Back” (disabled)",
+   "button “Next”",
+   "button “Zoom in”",
+   "button “Zoom out”",
+   "button “Zoom to selected”",
+   "button “Whole map”",
+   "button “Side view”",
+   "button “LEGEND”",
+   "button “Command 249”",
+   "button “Facet 195”",
+   "button “Timer / event 13”",
+   "button “Asset (file) 212”",
+   "button “Claim 0”",
+   "button “Plan item 0”",
+   "button “Peer device 0”",
+   "button “Live now 24”",
+   "button “LINES”",
+   "button “MARKS”",
+   "button “ARRANGE Map”",
+   "tablist “Details History Views”",
+   "tab “Details”",
+   "tab “History”",
+   "tab “Views”",
+   "button “Zoom to”",
+   "button “Blast radius”",
+   "button “Open in Development”",
+   "button “edit description”",
+   "button “edit tags”",
+   "button “link to…”",
+   "button “pin”",
+   "button “file work”",
+   "button “what follows?”"
+  ],
+  "narrow/phone-card": [
+   "link “All apps”",
+   "button “Search”",
+   "button “More”",
+   "group “Lens”",
+   "button “Structure”",
+   "button “Knowledge”",
+   "button “Plans”",
+   "button “Live”",
+   "button “Blast radius”",
+   "button “More”",
+   "button “Zoom in”",
+   "button “Zoom out”",
+   "button “Zoom to selected”",
+   "button “Whole map”",
+   "button “Side view”",
+   "button “LEGEND”",
+   "button “Map”",
+   "tablist “Details History Views”",
+   "tab “Details”",
+   "tab “History”",
+   "tab “Views”",
+   "button “Zoom to”",
+   "button “Possible paths”",
+   "button “Blast radius”",
+   "button “Open in Development”",
+   "button “edit description”",
+   "button “edit tags”",
+   "button “link to…”",
+   "button “pin”",
+   "button “file work”",
+   "button “what follows?”"
+  ],
+  "narrow/phone-map": [
+   "link “All apps”",
+   "button “Search”",
+   "button “More”",
+   "group “Lens”",
+   "button “Structure”",
+   "button “Knowledge”",
+   "button “Plans”",
+   "button “Live”",
+   "button “Blast radius”",
+   "button “More”",
+   "button “Zoom in”",
+   "button “Zoom out”",
+   "button “Zoom to selected” (disabled)",
+   "button “Whole map”",
+   "button “Side view”",
+   "button “LEGEND”",
+   "button “Map”",
+   "tablist “Details History Views”",
+   "tab “Details”",
+   "tab “History”",
+   "tab “Views”",
+   "heading “Pick anything on the map”"
+  ],
+  "peers/compare": [
+   "link “All apps”",
+   "textbox “Search the map”",
+   "button “More”",
+   "group “Lens”",
+   "button “Structure”",
+   "button “Knowledge”",
+   "button “Plans”",
+   "button “Live”",
+   "button “Blast radius”",
+   "button “More”",
+   "button “Zoom in”",
+   "button “Zoom out”",
+   "button “Zoom to selected”",
+   "button “Whole map”",
+   "button “Side view”",
+   "button “LEGEND”",
+   "button “Command 249”",
+   "button “Facet 195”",
+   "button “Timer / event 13”",
+   "button “Asset (file) 212”",
+   "button “Claim 0”",
+   "button “Plan item 0”",
+   "button “Peer device 1”",
+   "button “Live now 24”",
+   "button “LINES”",
+   "button “MARKS”",
+   "button “ARRANGE Map”",
+   "tablist “Details History Views”",
+   "tab “Details”",
+   "tab “History”",
+   "tab “Views”",
+   "button “Zoom to”",
+   "button “Stop comparing”",
+   "button “open this peer's atlas”"
+  ],
+  "peers/peer-atlas": [
+   "link “All apps”",
+   "textbox “Search the map”",
+   "button “More”",
+   "group “Lens”",
+   "button “Structure”",
+   "button “Knowledge”",
+   "button “Plans”",
+   "button “Live”",
+   "button “Blast radius”",
+   "button “More”",
+   "button “Zoom in”",
+   "button “Zoom out”",
+   "button “Zoom to selected”",
+   "button “Whole map”",
+   "button “Side view”",
+   "button “LEGEND”",
+   "button “Command 249”",
+   "button “Facet 195”",
+   "button “Timer / event 13”",
+   "button “Asset (file) 212”",
+   "button “Claim 0”",
+   "button “Plan item 0”",
+   "button “Peer device 1”",
+   "button “Live now 24”",
+   "button “LINES”",
+   "button “MARKS”",
+   "button “ARRANGE Map”",
+   "tablist “Details History Views”",
+   "tab “Details”",
+   "tab “History”",
+   "tab “Views”",
+   "button “Zoom to”",
+   "button “Compare apps”",
+   "button “reload this peer's atlas”",
+   "button “close its atlas”"
+  ],
+  "publish/published": [
+   "link “All apps”",
+   "textbox “Search the map”",
+   "button “More”",
+   "group “Lens”",
+   "button “Structure”",
+   "button “Knowledge”",
+   "button “Plans”",
+   "button “Live”",
+   "button “Blast radius”",
+   "button “More”",
+   "button “Zoom in”",
+   "button “Zoom out”",
+   "button “Zoom to selected” (disabled)",
+   "button “Whole map”",
+   "button “Side view”",
+   "button “LEGEND”",
+   "button “Command 249”",
+   "button “Facet 196”",
+   "button “Timer / event 13”",
+   "button “Asset (file) 212”",
+   "button “Claim 0”",
+   "button “Plan item 0”",
+   "button “Peer device 0”",
+   "button “Live now 24”",
+   "button “LINES”",
+   "button “MARKS”",
+   "button “ARRANGE Map”",
+   "tablist “Details History Views”",
+   "tab “Details”",
+   "tab “History”",
+   "tab “Views”",
+   "button “How devices talk 4 stops”",
+   "button “Your apps 4 stops”",
+   "textbox “Save what is on screen”",
+   "button “Save”",
+   "textbox “Library”",
+   "textbox “New control”",
+   "button “Publish view”"
+  ],
+  "settings/settings": [
+   "link “All apps”",
+   "textbox “Search the map”",
+   "button “More”",
+   "menu “Show details Technical names and help text throughout. THE FLOOR Floor A faint sheet under the map. It dents under what ”",
+   "checkbox “Show details”",
+   "checkbox “Floor”",
+   "checkbox “Motion”",
+   "checkbox “Turn slowly”",
+   "slider “Turn speed, 1 to 10”",
+   "checkbox “Go to it”",
+   "checkbox “Make room”",
+   "checkbox “Ripple”",
+   "button “Side view V”",
+   "button “Replay the opening”",
+   "button “Rebuild map”",
+   "button “Show as a list”",
+   "group “Lens”",
+   "button “Structure”",
+   "button “Knowledge”",
+   "button “Plans”",
+   "button “Live”",
+   "button “Blast radius”",
+   "button “More”",
+   "button “Zoom in”",
+   "button “Zoom out”",
+   "button “Zoom to selected” (disabled)",
+   "button “Whole map”",
+   "button “Side view”",
+   "button “LEGEND”",
+   "button “Command 249”",
+   "button “Facet 195”",
+   "button “Timer / event 13”",
+   "button “Asset (file) 212”",
+   "button “Claim 0”",
+   "button “Plan item 0”",
+   "button “Peer device 0”",
+   "button “Live now 24”",
+   "button “LINES”",
+   "button “MARKS”",
+   "button “ARRANGE Map”",
+   "tablist “Details History Views”",
+   "tab “Details”",
+   "tab “History”",
+   "tab “Views”",
+   "heading “Pick anything on the map”"
+  ],
+  "views/views": [
+   "link “All apps”",
+   "textbox “Search the map”",
+   "button “More”",
+   "group “Lens”",
+   "button “Structure”",
+   "button “Knowledge”",
+   "button “Plans”",
+   "button “Live”",
+   "button “Blast radius”",
+   "button “More”",
+   "button “Zoom in”",
+   "button “Zoom out”",
+   "button “Zoom to selected” (disabled)",
+   "button “Whole map”",
+   "button “Side view”",
+   "button “LEGEND”",
+   "button “Command 249”",
+   "button “Facet 195”",
+   "button “Timer / event 13”",
+   "button “Asset (file) 212”",
+   "button “Claim 0”",
+   "button “Plan item 0”",
+   "button “Peer device 0”",
+   "button “Live now 24”",
+   "button “LINES”",
+   "button “MARKS”",
+   "button “ARRANGE Map”",
+   "tablist “Details History Views”",
+   "tab “Details”",
+   "tab “History”",
+   "tab “Views”",
+   "button “How devices talk 4 stops”",
+   "button “Your apps 4 stops”",
+   "button “km one Live · Dec 29, 10:55 PM”",
+   "button “Delete the view km one”",
+   "textbox “Save what is on screen”",
+   "button “Save”",
+   "textbox “Library”",
+   "textbox “New control”",
+   "button “Publish view”"
+  ]
+ },
+ "look": {
+  "keyboard/keyboard": {
+   "contrast": [
+    {
+     "text": "/",
+     "where": "kbd"
+    },
+    {
+     "text": "control",
+     "where": "span.rk"
+    },
+    {
+     "text": "›",
+     "where": "span.sepc"
+    },
+    {
+     "text": "›",
+     "where": "span.sepc"
+    },
+    {
+     "text": "app › app",
+     "where": "span.ec"
+    },
+    {
+     "text": "app › app",
+     "where": "span.ec"
+    },
+    {
+     "text": "app › app",
+     "where": "span.ec"
+    },
+    {
+     "text": "app › app",
+     "where": "span.ec"
+    },
+    {
+     "text": "app › app",
+     "where": "span.ec"
+    },
+    {
+     "text": "app › app",
+     "where": "span.ec"
+    },
+    {
+     "text": "app › app",
+     "where": "span.ec"
+    },
+    {
+     "text": "app › app",
+     "where": "span.ec"
+    },
+    {
+     "text": "app › app",
+     "where": "span.ec"
+    },
+    {
+     "text": "app › app",
+     "where": "span.ec"
+    },
+    {
+     "text": "app › app",
+     "where": "span.ec"
+    },
+    {
+     "text": "app › app",
+     "where": "span.ec"
+    },
+    {
+     "text": "app › app",
+     "where": "span.ec"
+    },
+    {
+     "text": "app › app",
+     "where": "span.ec"
+    },
+    {
+     "text": "app › app",
+     "where": "span.ec"
+    },
+    {
+     "text": "app › app",
+     "where": "span.ec"
+    },
+    {
+     "text": "app › app",
+     "where": "span.ec"
+    },
+    {
+     "text": "app › app",
+     "where": "span.ec"
+    },
+    {
+     "text": "app › app",
+     "where": "span.ec"
+    },
+    {
+     "text": "app › app",
+     "where": "span.ec"
+    },
+    {
+     "text": "app › app",
+     "where": "span.ec"
+    },
+    {
+     "text": "app › app",
+     "where": "span.ec"
+    },
+    {
+     "text": "app › app",
+     "where": "span.ec"
+    },
+    {
+     "text": "app › app",
+     "where": "span.ec"
+    },
+    {
+     "text": "app › app",
+     "where": "span.ec"
+    },
+    {
+     "text": "app › app",
+     "where": "span.ec"
+    },
+    {
+     "text": "app › app",
+     "where": "span.ec"
+    },
+    {
+     "text": "app › app",
+     "where": "span.ec"
+    },
+    {
+     "text": "app › app",
+     "where": "span.ec"
+    },
+    {
+     "text": "app › app",
+     "where": "span.ec"
+    }
+   ],
+   "layout": []
+  },
+  "arrange/arrange": {
+   "contrast": [
+    {
+     "text": "/",
+     "where": "kbd"
+    },
+    {
+     "text": "234",
+     "where": "span.n"
+    },
+    {
+     "text": "dev › git",
+     "where": "span.ec"
+    },
+    {
+     "text": "dev › dev",
+     "where": "span.ec"
+    },
+    {
+     "text": "dev › dev",
+     "where": "span.ec"
+    },
+    {
+     "text": "dev › editcontrol",
+     "where": "span.ec"
+    },
+    {
+     "text": "dev › code",
+     "where": "span.ec"
+    },
+    {
+     "text": "3",
+     "where": "span.n"
+    },
+    {
+     "text": "app › app",
+     "where": "span.ec"
+    },
+    {
+     "text": "dev › dev",
+     "where": "span.ec"
+    },
+    {
+     "text": "dev › dev",
+     "where": "span.ec"
+    },
+    {
+     "text": "12",
+     "where": "span.n"
+    },
+    {
+     "text": "app › app",
+     "where": "span.ec"
+    },
+    {
+     "text": "app › app",
+     "where": "span.ec"
+    },
+    {
+     "text": "security › security",
+     "where": "span.ec"
+    },
+    {
+     "text": "app › app",
+     "where": "span.ec"
+    },
+    {
+     "text": "app › app",
+     "where": "span.ec"
+    },
+    {
+     "text": "app › app",
+     "where": "span.ec"
+    },
+    {
+     "text": "app › app",
+     "where": "span.ec"
+    },
+    {
+     "text": "app › app",
+     "where": "span.ec"
+    },
+    {
+     "text": "app › https",
+     "where": "span.ec"
+    },
+    {
+     "text": "app › app",
+     "where": "span.ec"
+    },
+    {
+     "text": "app › app",
+     "where": "span.ec"
+    },
+    {
+     "text": "app › app",
+     "where": "span.ec"
+    }
+   ],
+   "layout": []
+  },
+  "camera/side-view": {
+   "contrast": [
+    {
+     "text": "/",
+     "where": "kbd"
+    },
+    {
+     "text": "›",
+     "where": "span.sepc"
+    },
+    {
+     "text": "›",
+     "where": "span.sepc"
+    },
+    {
+     "text": "app › app",
+     "where": "span.ec"
+    },
+    {
+     "text": "app › app",
+     "where": "span.ec"
+    },
+    {
+     "text": "app › app",
+     "where": "span.ec"
+    },
+    {
+     "text": "app › app",
+     "where": "span.ec"
+    },
+    {
+     "text": "app › app",
+     "where": "span.ec"
+    },
+    {
+     "text": "app › app",
+     "where": "span.ec"
+    },
+    {
+     "text": "app › app",
+     "where": "span.ec"
+    },
+    {
+     "text": "app › app",
+     "where": "span.ec"
+    },
+    {
+     "text": "app › app",
+     "where": "span.ec"
+    },
+    {
+     "text": "app › app",
+     "where": "span.ec"
+    },
+    {
+     "text": "app › app",
+     "where": "span.ec"
+    },
+    {
+     "text": "app › app",
+     "where": "span.ec"
+    },
+    {
+     "text": "app › app",
+     "where": "span.ec"
+    },
+    {
+     "text": "app › app",
+     "where": "span.ec"
+    },
+    {
+     "text": "app › app",
+     "where": "span.ec"
+    },
+    {
+     "text": "app › app",
+     "where": "span.ec"
+    },
+    {
+     "text": "app › app",
+     "where": "span.ec"
+    },
+    {
+     "text": "app › app",
+     "where": "span.ec"
+    },
+    {
+     "text": "app › app",
+     "where": "span.ec"
+    },
+    {
+     "text": "app › app",
+     "where": "span.ec"
+    },
+    {
+     "text": "app › app",
+     "where": "span.ec"
+    },
+    {
+     "text": "app › app",
+     "where": "span.ec"
+    },
+    {
+     "text": "app › app",
+     "where": "span.ec"
+    },
+    {
+     "text": "app › app",
+     "where": "span.ec"
+    },
+    {
+     "text": "app › app",
+     "where": "span.ec"
+    },
+    {
+     "text": "app › app",
+     "where": "span.ec"
+    },
+    {
+     "text": "app › app",
+     "where": "span.ec"
+    },
+    {
+     "text": "app › app",
+     "where": "span.ec"
+    },
+    {
+     "text": "app › app",
+     "where": "span.ec"
+    },
+    {
+     "text": "app › app",
+     "where": "span.ec"
+    }
+   ],
+   "layout": []
+  },
+  "details-switch/details-on": {
+   "contrast": [
+    {
+     "text": "/",
+     "where": "kbd"
+    },
+    {
+     "text": "›",
+     "where": "span.sepc"
+    },
+    {
+     "text": "›",
+     "where": "span.sepc"
+    },
+    {
+     "text": "›",
+     "where": "span.sepc"
+    },
+    {
+     "text": "dev.editcontrol.get_publish_context",
+     "where": "span.ea"
+    },
+    {
+     "text": "dev.search.index",
+     "where": "span.ea"
+    },
+    {
+     "text": "app.app",
+     "where": "span.ea"
+    }
+   ],
+   "layout": [
+    {
+     "kind": "cut-off",
+     "text": "dev.editcontrol.get_publish_context",
+     "where": "span.ea"
+    }
+   ]
+  },
+  "focus-address/focus": {
+   "contrast": [
+    {
+     "text": "/",
+     "where": "kbd"
+    },
+    {
+     "text": "›",
+     "where": "span.sepc"
+    },
+    {
+     "text": "›",
+     "where": "span.sepc"
+    },
+    {
+     "text": "security › security",
+     "where": "span.ec"
+    },
+    {
+     "text": "security › security",
+     "where": "span.ec"
+    },
+    {
+     "text": "security › security",
+     "where": "span.ec"
+    },
+    {
+     "text": "security › security",
+     "where": "span.ec"
+    },
+    {
+     "text": "security › security",
+     "where": "span.ec"
+    },
+    {
+     "text": "security › security",
+     "where": "span.ec"
+    },
+    {
+     "text": "security › security",
+     "where": "span.ec"
+    },
+    {
+     "text": "security › security",
+     "where": "span.ec"
+    },
+    {
+     "text": "security › security",
+     "where": "span.ec"
+    },
+    {
+     "text": "security › security",
+     "where": "span.ec"
+    },
+    {
+     "text": "security › security",
+     "where": "span.ec"
+    },
+    {
+     "text": "security › security",
+     "where": "span.ec"
+    },
+    {
+     "text": "security › security",
+     "where": "span.ec"
+    }
+   ],
+   "layout": []
+  },
+  "kinds/lines": {
+   "contrast": [
+    {
+     "text": "/",
+     "where": "kbd"
+    }
+   ],
+   "layout": []
+  },
+  "layers-fold/folded": {
+   "contrast": [
+    {
+     "text": "/",
+     "where": "kbd"
+    }
+   ],
+   "layout": []
+  },
+  "lenses/blast": {
+   "contrast": [
+    {
+     "text": "/",
+     "where": "kbd"
+    }
+   ],
+   "layout": []
+  },
+  "lenses/gaps": {
+   "contrast": [
+    {
+     "text": "/",
+     "where": "kbd"
+    },
+    {
+     "text": "7",
+     "where": "span.n"
+    },
+    {
+     "text": "app › https",
+     "where": "span.ec"
+    },
+    {
+     "text": "app › https",
+     "where": "span.ec"
+    },
+    {
+     "text": "app › https",
+     "where": "span.ec"
+    },
+    {
+     "text": "app › https",
+     "where": "span.ec"
+    },
+    {
+     "text": "app › https",
+     "where": "span.ec"
+    },
+    {
+     "text": "1",
+     "where": "span.n"
+    }
+   ],
+   "layout": []
+  },
+  "lenses/live": {
+   "contrast": [
+    {
+     "text": "/",
+     "where": "kbd"
+    }
+   ],
+   "layout": []
+  },
+  "list-address/list": {
+   "contrast": [
+    {
+     "text": "/",
+     "where": "kbd"
+    },
+    {
+     "text": "2 controls",
+     "where": "span.ol-kind"
+    }
+   ],
+   "layout": []
+  },
+  "map/map": {
+   "contrast": [
+    {
+     "text": "/",
+     "where": "kbd"
+    }
+   ],
+   "layout": []
+  },
+  "no-ui-ready/no-ui-ready": {
+   "contrast": [
+    {
+     "text": "/",
+     "where": "kbd"
+    },
+    {
+     "text": "Turn on",
+     "where": "button.nba-btn.nba-primary"
+    }
+   ],
+   "layout": []
+  },
+  "old-newbound/old-newbound": {
+   "contrast": [
+    {
+     "text": "/",
+     "where": "kbd"
+    },
+    {
+     "text": "Turn on",
+     "where": "button.nba-btn.nba-primary"
+    }
+   ],
+   "layout": []
+  },
+  "outline/outline": {
+   "contrast": [
+    {
+     "text": "/",
+     "where": "kbd"
+    }
+   ],
+   "layout": []
+  },
+  "paths/paths": {
+   "contrast": [
+    {
+     "text": "/",
+     "where": "kbd"
+    },
+    {
+     "text": "›",
+     "where": "span.sepc"
+    },
+    {
+     "text": "›",
+     "where": "span.sepc"
+    },
+    {
+     "text": "›",
+     "where": "span.sepc"
+    },
+    {
+     "text": "dev › editcontrol",
+     "where": "span.ec"
+    },
+    {
+     "text": "dev › search",
+     "where": "span.ec"
+    },
+    {
+     "text": "app",
+     "where": "span.ec"
+    }
+   ],
+   "layout": []
+  },
+  "search/card": {
+   "contrast": [
+    {
+     "text": "/",
+     "where": "kbd"
+    },
+    {
+     "text": "›",
+     "where": "span.sepc"
+    },
+    {
+     "text": "›",
+     "where": "span.sepc"
+    },
+    {
+     "text": "›",
+     "where": "span.sepc"
+    },
+    {
+     "text": "peer › peer",
+     "where": "span.ec"
+    },
+    {
+     "text": "peer › peer",
+     "where": "span.ec"
+    },
+    {
+     "text": "peer › service",
+     "where": "span.ec"
+    },
+    {
+     "text": "security › security",
+     "where": "span.ec"
+    },
+    {
+     "text": "security",
+     "where": "span.ec"
+    }
+   ],
+   "layout": []
+  },
+  "search/results": {
+   "contrast": [
+    {
+     "text": "/",
+     "where": "kbd"
+    }
+   ],
+   "layout": []
+  },
+  "tour/tour": {
+   "contrast": [
+    {
+     "text": "/",
+     "where": "kbd"
+    },
+    {
+     "text": "1 / 4",
+     "where": "span.atlas-tb-count"
+    },
+    {
+     "text": "›",
+     "where": "span.sepc"
+    },
+    {
+     "text": "peer",
+     "where": "span.ec"
+    },
+    {
+     "text": "peer",
+     "where": "span.ec"
+    },
+    {
+     "text": "peer",
+     "where": "span.ec"
+    },
+    {
+     "text": "peer",
+     "where": "span.ec"
+    },
+    {
+     "text": "peer",
+     "where": "span.ec"
+    },
+    {
+     "text": "peer",
+     "where": "span.ec"
+    },
+    {
+     "text": "peer",
+     "where": "span.ec"
+    }
+   ],
+   "layout": []
+  },
+  "narrow/phone-card": {
+   "contrast": [
+    {
+     "text": "›",
+     "where": "span.sepc"
+    },
+    {
+     "text": "›",
+     "where": "span.sepc"
+    },
+    {
+     "text": "›",
+     "where": "span.sepc"
+    },
+    {
+     "text": "dev › editcontrol",
+     "where": "span.ec"
+    },
+    {
+     "text": "dev › search",
+     "where": "span.ec"
+    },
+    {
+     "text": "app",
+     "where": "span.ec"
+    }
+   ],
+   "layout": [
+    {
+     "kind": "overlap",
+     "a": "Blast radius",
+     "b": "Zoom in"
+    }
+   ]
+  },
+  "narrow/phone-map": {
+   "contrast": [],
+   "layout": [
+    {
+     "kind": "overlap",
+     "a": "Blast radius",
+     "b": "Zoom in"
+    }
+   ]
+  },
+  "peers/compare": {
+   "contrast": [
+    {
+     "text": "/",
+     "where": "kbd"
+    },
+    {
+     "text": "›",
+     "where": "span.sepc"
+    }
+   ],
+   "layout": []
+  },
+  "peers/peer-atlas": {
+   "contrast": [
+    {
+     "text": "/",
+     "where": "kbd"
+    },
+    {
+     "text": "›",
+     "where": "span.sepc"
+    }
+   ],
+   "layout": []
+  },
+  "publish/published": {
+   "contrast": [
+    {
+     "text": "/",
+     "where": "kbd"
+    }
+   ],
+   "layout": []
+  },
+  "settings/settings": {
+   "contrast": [
+    {
+     "text": "/",
+     "where": "kbd"
+    },
+    {
+     "text": "WHEN YOU PICK SOMETHING",
+     "where": "div.atlas-menu-sect.sub"
+    }
+   ],
+   "layout": [
+    {
+     "kind": "overlap",
+     "a": "Show details",
+     "b": "Details"
+    }
+   ]
+  },
+  "views/views": {
+   "contrast": [
+    {
+     "text": "/",
+     "where": "kbd"
+    }
+   ],
+   "layout": []
+  }
+ },
+ "app_source": "newbound_atlas-kitmove-move origin/master (5126f7ae17)"
+}

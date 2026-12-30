@@ -398,7 +398,7 @@ function scrubText(sc) {
 function stopPlay() { if (playing) { clearInterval(playing); playing = null; } }
 function syncScrub() {
   var sc = scrubInfo(), on = !!sc;
-  q('.atlas-scrub-on').prop('checked', on);
+  swSet('.atlas-scrub-on', on);
   q('.atlas-scrub-play').prop('disabled', !on).text(playing ? 'Stop' : 'Play');
   q('.atlas-scrub-win').prop('value', String(scrubWin));
   var range = q('.atlas-scrub-range'), lab = q('.atlas-scrub-label');
@@ -707,7 +707,7 @@ function pick(addr, fly) {
   if (paths && sel !== paths.origin) { paths = null; q('.atlas-paths').prop('hidden', true); q('.atlas-view').removeClass('pathing'); clearPulses(); }
   push();
   card(sel);
-  if (sel) showTab('details');
+  if (sel) { showTab('details'); panel(true); }
   var sn = sel && G.by[sel];
   if (sn && !(sn.k === 'instance' && !sn.via)) { if (!(WV.fly && followStart(sel)) && fly) zoomTo(sel); }
   else if (sn && fly) zoomTo(sel);
@@ -752,7 +752,9 @@ function card(addr) {
   chip.innerHTML = svgIcon(n.k, 16);
   chip.appendChild(document.createTextNode((KINDS[n.k] || { name: n.k }).name + (n.k === 'peer' && !n.via ? (n.connected ? ' \u00b7 connected' : ' \u00b7 not connected') : '')));
   box.appendChild(chip);
-  box.appendChild(el('div', 'd-title', (n.k === 'instance' && !n.via) ? 'This device' : n.l));
+  var dt = el('div', 'd-title', (n.k === 'instance' && !n.via) ? 'This device' : n.l);
+  dt.appendChild(infoBtn((n.k === 'instance' && !n.via) ? 'This device' : n.l, (KINDS[n.k] || {}).help || '', [{ title: 'Address', value: addr }]));
+  box.appendChild(dt);
   box.appendChild(el('div', 'c-addr', addr));
   var ac = D.acc[addr];
   if (ac) {
@@ -764,7 +766,7 @@ function card(addr) {
   }
   var main = el('div', 'btnrow');
   function mbtn(icon, label, fn, primary, off, title) {
-    var b = el('button', 'atlas-btn' + (primary ? ' primary' : ''));
+    var b = el('button', 'nb-btn ' + (primary ? 'main' : 'secondary'));
     b.type = 'button';
     b.innerHTML = icon;
     b.appendChild(document.createTextNode(label));
@@ -930,7 +932,7 @@ function reload(lib, done) {
 }
 
 function btn(label, title, fn) {
-  var b = el('button', 'c-btn', label);
+  var b = el('button', 'c-btn', label.charAt(0).toUpperCase() + label.slice(1));   // sentence case (§X.9)
   b.type = 'button';
   if (title) b.title = title;
   b.addEventListener('click', function () { fn(b); });
@@ -980,7 +982,7 @@ function acts(body, n, d) {
     if (isNotion(n) || tagsOf(n).indexOf('unreviewed') >= 0)
       row.appendChild(btn('keep', 'Mark this as reviewed: it stops being a notion', function (b) { facetEdit(c, 'keep', b); }));
     row.appendChild(btn('forget', 'Remove this claim from its domain (journaled - the history keeps it)', function (b) {
-      if (b.textContent !== 'really forget?') { b.textContent = 'really forget?'; return; }
+      if (b.textContent !== 'Really forget?') { b.textContent = 'Really forget?'; return; }
       facetEdit(c, 'forget', b);
     }));
   }
@@ -1606,28 +1608,28 @@ function fillViews(r) {
   var vs = r.views || [];
   if (!vs.length) { box.appendChild(el('div', 'atlas-help', 'No saved views yet.')); return; }
   vs.forEach(function (v) {
-    var c = el('div', 'viewcard' + (v.name === viewName ? ' on' : '')), d = el('div', 'vn');
-    c.setAttribute('role', 'button');
-    c.tabIndex = 0;
+    var line = el('div', 'viewrow'), c = el('button', 'viewcard' + (v.name === viewName ? ' on' : '')), d = el('div', 'vn');
+    c.type = 'button';
     d.appendChild(el('b', '', v.name));
     d.appendChild(el('span', '', lensLabel(v.lens) + (v.pins ? ' \u00b7 ' + v.pins + (v.pins === 1 ? ' pin' : ' pins') : '') + (v.time ? ' \u00b7 ' + fmtTime(v.time) : '')));
     c.appendChild(d);
-    var x = el('button', 'atlas-iconbtn plain vx');
+    var x = el('button', 'nb-ib vx');
     x.type = 'button';
     x.innerHTML = ICON.x;
     x.title = 'Delete this view';
     x.setAttribute('aria-label', 'Delete the view ' + v.name);
     x.addEventListener('click', function (e) {
       e.stopPropagation();
-      if (x.getAttribute('data-sure')) { me.deleteView(v.name); return; }
-      x.setAttribute('data-sure', '1');
-      x.style.color = 'var(--danger-text)';
-      viewSay('Click \u2715 again to delete \u201c' + v.name + '\u201d.');
+      var ui = document.body.ui;
+      if (!ui || !ui.confirmDelete) { me.deleteView(v.name); return; }
+      ui.confirmDelete(x, { name: v.name, label: 'Delete view', onDelete: function (done) {
+        me.deleteView(v.name, function (r) { done(r ? undefined : 'Not deleted.'); });
+      } });
     });
-    c.appendChild(x);
     c.addEventListener('click', function () { me.loadView(v.name); });
-    c.addEventListener('keydown', function (e) { if (e.key === 'Enter') me.loadView(v.name); });
-    box.appendChild(c);
+    line.appendChild(c);
+    line.appendChild(x);
+    box.appendChild(line);
   });
 }
 // me.views(cb): the views saved on this instance, {views: [{name, lens, pins, time}], last}
@@ -1890,10 +1892,11 @@ function showList(why) {
   listMode = true;
   stopPaths();
   q('.atlas-viewer').prop('hidden', true);
-  q('.atlas-legend').prop('hidden', true);
-  q('.atlas-cam').prop('hidden', true);
+  q('.atlas-legend-top, .atlas-legend-body').prop('hidden', true);
+  q('.atlas-cam').addClass('listing');
   q('.atlas-outline').prop('hidden', false);
   q('.atlas-outline-label').text('Show the 3D map');
+  q('.atlas-cam-list').attr('aria-label', 'Show the 3D map').attr('data-tip', 'Show the 3D map');
   q('.atlas-outline-btn').prop('disabled', !host);
   note(why);
   outline();
@@ -1902,10 +1905,11 @@ function hideList() {
   if (!host) return;
   listMode = false;
   q('.atlas-viewer').prop('hidden', false);
-  q('.atlas-legend').prop('hidden', false);
-  q('.atlas-cam').prop('hidden', false);
+  q('.atlas-legend-top, .atlas-legend-body').prop('hidden', false);
+  q('.atlas-cam').removeClass('listing');
   q('.atlas-outline').prop('hidden', true);
   q('.atlas-outline-label').text('Show as a list');
+  q('.atlas-cam-list').attr('aria-label', 'Show as a list').attr('data-tip', 'Show as a list');
   note('');
   push();
 }
@@ -1942,7 +1946,8 @@ me.fit = function () {
     if (!(x1 >= x0)) break;
     // centre the drawn box on the canvas: the tilted camera otherwise leaves the
     // map low, with the top third empty. Pan the orbit target in the view plane.
-    var cx = (x0 + x1) / 2 - W / 2, cy = (y0 + y1) / 2 - H / 2;
+    var V = visibleRect(W, H);
+    var cx = (x0 + x1) / 2 - (V.l + V.r) / 2, cy = (y0 + y1) / 2 - (V.t + V.b) / 2;
     var cam = s.camera, m = cam && cam.matrixWorld && cam.matrixWorld.elements, t = s.orbit.target;
     if (m && t && cam.fov && (Math.abs(cx) > 2 || Math.abs(cy) > 2)) {
       var wpp = 2 * s.orbit.dist * Math.tan(cam.fov * Math.PI / 360) / H;
@@ -1950,7 +1955,7 @@ me.fit = function () {
       t.y += (m[1] * cx - m[5] * cy) * wpp;
       t.z += (m[2] * cx - m[6] * cy) * wpp;
     }
-    var f = Math.max((x1 - x0) / (0.8 * W), (y1 - y0) / (0.84 * H));   // side margin leaves room for labels beside the outer hubs
+    var f = Math.max((x1 - x0) / (0.8 * (V.r - V.l)), (y1 - y0) / (0.84 * (V.b - V.t)));   // side margin leaves room for labels beside the outer hubs
     if (!(f > 0) || !isFinite(f)) break;
     if (Math.abs(f - 1) < 0.01 && Math.abs(cx) <= 2 && Math.abs(cy) <= 2) break;
     s.orbit.dist = Math.max(2, Math.min(80, s.orbit.dist * f));
@@ -2032,6 +2037,7 @@ function boot() {
       api.state.onSceneTap = function (id) { if (!id && sel) pick(null); };
       api.addControl('atlas', 'field', {}, 'field').then(function () {
         host = api;
+        inset();
         push();
         me.fit();
         wavesBoot();   // first: the device decides whether Motion is on
@@ -2061,8 +2067,7 @@ function buildLegend() {
     r.innerHTML = '<span class="ic">' + svgIcon(k, 20) + '</span><span class="nm"></span><span class="ct"></span><span class="eye"></span>';
     r.querySelector('.nm').textContent = K.name;
     if (K.toggle) r.addEventListener('click', function () { me.setKind(k, !kindsOn[k]); });
-    body.appendChild(r);
-    body.appendChild(el('div', 'lg-help', K.help));
+    lgLine(body, r, K.name, K.help);
   });
   var lines = subSection(body, 'LINES', 'lines');
   Object.keys(LINKS).forEach(function (k) {
@@ -2073,16 +2078,14 @@ function buildLegend() {
     r.innerHTML = '<span class="ic">' + lineIcon(L) + '</span><span class="nm"></span><span class="ct"></span><span class="eye"></span>';
     r.querySelector('.nm').textContent = L.name;
     if (tog) r.addEventListener('click', function () { me.setEdge(k, !edgeOn(k)); });
-    lines.appendChild(r);
-    lines.appendChild(el('div', 'lg-help', L.help));
+    lgLine(lines, r, L.name, L.help);
   });
   var marks = subSection(body, 'MARKS', 'marks');
   MARKS.forEach(function (m) {
     var r = el('div', 'lg-row');
     r.innerHTML = '<span class="ic">' + markIcon(m.id) + '</span><span class="nm"></span>';
     r.querySelector('.nm').textContent = m.name;
-    marks.appendChild(r);
-    marks.appendChild(el('div', 'lg-help', m.help));
+    lgLine(marks, r, m.name, m.help);
   });
   syncLegend();
 }
@@ -2968,42 +2971,44 @@ function setMotion(v) {
 }
 function syncWaves() {
   var off = !WV.motion || reducedMotion();
-  q('.atlas-wv-motion').prop('checked', WV.motion && !reducedMotion()).prop('disabled', reducedMotion());
+  swSet('.atlas-wv-motion', WV.motion && !reducedMotion(), reducedMotion());
   q('.atlas-wv-why').text(WV.why).prop('hidden', !WV.why);
-  q('.atlas-wv-spin').prop('checked', WV.spin).prop('disabled', off);
-  q('.atlas-wv-ripple').prop('checked', WV.ripple).prop('disabled', off);
-  q('.atlas-wv-floor').prop('checked', WV.floor).prop('disabled', !FL.gl);
+  swSet('.atlas-wv-spin', WV.spin, off);
+  swSet('.atlas-wv-ripple', WV.ripple, off);
+  swSet('.atlas-wv-floor', WV.floor, !FL.gl);
   q('.atlas-wv-speed-in').prop('value', String(WV.speed)).prop('disabled', off || !WV.spin);
   q('.atlas-wv-speed-v').text(String(WV.speed));
   q('.atlas-wv-spin-row').toggleClass('off', off);
   q('.atlas-wv-ripple-row').toggleClass('off', off);
   q('.atlas-wv-speed').toggleClass('off', off || !WV.spin);
-  q('.atlas-wv-fly').prop('checked', WV.fly);
-  q('.atlas-wv-room').prop('checked', WV.room);
+  swSet('.atlas-wv-fly', WV.fly);
+  swSet('.atlas-wv-room', WV.room);
   q('.atlas-wv-replay').prop('disabled', off).toggleClass('off', off);
   q('.atlas-wv-side-label').text(WV.side.on ? 'Back from side view' : 'Side view');
-  q('.atlas-side').attr('aria-pressed', String(WV.side.on));
+  q('.atlas-wv-side, .atlas-cam-side').attr('aria-pressed', String(WV.side.on));
+  q('.atlas-cam-side').attr('aria-label', WV.side.on ? 'Back from side view' : 'Side view');
 }
 function wavesReady() {
-  q('.atlas-wv-motion').on('change', function () { setMotion(this.checked); });
-  q('.atlas-wv-spin').on('change', function () { WV.spin = this.checked; wvSave('spin', WV.spin ? '1' : '0'); WV.side.sway = WV.side.on && animOn() && !spinOn(); WV.side.th0 = (stage() && stage().orbit) ? stage().orbit.theta : 0; WV.side.s0 = performance.now(); syncWaves(); wavesKick(); });
-  q('.atlas-wv-ripple').on('change', function () { WV.ripple = this.checked; wvSave('ripple', WV.ripple ? '1' : '0'); if (!WV.ripple) WV.rip = null; });
+  q('.atlas-wv-motion').on('click', function () { if (swFlip(this) !== null) setMotion(swIsOn(this)); });
+  q('.atlas-wv-spin').on('click', function () { if (swFlip(this) === null) return; WV.spin = swIsOn(this); wvSave('spin', WV.spin ? '1' : '0'); WV.side.sway = WV.side.on && animOn() && !spinOn(); WV.side.th0 = (stage() && stage().orbit) ? stage().orbit.theta : 0; WV.side.s0 = performance.now(); syncWaves(); wavesKick(); });
+  q('.atlas-wv-ripple').on('click', function () { if (swFlip(this) === null) return; WV.ripple = swIsOn(this); wvSave('ripple', WV.ripple ? '1' : '0'); if (!WV.ripple) WV.rip = null; });
   q('.atlas-wv-speed-in').on('input', function () { WV.speed = Number(this.value); wvSave('speed', this.value); q('.atlas-wv-speed-v').text(this.value); });
-  q('.atlas-wv-floor').on('change', function () { WV.floor = this.checked; wvSave('floor', WV.floor ? '1' : '0'); floorDirty(); if (WV.floor) sayFloor(); });
-  q('.atlas-wv-side').on('click', function () { closeMenu(); sideView(); });
+  q('.atlas-wv-floor').on('click', function () { if (swFlip(this) === null) return; WV.floor = swIsOn(this); wvSave('floor', WV.floor ? '1' : '0'); floorDirty(); if (WV.floor) sayFloor(); });
+  q('.atlas-wv-side').on('click', function () { sideView(); });
   // Go to it, Make room: what a pick does. Both work with Motion off too (they jump).
-  q('.atlas-wv-fly').on('change', function () {
-    WV.fly = this.checked; wvSave('fly', WV.fly ? '1' : '0');
+  q('.atlas-wv-fly').on('click', function () {
+    if (swFlip(this) === null) return;
+    WV.fly = swIsOn(this); wvSave('fly', WV.fly ? '1' : '0');
     if (!WV.fly && MO.follow) followEnd(true);
   });
-  q('.atlas-wv-room').on('change', function () {
-    WV.room = this.checked; wvSave('room', WV.room ? '1' : '0');
+  q('.atlas-wv-room').on('click', function () {
+    if (swFlip(this) === null) return;
+    WV.room = swIsOn(this); wvSave('room', WV.room ? '1' : '0');
     push();   // the goals are worked out again: the picked thing's neighbours spread out or come back
     if (MO.follow) { MO.follow.d = followDist(MO.follow.a); kickMotion(); }
   });
   q('.atlas-wv-replay').on('click', function () { if (!animOn()) return; closeMenu(); replayOpening(); });
-  q('.atlas-side').on('click', function () { sideView(); });
-  q('.atlas-menu-btn').on('click', syncWaves);
+  q('.atlas-cam-side').on('click', function () { sideView(); });
   syncWaves();
 }
 // Replay the opening: the map grows out of this device again, as when Atlas opens
@@ -3867,7 +3872,7 @@ function renderCompare(body, n) {
     if (c.newer.length) {
       var s1 = sectionEl(body, 'Newer on ' + nm, c.newer.length);
       c.newer.forEach(function (x) { row(s1, x, 'v' + x[2] + ' there · v' + x[3] + ' here'); });
-      var u = el('button', 'atlas-btn', 'Open Peers');
+      var u = el('button', 'nb-btn secondary', 'Open Peers');
       u.type = 'button';
       u.style.marginTop = '8px';
       u.addEventListener('click', function () { location.href = '../peer/index.html'; });
@@ -3884,18 +3889,162 @@ function renderCompare(body, n) {
 }
 
 // ── tabs, menu, search box, details switch ──────────────────────────────────
+var curTab = 'details', setOn = false;
 function showTab(t) {
-  q('.atlas-tab').each(function () { this.setAttribute('aria-selected', String(this.getAttribute('data-tab') === t)); });
+  if (setOn) settings(false);
+  curTab = t;
+  q('.atlas-tab').each(function () { var on = this.getAttribute('data-tab') === t; this.setAttribute('aria-selected', String(on)); this.tabIndex = on ? 0 : -1; });
   q('.atlas-pane').each(function () { this.classList.toggle('on', this.getAttribute('data-pane') === t); });
-  if (t === 'views') { renderTours(); me.views(); }
+  if (t === 'views') { renderTours(); me.views(); fillLibs(); }
 }
+// Show details is Newbound's one switch, in the header (§X.13): Atlas follows it
 function setDetails(on) {
   detailsOn = !!on;
   $(ME).find('.atlas').toggleClass('details-on', detailsOn);
-  q('.atlas-details-sw').prop('checked', detailsOn);
-  try { localStorage.setItem('atlas.details', detailsOn ? '1' : '0'); } catch (e) {}
 }
-function closeMenu() { q('.atlas-menu').removeClass('open'); q('.atlas-menu-btn').attr('aria-expanded', 'false'); }
+// the ⋮ menu is gone: its settings are behind ⚙ (§X.2)
+function closeMenu() {}
+
+// ── the kit's switches: a button with aria-checked (§X.11) ──────────────────
+function swIsOn(b) { return b.getAttribute('aria-checked') === 'true'; }
+function swSet(sel2, on, off) {
+  q(sel2).each(function () {
+    this.setAttribute('aria-checked', on ? 'true' : 'false');
+    if (off) this.setAttribute('aria-disabled', 'true'); else this.removeAttribute('aria-disabled');
+    var row = this.closest('.nb-setrow');
+    if (row) row.classList.toggle('off', !!off);
+  });
+}
+// a click flips it, unless it is off-limits (null)
+function swFlip(b) {
+  if (b.getAttribute('aria-disabled') === 'true') return null;
+  b.setAttribute('aria-checked', swIsOn(b) ? 'false' : 'true');
+  return swIsOn(b);
+}
+
+// ── ⓘ (§X.13): the button app.ui opens, written by hand ──────────────────────
+function infoBtn(name, text, details) {
+  var b = el('button', 'nb-info');
+  b.type = 'button';
+  b.setAttribute('aria-label', 'About ' + name);
+  var o = { text: text || '' };
+  if (details && details.length) o.details = details;
+  b.setAttribute('data-info', JSON.stringify(o));
+  return b;
+}
+// a layers row and its ⓘ
+function lgLine(parent, row, name, help) {
+  var line = el('div', 'lg-line');
+  line.appendChild(row);
+  if (help) line.appendChild(infoBtn(name, help));
+  parent.appendChild(line);
+}
+
+// ── the panel: open when Atlas starts, ✕ hides it, a pick brings it back ────
+function phone() { var ui = document.body.ui; return !!(ui && ui.phone && ui.phone.matches); }
+function panel(on) {
+  var a = q('.atlas')[0];
+  if (!a) return;
+  if (on && helpDrawer) { var h = helpDrawer; helpDrawer = null; h.close(); }   // one drawer at a time
+  a.classList.toggle('panel-off', !on);
+  q('.atlas-panel-open').prop('hidden', !!on);
+  a.classList.toggle('sheet-open', !!on && phone());
+  if (on) layersSheet(false);
+  if (!on && setOn) settings(false);
+  inset();
+}
+// ⚙ Atlas settings, in the panel's place (one drawer at a time)
+function settings(on) {
+  setOn = !!on;
+  q('.atlas-panel-set').prop('hidden', !setOn);
+  q('.atlas-panel-tabs').prop('hidden', setOn);
+  q('.atlas-pane').each(function () { this.classList.toggle('on', this.getAttribute('data-pane') === (setOn ? 'settings' : curTab)); });
+  if (setOn) { panel(true); syncWaves(); var x = q('.atlas-set-x')[0]; if (x) x.focus(); }
+  else if (q('.atlas-panel-set')[0] && document.activeElement && q('.atlas-panel')[0].contains(document.activeElement)) { var g = document.querySelector('.atlas .nb-hdr-gear'); if (g) g.focus(); }
+}
+// phones: Layers is a sheet from its button; the search a field under the header
+function layersSheet(on) {
+  q('.atlas-legend').toggleClass('sheet', !!on);
+  q('.atlas-layers-btn').attr('aria-expanded', String(!!on));
+  if (on) { q('.atlas-legend').removeClass('searching'); q('.atlas-search-toggle').attr('aria-expanded', 'false'); }
+}
+// the part of the map the glass leaves visible, in the canvas's px
+function visibleRect(W, H) {
+  var a = q('.atlas')[0], top = 0, l = 0, r = W;
+  if (a) {
+    var cs = getComputedStyle(a);
+    top = parseFloat(cs.getPropertyValue('--atlas-top')) || 0;
+    if (!phone()) {
+      var lg = q('.atlas-legend')[0];
+      if (lg && !lg.classList.contains('closed') && !listMode) l = lg.offsetWidth || 0;
+      if (!a.classList.contains('panel-off')) r = W - (q('.atlas-panel')[0].offsetWidth || 0);
+    }
+  }
+  if (r - l < W / 3) { l = 0; r = W; }
+  return { l: l, r: r, t: Math.min(top, H / 3), b: H };
+}
+// the stage centres the picture (zoom to, the follow camera) between the
+// layers list and the panel: its view inset takes the panel's width less the list's
+function inset() {
+  var st = stage();
+  if (!st || typeof st.setViewInset !== 'function' || !st.canvas) return;
+  var W = st.canvas.clientWidth || 0, V = visibleRect(W, st.canvas.clientHeight || 0);
+  st.setViewInset(Math.max(0, (W - V.r) - V.l));
+}
+// the header's height (and a banner under it): what the glass bars sit under
+function topSize() {
+  var t = q('.atlas-top')[0], a = q('.atlas')[0];
+  if (!t || !a) return;
+  var h = Math.round(t.getBoundingClientRect().height) || 52;
+  if (a.style.getPropertyValue('--atlas-top') !== h + 'px') { a.style.setProperty('--atlas-top', h + 'px'); inset(); }
+  // the lens bar wraps to two rows when it doesn't fit: the outline starts under it
+  var lb = q('.atlas-lensbar')[0];
+  if (lb) a.style.setProperty('--atlas-lensh', (Math.round(lb.offsetHeight) || 42) + 'px');
+}
+// Publish view: a library that exists (Alex, Dec 20, finding 17)
+function fillLibs() {
+  var s = q('.atlas-pub-lib')[0];
+  if (!s) return;
+  var cur = s.value, libs = G.nodes.filter(function (n) { return n.k === 'library' && !n.via; }).map(function (n) { return n.a; }).sort();
+  s.textContent = '';
+  libs.forEach(function (l) { var o = document.createElement('option'); o.value = l; o.textContent = l; s.appendChild(o); });
+  if (cur && libs.indexOf(cur) >= 0) s.value = cur;
+}
+
+// Help (?): the guide will show on the right, inside Newbound and offline
+// (§X.13). Until it ships with the library, the panel says so (as Security's).
+var helpDrawer = null;
+function openHelp() {
+  var ui = document.body.ui;
+  if (helpDrawer || !ui || !ui.drawer) return;
+  var body = document.createElement('p');
+  body.textContent = 'Product and technical documentation will show here. It\u2019s a work in progress.';
+  // one drawer at a time: Atlas's panel steps aside while help is open, and comes back after
+  var a = q('.atlas')[0], was = !!a && !a.classList.contains('panel-off');
+  var d = ui.drawer({ title: 'Atlas help', body: body, from: document.querySelector('.atlas .nb-hdr a[aria-label="Help"]'), onClose: function () {
+    if (helpDrawer === d) helpDrawer = null;
+    if (location.hash == '#help') history.replaceState(null, '', location.pathname + location.search);
+    if (was && !phone()) panel(true);
+  } });
+  if (d) panel(false);
+  if (!d) return;
+  helpDrawer = d;
+  if (location.hash != '#help') history.replaceState(null, '', location.pathname + location.search + '#help');
+}
+
+// an older Newbound: its app.ui lacks what this page uses (docs/kit.md)
+var UI = null;
+function tooOld() {
+  if (ME.querySelector('.atlas-old')) return;
+  var a = q('.atlas')[0];
+  if (a) a.hidden = true;
+  var d = document.createElement('div');
+  d.className = 'atlas-old';
+  d.setAttribute('role', 'alert');
+  d.innerHTML = '<h1>Atlas</h1><p>This app needs a newer Newbound on this device. Update Newbound in Peers.</p>'
+    + '<p><a href="../peer/index.html">Open Peers</a> \u00b7 <a href="../app/index.html">All apps</a></p>';
+  ME.appendChild(d);
+}
 
 // #focus=<address>: open Atlas on one thing (a link from anywhere, e.g. the Workbench)
 function focusFromHash() {
@@ -3907,32 +4056,91 @@ function focusFromHash() {
   pick(a, true);
 }
 
-function closeSearch() { q('.atlas-results').prop('hidden', true); q('.atlas-searchbox').removeClass('open'); q('.atlas-search').blur(); }
+function closeSearch() {
+  q('.atlas-results').prop('hidden', true);
+  q('.atlas-searchbox').removeClass('open');
+  q('.atlas-legend').removeClass('searching');
+  q('.atlas-search-toggle').attr('aria-expanded', 'false');
+  q('.atlas-search').blur();
+}
+function openSearch() {
+  if (phone()) { layersSheet(false); q('.atlas-legend').addClass('searching'); q('.atlas-search-toggle').attr('aria-expanded', 'true'); }
+  q('.atlas-search').focus();
+}
 
-me.ready = function () {
-  try { setDetails(localStorage.getItem('atlas.details') === '1'); } catch (e) { setDetails(false); }
+// app.ui calls this once the header is in (docs/kit.md): Atlas starts then,
+// so nothing jumps while the page loads. 8 s without it: an older Newbound.
+me.ready = function () { setTimeout(function () { if (!UI) tooOld(); }, 8000); };
+me.uiReady = function (ui) {
+  UI = ui;
+  if (!(ui.version >= 5)) { tooOld(); return; }
+  var old = ME.querySelector('.atlas-old');
+  if (old) { old.remove(); q('.atlas')[0].hidden = false; }
+  start(ui);
+};
+function start(ui) {
+  // the map's own search is the kit's page search (§X.4): '/' goes there
+  var sb = q('.atlas-searchbox')[0];
+  if (sb && ui.pagefind && !sb.querySelector('input')) {
+    var pf = ui.pagefind(sb, { placeholder: 'Search the map' });
+    pf.input.classList.add('atlas-search');
+    sb.insertBefore(pf.input.closest('.nb-pagefind'), q('.atlas-results')[0]);
+  }
+  setDetails(ui.details && ui.details.on());
+  document.addEventListener('nb-details', function (e) { setDetails(e.detail && e.detail.on); });
+  document.addEventListener('nb-header-settings', function () { settings(!setOn); });
+  document.addEventListener('nb-refresh', function () { location.reload(); });
+  // ? opens Atlas help on the right (#help), as in Security and Applications
+  ME.addEventListener('click', function (e) {
+    var h = e.target.closest && e.target.closest('.nb-hdr a[aria-label="Help"]');
+    if (!h) return;
+    e.preventDefault();
+    if (helpDrawer) helpDrawer.close(); else openHelp();
+  });
+  if (/^#help$/.test(location.hash)) openHelp();
+  // the header (and a banner under it) set where the glass bars start
+  topSize();
+  if (typeof ResizeObserver === 'function') { var ro = new ResizeObserver(topSize); ro.observe(q('.atlas-top')[0]); ro.observe(q('.atlas-lensbar')[0]); }
+  $(window).on('resize.atlasinset', function () { topSize(); inset(); });
+  q('.atlas-panel-x').on('click', function () { panel(false); var b = q('.atlas-panel-open')[0]; if (b) b.focus(); });
+  q('.atlas-panel-open').on('click', function () { panel(true); var t = q('.atlas-tab[aria-selected="true"]')[0]; if (t) t.focus(); });
+  q('.atlas-set-x').on('click', function () { settings(false); });
+  q('.atlas-layers-btn').on('click', function () { layersSheet(!q('.atlas-legend').hasClass('sheet')); if (q('.atlas-legend').hasClass('sheet')) panel(false); });
+  q('.atlas-legend-x').on('click', function () { layersSheet(false); var b = q('.atlas-layers-btn')[0]; if (b) b.focus(); });
+  q('.atlas-cam-list').on('click', function () { if (listMode) hideList(); else showList('Outline view.'); });
+  // the panel's tabs: arrow keys move between them (§X.16)
+  q('.atlas-tabs').on('keydown', function (e) {
+    var tabs = q('.atlas-tab').toArray(), i = tabs.indexOf(document.activeElement);
+    if (i < 0) return;
+    var j = e.key === 'ArrowRight' ? (i + 1) % tabs.length : e.key === 'ArrowLeft' ? (i + tabs.length - 1) % tabs.length : e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : -1;
+    if (j < 0) return;
+    e.preventDefault();
+    tabs[j].focus();
+    showTab(tabs[j].getAttribute('data-tab'));
+  });
+  if (ui.route) ui.route(function (a) {
+    if (a.settings && !setOn) settings(true);
+    if (a.tab && /^(details|history|views)$/.test(a.tab)) { panel(true); showTab(a.tab); }
+    if (a.q) { q('.atlas-search').prop('value', a.q); openSearch(); search(a.q); }
+  });
+  // a phone starts on the whole map; the panel comes up with a pick
+  if (phone()) panel(false); else panel(true);
+  showTab('details');
   q('.atlas-search').on('input', function () { search(this.value); });
   q('.atlas-search').on('focus', function () { if (this.value) search(this.value); });
   q('.atlas-search').on('keydown', function (e) {
     if (e.key === 'Enter') { var r = q('.atlas-results .res')[0]; if (r) r.click(); }
     if (e.key === 'Escape') { this.value = ''; search(''); closeSearch(); }
   });
-  q('.atlas-search-toggle').on('click', function () { q('.atlas-searchbox').toggleClass('open'); if (q('.atlas-searchbox').hasClass('open')) q('.atlas-search').focus(); });
-  q('.atlas-menu-btn').on('click', function (e) {
-    e.stopPropagation();
-    var m = q('.atlas-menu'), open = !m.hasClass('open');
-    m.toggleClass('open', open);
-    this.setAttribute('aria-expanded', String(open));
-  });
-  q('.atlas-menu').on('click', function (e) { e.stopPropagation(); });
-  q('.atlas-details-sw').on('change', function () { setDetails(this.checked); });
-  q('.atlas-outline-btn').on('click', function () { closeMenu(); if (listMode) hideList(); else showList('Outline view.'); });
+  q('.atlas-search-toggle').on('click', function () { if (q('.atlas-legend').hasClass('searching')) closeSearch(); else openSearch(); });
+  q('.atlas-outline-btn').on('click', function () { if (listMode) hideList(); else showList('Outline view.'); });
   q('.atlas-lens-btn[data-lens]').on('click', function () { openLensMenu(false); me.lens(this.getAttribute('data-lens')); });
   q('.atlas-more-btn').on('click', function (e) { e.stopPropagation(); openLensMenu(!q('.atlas-lens-menu').hasClass('open')); });
   q('.atlas-legend-head').on('click', function () {
     var lg = q('.atlas-legend');
     lg.toggleClass('closed');
     this.setAttribute('aria-expanded', String(!lg.hasClass('closed')));
+    inset();
   });
   q('.atlas-zoom-in').on('click', function () { zoomBy(0.7); });
   q('.atlas-zoom-out').on('click', function () { zoomBy(1.45); });
@@ -3955,7 +4163,11 @@ me.ready = function () {
   $(document).on('keydown.atlas', function (e) {
     var t = e.target, typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable);
     if (e.key === 'Escape') {
+      if (e.defaultPrevented) return;   // a kit popover, dialog or the delete confirm took it
       if (q('.atlas-arr-menu').hasClass('open')) { openArrange(false); return; }
+      if (q('.atlas-legend').hasClass('searching')) { closeSearch(); return; }
+      if (q('.atlas-legend').hasClass('sheet')) { layersSheet(false); return; }
+      if (setOn && !typing) { settings(false); return; }
       if (q('.atlas-menu').hasClass('open') || q('.atlas-lens-menu').hasClass('open')) { closeMenu(); openLensMenu(false); return; }
       if (typing) return;
       if (paths) { stopPaths(); return; }
@@ -3965,7 +4177,7 @@ me.ready = function () {
       return;
     }
     if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
-    if (e.key === '/') { e.preventDefault(); q('.atlas-searchbox').addClass('open'); q('.atlas-search').focus(); }
+    if (e.key === '/') { if (e.defaultPrevented) return; e.preventDefault(); openSearch(); }   // the kit's '/' goes to the page search first
     else if ((e.key === 'f' || e.key === 'F') && sel) zoomTo(sel);
     else if (e.key === 'v' || e.key === 'V') sideView();
   });
@@ -3973,10 +4185,9 @@ me.ready = function () {
   arrangeReady();
   buildLegend();
   syncLensBar();
-  // a small map starts with the legend folded, so the shapes stay visible
-  if ((q('.atlas-view')[0] || {}).clientWidth < 760) { q('.atlas-legend').addClass('closed'); q('.atlas-legend-head').attr('aria-expanded', 'false'); }
-  q('.atlas-scrub-on').on('change', function () {
-    if (!this.checked) { me.scrub(null); return; }
+  q('.atlas-scrub-on').on('click', function () {
+    if (swFlip(this) === null) return;
+    if (!swIsOn(this)) { me.scrub(null); return; }
     if (H && H.entries.length) { me.scrub(H.to); return; }
     me.history('', 0, 2000, function (st) {
       if (st && H.entries.length) me.scrub(H.to);
@@ -3988,7 +4199,6 @@ me.ready = function () {
   q('.atlas-scrub-play').on('click', function () { if (playing) me.stop(); else me.play(); });
   q('.atlas-reindex').on('click', function () {
     var b = this;
-    closeMenu();
     note('Rebuilding the map…');
     b.disabled = true;
     send_index('', function () {
@@ -4005,5 +4215,5 @@ me.ready = function () {
   });
   q('.atlas-view-save').on('click', function () { me.saveView(q('.atlas-view-name').prop('value')); });
   q('.atlas-pub-go').on('click', function () { me.publishView(q('.atlas-pub-lib').prop('value'), q('.atlas-pub-ctl').prop('value')); });
-  load(function () { buildLegend(); push(); card(sel); renderTours(); boot(); restoreView(); });
-};
+  load(function () { buildLegend(); push(); card(sel); renderTours(); fillLibs(); boot(); restoreView(); });
+}
