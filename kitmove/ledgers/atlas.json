@@ -47,7 +47,7 @@
    },
    "code": [
     "atlas.atlas command atlas.graph(dynamic)",
-    "atlas.atlas element button.atlas-legend-head “LAYERS”",
+    "atlas.atlas element button.atlas-legend-head “Layers”",
     "atlas.atlas element button.atlas-plate “Layers”",
     "atlas.atlas element button.nb-ib “Close layers”",
     "atlas.atlas handler click (b)",
@@ -539,7 +539,7 @@
     "note": "*none*"
    },
    "code": [
-    "atlas.atlas element button.atlas-arr-btn “ARRANGE Map”",
+    "atlas.atlas element button.atlas-arr-btn “Arrange Map”",
     "atlas.atlas handler click (b)",
     "atlas.atlas handler click (c)",
     "atlas.atlas handler click (it)",
@@ -1322,7 +1322,7 @@
   "atlas.atlas element button.atlas-legend-head “LEGEND”": [
    "ATLAS-02"
   ],
-  "atlas.atlas element button.atlas-arr-btn “ARRANGE Map”": [
+  "atlas.atlas element button.atlas-arr-btn “Arrange Map”": [
    "ATLAS-22"
   ],
   "atlas.atlas element button.atlas-tab “Details”": [
@@ -1522,7 +1522,7 @@
   "atlas.atlas element button.atlas-plate “Search the map”": [
    "ATLAS-06"
   ],
-  "atlas.atlas element button.atlas-legend-head “LAYERS”": [
+  "atlas.atlas element button.atlas-legend-head “Layers”": [
    "ATLAS-02"
   ],
   "atlas.atlas element button.nb-ib “Close layers”": [

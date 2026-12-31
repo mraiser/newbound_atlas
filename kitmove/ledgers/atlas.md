@@ -95,10 +95,10 @@ Each item is linked to a feature, or says why it isn't one.
 | `atlas.atlas` | element | button “4” | `ATLAS-16` |
 | `atlas.atlas` | element | button “What it calls ▸” | `ATLAS-16` |
 | `atlas.atlas` | element | button “◂ What calls it” | `ATLAS-16` |
-| `atlas.atlas` | element | button.atlas-arr-btn “ARRANGE Map” | `ATLAS-22` |
+| `atlas.atlas` | element | button.atlas-arr-btn “Arrange Map” | `ATLAS-22` |
 | `atlas.atlas` | element | button.atlas-cam-list “Show as a list” | `ATLAS-33` |
 | `atlas.atlas` | element | button.atlas-cam-side “Side view” | `ATLAS-05` |
-| `atlas.atlas` | element | button.atlas-legend-head “LAYERS” | `ATLAS-02` |
+| `atlas.atlas` | element | button.atlas-legend-head “Layers” | `ATLAS-02` |
 | `atlas.atlas` | element | button.atlas-lens-btn “Blast radius” | `ATLAS-14`, `ATLAS-15`, `ATLAS-17`, `ATLAS-18`, `ATLAS-19`, `ATLAS-20`, `ATLAS-21` |
 | `atlas.atlas` | element | button.atlas-lens-btn “Knowledge” | `ATLAS-14`, `ATLAS-15`, `ATLAS-17`, `ATLAS-18`, `ATLAS-19`, `ATLAS-20`, `ATLAS-21` |
 | `atlas.atlas` | element | button.atlas-lens-btn “Live” | `ATLAS-14`, `ATLAS-15`, `ATLAS-17`, `ATLAS-18`, `ATLAS-19`, `ATLAS-20`, `ATLAS-21` |
