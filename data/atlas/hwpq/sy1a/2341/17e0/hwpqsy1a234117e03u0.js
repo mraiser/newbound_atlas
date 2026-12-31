@@ -101,17 +101,17 @@ var PEERG = {};         // {uuid: {nodes: {addr: node}, edges: {id: edge}, root,
 // stay for states - red = needs attention, greyed out = not lit or not
 // connected, amber = selected. You and your peers are the peer green.
 var KINDS = {
-  library:  { name: 'Library', color: '#5b9cf0', shape: 'ball', group: 'CODE', toggle: false, help: 'A package of controls. Faceted ball.' },
-  control:  { name: 'Control', color: '#e6d35c', shape: 'diamond', group: 'CODE', toggle: false, help: 'A page or part of one. Diamond.' },
-  command:  { name: 'Command', color: '#9ea4f6', shape: 'cube', group: 'CODE', toggle: true, help: 'Code that runs. Cube.' },
-  facet:    { name: 'Facet', color: '#c27ff0', shape: 'cone', group: 'CODE', toggle: true, help: 'A control’s HTML, CSS, JS or 3D part. Cone.' },
-  timer:    { name: 'Timer / event', color: '#f27bb7', shape: 'coin', group: 'CODE', toggle: true, help: 'Starts a command on a clock or an event. Coin.' },
-  asset:    { name: 'Asset (file)', color: '#7fd2f5', shape: 'tile', group: 'CODE', toggle: true, help: 'An image, font or other file. Flat tile.' },
-  claim:    { name: 'Claim', color: '#b5d65a', shape: 'card', group: 'AGENT', toggle: true, help: 'Something the Agent remembers about the code. Card.' },
-  plan:     { name: 'Plan item', color: '#e46ee0', shape: 'column', group: 'AGENT', toggle: true, help: 'A task on the plan board. Column.' },
-  instance: { name: 'You (this device)', color: '#62bd8c', shape: 'you', group: 'DEVICES', toggle: false, help: 'The centre of the map. Big green faceted ball.' },
-  peer:     { name: 'Peer device', color: '#62bd8c', shape: 'planet', group: 'DEVICES', toggle: true, help: 'Another device you know: green like you, with a ring. Greyed out when not connected.' },
-  runtime:  { name: 'Live now', color: '#34c6c9', shape: 'bar', group: 'DEVICES', toggle: true, help: 'Running apps, repositories and timers. Bar.' }
+  library:  { name: 'Library', color: '#5b9cf0', shape: 'ball', group: 'Code', toggle: false, help: 'A package of controls. Faceted ball.' },
+  control:  { name: 'Control', color: '#e6d35c', shape: 'diamond', group: 'Code', toggle: false, help: 'A page or part of one. Diamond.' },
+  command:  { name: 'Command', color: '#9ea4f6', shape: 'cube', group: 'Code', toggle: true, help: 'Code that runs. Cube.' },
+  facet:    { name: 'Facet', color: '#c27ff0', shape: 'cone', group: 'Code', toggle: true, help: 'A control’s HTML, CSS, JS or 3D part. Cone.' },
+  timer:    { name: 'Timer / event', color: '#f27bb7', shape: 'coin', group: 'Code', toggle: true, help: 'Starts a command on a clock or an event. Coin.' },
+  asset:    { name: 'Asset (file)', color: '#7fd2f5', shape: 'tile', group: 'Code', toggle: true, help: 'An image, font or other file. Flat tile.' },
+  claim:    { name: 'Claim', color: '#b5d65a', shape: 'card', group: 'Agent', toggle: true, help: 'Something the Agent remembers about the code. Card.' },
+  plan:     { name: 'Plan item', color: '#e46ee0', shape: 'column', group: 'Agent', toggle: true, help: 'A task on the plan board. Column.' },
+  instance: { name: 'You (this device)', color: '#62bd8c', shape: 'you', group: 'Devices', toggle: false, help: 'The centre of the map. Big green faceted ball.' },
+  peer:     { name: 'Peer device', color: '#62bd8c', shape: 'planet', group: 'Devices', toggle: true, help: 'Another device you know: green like you, with a ring. Greyed out when not connected.' },
+  runtime:  { name: 'Live now', color: '#34c6c9', shape: 'bar', group: 'Devices', toggle: true, help: 'Running apps, repositories and timers. Bar.' }
 };
 KINDS.event = KINDS.timer;
 var KIND_ORDER = ['library', 'control', 'command', 'facet', 'timer', 'asset', 'claim', 'plan', 'instance', 'peer', 'runtime'];
@@ -759,7 +759,7 @@ function card(addr) {
   var ac = D.acc[addr];
   if (ac) {
     var line = el('div', 'c-access ' + ac);
-    line.appendChild(el('span', 'lab2', 'WHO CAN RUN IT'));
+    line.appendChild(el('span', 'lab2 nb-mlabel', 'Who can run it'));
     var gs = rdList(n.rd).filter(function (x) { return x !== 'anonymous' && x !== 'admin'; });
     line.appendChild(el('span', 'val', ac === 'anyone' ? 'Anyone, even signed out' : ac === 'groups' ? 'Signed-in users in ' + gs.join(', ') : 'Admins only'));
     box.appendChild(line);
@@ -817,11 +817,11 @@ function card(addr) {
     if (facts.length) body.appendChild(el('div', 'c-facts', facts.join(' · ')));
     if (n.via) body.appendChild(el('div', 'c-facts', 'Read from the atlas of ' + ((G.by['peer~' + n.via] || {}).l || n.via) + ' - its address there is ' + n.ra + '. It is looked at from here, not changed.'));
     if (n.k === 'peer' && !n.via) {
-      body.appendChild(el('div', 'c-group', 'connection'));
+      body.appendChild(el('div', 'c-group nb-mlabel', 'Connection'));
       peerFacts(n).forEach(function (f) { body.appendChild(el('div', 'c-param', f[0] + ': ' + f[1])); });
     }
     if (d.params && d.params.length) {
-      body.appendChild(el('div', 'c-group', 'parameters'));
+      body.appendChild(el('div', 'c-group nb-mlabel', 'Parameters'));
       d.params.forEach(function (p) { body.appendChild(el('div', 'c-param', p.name + ': ' + (p.type || 'Any'))); });
     }
     if (!r || r.status !== 'ok') { body.appendChild(el('div', 'c-warn', (r && r.msg) || 'The detail could not be read.')); return; }
@@ -829,7 +829,7 @@ function card(addr) {
     edgeGroups(body, r.out || [], OUT_WORD);
     edgeGroups(body, r['in'] || [], IN_WORD);
     if (d.head) {
-      body.appendChild(el('div', 'c-group', 'source'));
+      body.appendChild(el('div', 'c-group nb-mlabel', 'Source'));
       body.appendChild(el('pre', '', d.head + (d.lines && d.head.length >= 1200 ? '\n…' : '')));
     }
   };
@@ -865,7 +865,8 @@ function edgeGroups(body, list, words) {
   order.forEach(function (k) {
     var xs = by[k];
     if (!xs || !xs.length) return;
-    body.appendChild(el('div', 'c-group', (words[k] || k) + ' (' + xs.length + ')'));
+    var gw = words[k] || k;   // the words as words (Calls (3)); the theme decides their case
+    body.appendChild(el('div', 'c-group nb-mlabel', gw.charAt(0).toUpperCase() + gw.slice(1) + ' (' + xs.length + ')'));
     xs.slice(0, 60).forEach(function (x) {
       var row = G.by[x.a] ? erow(x.a) : el('div', 'erow', x.l || x.a);
       body.appendChild(row);
@@ -2060,7 +2061,7 @@ function buildLegend() {
   var lastG = '';
   KIND_ORDER.forEach(function (k) {
     var K = KINDS[k];
-    if (K.group !== lastG) { body.appendChild(el('div', 'lg-sec', K.group)); lastG = K.group; }
+    if (K.group !== lastG) { body.appendChild(el('div', 'lg-sec nb-mlabel', K.group)); lastG = K.group; }
     var r = el(K.toggle ? 'button' : 'div', 'lg-row' + (K.toggle ? ' tog' : ''));
     r.setAttribute('data-kind', k);
     if (K.toggle) { r.type = 'button'; r.title = 'Show or hide: ' + K.name.toLowerCase(); }
@@ -2069,7 +2070,7 @@ function buildLegend() {
     if (K.toggle) r.addEventListener('click', function () { me.setKind(k, !kindsOn[k]); });
     lgLine(body, r, K.name, K.help);
   });
-  var lines = subSection(body, 'LINES', 'lines');
+  var lines = subSection(body, 'Lines', 'lines');
   Object.keys(LINKS).forEach(function (k) {
     var L = LINKS[k], tog = k !== 'contains';
     var r = el(tog ? 'button' : 'div', 'lg-row' + (tog ? ' tog' : ''));
@@ -2080,7 +2081,7 @@ function buildLegend() {
     if (tog) r.addEventListener('click', function () { me.setEdge(k, !edgeOn(k)); });
     lgLine(lines, r, L.name, L.help);
   });
-  var marks = subSection(body, 'MARKS', 'marks');
+  var marks = subSection(body, 'Marks', 'marks');
   MARKS.forEach(function (m) {
     var r = el('div', 'lg-row');
     r.innerHTML = '<span class="ic">' + markIcon(m.id) + '</span><span class="nm"></span>';
@@ -2090,7 +2091,7 @@ function buildLegend() {
   syncLegend();
 }
 function subSection(body, title, key) {
-  var b = el('button', 'lg-sec lg-fold');
+  var b = el('button', 'lg-sec lg-fold nb-mlabel');
   b.type = 'button';
   b.setAttribute('aria-expanded', String(subOpen[key]));
   b.innerHTML = '<span></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
@@ -3403,7 +3404,7 @@ function arrangeReady() {
   var m = q('.atlas-arr-menu')[0];
   if (!m) return;
   m.textContent = '';
-  m.appendChild(el('div', 'atlas-arr-sect', 'ARRANGE THE MAP BY'));
+  m.appendChild(el('div', 'atlas-arr-sect nb-mlabel', 'Arrange the map by'));
   AR_LIST.forEach(function (x) {
     var b = el('button', 'atlas-lm-item');
     b.type = 'button';
@@ -3745,7 +3746,7 @@ function erow(a, extra) {
 }
 function sectionEl(body, label, count) {
   var sec = el('div', 'atlas-sect'), h = el('div', 'atlas-sect-h');
-  h.appendChild(el('span', 'atlas-label', label));
+  h.appendChild(el('span', 'atlas-label atlas-lab-m nb-mlabel', label));
   if (count !== undefined && count !== null) h.appendChild(el('span', 'n', String(count)));
   sec.appendChild(h);
   body.appendChild(sec);
@@ -3765,7 +3766,7 @@ function listByLib(body, list, per, extra) {
   });
 }
 function reportHead(body, label, title, text) {
-  body.appendChild(el('span', 'atlas-label', label));
+  body.appendChild(el('span', 'atlas-label atlas-lab-m nb-mlabel', label));
   var h = el('h3', 'd-title', title);
   h.style.marginTop = '0';
   body.appendChild(h);
@@ -3845,7 +3846,7 @@ function emptyCard(box) {
   var cur = lensName();
   if (REPORT[cur]) { REPORT[cur](box); return; }
   var e = el('div', 'empty');
-  e.appendChild(el('span', 'atlas-label', 'Details'));
+  e.appendChild(el('span', 'atlas-label atlas-lab-m nb-mlabel', 'Details'));
   e.appendChild(el('h3', '', 'Pick anything on the map'));
   e.appendChild(el('p', 'atlas-help', 'Or search for it. Its details, links and possible paths show here.'));
   var keys = el('div', 'keys');
