@@ -219,6 +219,8 @@ body { background: var(--ground); overflow: hidden; }
 .atlas-pane { display: none; padding: 16px 16px 24px; }
 .atlas-pane.on { display: block; }
 .atlas-label { display: block; margin: 0 0 8px; font: 400 11px/16px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--text-dim); }
+/* labels the page makes in script are the kit's .nb-mlabel too (a theme decides their case); they keep their 8 px under */
+.atlas-label.atlas-lab-m { margin-bottom: 8px; }
 .atlas-pane > .atlas-label:not(:first-child) { margin-top: 24px; }
 .atlas-help { font-size: 13px; color: var(--text-dim); margin: 4px 0 0; }
 .atlas-sect { margin-top: 24px; }

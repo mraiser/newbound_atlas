@@ -6,7 +6,7 @@ Atlas is one library, `atlas`, with Rust commands (an FFI dylib crate) and two c
 
 | Control | What it is |
 |---|---|
-| `atlas.atlas` | The page: map, lens bar, legend, camera buttons, **ARRANGE**, the ⋮ menu, and the **Details**, **History** and **Views** tabs. Holds every command |
+| `atlas.atlas` | The page: map, lens bar, legend, camera buttons, **Arrange**, the ⋮ menu, and the **Details**, **History** and **Views** tabs. Holds every command |
 | `atlas.field` | The map as one scene facet for `app.scenehost`: one `each` template per node kind, plus halos, labels and lines, bound to the host's state arrays. A tap calls `hostData.onPick(address)` |
 
 The app bundle is `_APPS/atlas`, served at `/atlas/`.
@@ -219,7 +219,7 @@ Setup for every check unless it says otherwise: a Newbound instance, A, with Atl
 | `ATLAS-19` | More → **House rules**; click each rule | Counts or OK per rule; what breaks the chosen rule is red | *none* |
 | `ATLAS-20` | More → **Possibly unused**, then **Gaps** | Uncalled admin-only commands lit; then nodes with no description red | *none* |
 | `ATLAS-21` | With the Agent overlay, choose **Knowledge**; without it | Claims lit on their code; nothing lit | *none* |
-| `ATLAS-22` | **ARRANGE** → each choice | Shapes move into floors or rings; **Details** lists each ring | *none* |
+| `ATLAS-22` | **Arrange** → each choice | Shapes move into floors or rings; **Details** lists each ring | *none* |
 | `ATLAS-23` | Turn **Floor** off and on | Sheet hides and shows; note names the deepest dents | *none* |
 | `ATLAS-24` | Open with `?device=phone`; set the system to reduce motion | **Motion** off with the reason; then off and disabled | *none* |
 | `ATLAS-25` | Turn **Make room** off, select a busy command, turn it on | Neighbors spread above and below only when on | *none* |
