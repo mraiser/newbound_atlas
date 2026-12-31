@@ -68,7 +68,7 @@ The paths are read from the code. They show what could run, not what is running.
 
 ### Arrange the map another way
 
-Press **ARRANGE** at the bottom right and choose:
+Press **Arrange** at the bottom right and choose:
 
 - **Map**: the normal layout.
 - **Layers**: floors by depth in the call chain. The top floor is what nothing calls.
@@ -147,7 +147,7 @@ Lenses
 
 Arrange, floor and motion
 
-- `ATLAS-22` **ARRANGE** arranges the map as **Map**, **Layers**, **Weight**, **Who can reach it** or **Recent**, and **Details** lists what is in each ring.
+- `ATLAS-22` **Arrange** arranges the map as **Map**, **Layers**, **Weight**, **Who can reach it** or **Recent**, and **Details** lists what is in each ring.
 - `ATLAS-23` **Floor** dents under what many things rely on. Turning it on shows a note that names the deepest dents.
 - `ATLAS-24` **Motion** starts on for desktops and laptops and off for phones, tablets and small boards, and stays off when the system asks for less motion. **Turn slowly**, **Speed** and **Ripple** work only with Motion on.
 - `ATLAS-25` **Make room** spreads what calls the selected shape above it and what it calls below it.
